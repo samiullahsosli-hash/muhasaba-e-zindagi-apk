@@ -1,0 +1,2248 @@
+ <!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>محاسبۂ زندگی</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0F5132" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @font-face {
+      font-family: 'GandharaSuls';
+      src: url('./fonts/GandharaSuls.ttf') format('truetype');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'AlMajeedQuranic';
+      src: url('./fonts/AlMajeedQuranic.ttf') format('truetype');
+      font-display: swap;
+    }
+
+    :root {
+      --bg-page: #F6F4EE;
+      --bg-cream: #FAF7F0;
+      --card-white: #FFFFFF;
+      --emerald: #0F5132;
+      --emerald-deep: #0B3E26;
+      --emerald-hover: #14633E;
+      --emerald-tint: #E2F1E8;
+      --gold-soft: #CBB57F;
+      --gold-bright: #E6C97A;
+      --border-light: #E2EAE5;
+      --text-main: #182921;
+      --text-muted: #687A70;
+      --pill-off: #EEF2F0;
+      --danger-tint: #FDECEC;
+      --danger-text: #A61C1C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: #E2E6DF;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--bg-page);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 38px rgba(15, 55, 35, 0.14);
+      overflow-x: hidden;
+    }
+
+    .arabic-font { font-family: 'AlMajeedQuranic', 'Amiri', serif; }
+    .hidden { display: none !important; }
+    #hp-dynamic-container { display: none !important; }
+
+    /* پوری ایپ کے ہر صفحے کے لیے نرم اور بغیر جھٹکے والی منتقلی */
+    @keyframes appSoftFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .app-shell > section:not(.hidden) {
+      animation: appSoftFade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ========= 1. لاک اسکرین ========= */
+    #lock-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 24px 72px;
+      text-align: center;
+      background: linear-gradient(180deg, #EBF4EE 0%, #FAF8F2 100%);
+    }
+
+    .logo-wrap { width: 104px; height: 104px; margin-bottom: 16px; }
+
+    .app-title {
+      font-family: 'GandharaSuls', 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 32px;
+      color: var(--emerald);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .app-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 22px; }
+
+    .saved-user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid #C6D8CD;
+      color: var(--emerald);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(15, 81, 50, 0.06);
+    }
+
+    .bio-quick-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #0F5132;
+      background: #E8F5EE;
+      color: #0F5132;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .bio-quick-btn:hover { background: #0F5132; color: #FFFFFF; }
+
+    .pin-input {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #C6D8CD;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 15.5px;
+      color: var(--text-main);
+      text-align: center;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .pin-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(15, 81, 50, 0.1);
+    }
+
+    .error-msg {
+      color: var(--danger-text);
+      font-size: 13px;
+      min-height: 22px;
+      margin-bottom: 8px;
+      line-height: 1.55;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 14px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary.pill { border-radius: 999px; }
+    .btn-primary:hover { background: var(--emerald-hover); }
+    .btn-primary:active { opacity: 0.92; }
+
+    .lock-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .lock-link-btn {
+      background: none;
+      border: none;
+      color: var(--emerald);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .divider-bar { width: 1px; height: 16px; background: #C2D3C8; }
+    .session-note { position: absolute; bottom: 22px; font-size: 12px; color: var(--text-muted); }
+
+    /* ========= 2. ہوم اسکرین (پتلے محراب والا پکا سبز ہیڈر + نفیس ترتیب) ========= */
+    #home-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 13px 92px;
+      gap: 10px;
+    }
+
+    .hero-header {
+      position: relative;
+      z-index: 45;
+      background: linear-gradient(160deg, #0D4B2E 0%, #0B4026 58%, #072B19 100%);
+      color: #FFFFFF;
+      padding: 10px 13px 13px;
+      border-radius: 22px;
+      border: 1.5px solid rgba(226, 198, 120, 0.58);
+      overflow: visible;
+      box-shadow: 0 8px 22px rgba(10, 52, 32, 0.18);
+    }
+
+    .hero-pattern-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 21px;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .top-actions {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      position: relative;
+      z-index: 70;
+      flex-shrink: 0;
+    }
+
+    .top-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      padding: 4px 18px 2px;
+      min-width: 0;
+    }
+
+    .top-brand h1 {
+      font-family: 'GandharaSuls', 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 25px;
+      font-weight: 700;
+      color: #FDF5DF;
+      line-height: 1.22;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .salam-sub {
+      font-size: 11.5px;
+      color: rgba(255, 250, 236, 0.92);
+      letter-spacing: 0.1px;
+    }
+
+    .user-welcome {
+      display: inline-block;
+      font-size: 11px;
+      color: #F8E5B0;
+      font-weight: 600;
+      margin-top: 3px;
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(230, 201, 122, 0.5);
+    }
+
+    .role-chip {
+      background: rgba(250, 245, 232, 0.94);
+      color: #0F5132;
+      border: 1px solid rgba(212, 180, 94, 0.75);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 10px;
+      border: 1px solid rgba(230, 201, 122, 0.45);
+      background: rgba(255, 255, 255, 0.13);
+      color: #FAF1D8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.18s ease;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .home-body-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* وقت کے حساب سے آہستہ آہستہ رنگ بدلتی «آج کی نصیحت» */
+    .naseehat-sky {
+      border-radius: 18px;
+      padding: 5px;
+      background: linear-gradient(135deg, #D8EEF8 0%, #F8E5C4 100%);
+      box-shadow: 0 5px 15px rgba(15, 45, 30, 0.08);
+      border: 1px solid rgba(203, 181, 127, 0.62);
+      transition: background 1.5s linear, border-color 1.5s linear;
+    }
+
+    .naseehat-card {
+      background: rgba(255, 253, 248, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(203, 181, 127, 0.45);
+      border-radius: 14px;
+      padding: 9px 13px;
+      transition: background 1.5s linear, border-color 1.5s linear, color 1.5s linear;
+    }
+
+    .naseehat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .naseehat-label-wrap { display: flex; align-items: center; gap: 7px; }
+    .naseehat-label { font-size: 13px; font-weight: 700; color: var(--emerald); transition: color 1.5s linear; }
+
+    .naseehat-time-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 8px;
+      border-radius: 999px;
+      background: rgba(15, 81, 50, 0.11);
+      color: var(--emerald);
+      transition: background 1.5s linear, color 1.5s linear;
+    }
+
+    .mini-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 253, 246, 0.92);
+      border: 1px solid rgba(196, 169, 98, 0.7);
+      color: var(--emerald);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .mini-edit-btn:hover { background: #FAF3DF; }
+
+    .naseehat-body { font-size: 13px; color: var(--text-main); line-height: 1.75; font-weight: 500; transition: color 1.5s linear; }
+
+    /* پتلا اور خوبصورت محراب نما دوہری تاریخ کارڈ */
+    .date-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF6EC 100%);
+      border: 1.2px solid #D3BC82;
+      border-radius: 15px;
+      padding: 6px 7px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 3px 11px rgba(15, 55, 35, 0.05), inset 0 0 0 2px rgba(211, 188, 130, 0.18);
+      overflow: hidden;
+    }
+
+    .date-mihrab-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .date-title-tag {
+      position: relative;
+      z-index: 3;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: rgba(236, 246, 240, 0.9);
+      border: 1px solid rgba(196, 169, 98, 0.48);
+      padding: 0.5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      line-height: 1.5;
+    }
+
+    .date-row-inner {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .date-nav-btn {
+      width: 28px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(196, 169, 98, 0.72);
+      background: rgba(15, 81, 50, 0.08);
+      color: var(--emerald);
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 4;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .date-nav-btn:hover { background: var(--emerald); color: #FAF0D1; }
+
+    .date-middle {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      flex-wrap: wrap;
+      cursor: pointer;
+      padding: 1px 4px;
+    }
+
+    .hijri-line {
+      font-size: 15px;
+      font-weight: 700;
+      color: #142B20;
+      line-height: 1.3;
+    }
+
+    .date-sep-line {
+      width: 1px;
+      height: 18px;
+      background: #D6C38E;
+    }
+
+    .greg-line {
+      font-size: 12px;
+      color: #3F564B;
+      font-weight: 600;
+    }
+
+    /* سیکشن عنوان اور 6 سفید رنگین کناروں والے ڈبے */
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald);
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-card {
+      position: relative;
+      background: #FFFDFB;
+      border-radius: 17px;
+      padding: 14px 8px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      border: 1px solid #E4E4D8;
+      border-bottom-width: 3.5px;
+      box-shadow: 0 3px 10px rgba(15, 45, 30, 0.05);
+      transition: box-shadow 0.22s ease, border-color 0.22s ease, background 0.2s ease;
+      min-height: 98px;
+    }
+    .grid-card:hover { box-shadow: 0 6px 16px rgba(15, 45, 30, 0.09); border-color: #D2C39A; }
+    .grid-card:active { background: #F8F5EC; }
+
+    .grid-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mini-status-pill {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      background: #ECF6F0;
+      color: #0F5132;
+      border: 1px solid #CCE4D6;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      direction: ltr;
+    }
+
+    .grid-card-title { font-size: 13px; font-weight: 700; color: #162820; line-height: 1.35; }
+
+    .tile-namaz { border-bottom-color: #0F5132; }
+    .tile-namaz .grid-card-icon { background: #E7F5ED; color: #0F5132; }
+
+    .tile-wazaif { border-bottom-color: #1D4ED8; }
+    .tile-wazaif .grid-card-icon { background: #EBF2FF; color: #1D4ED8; }
+
+    .tile-qaza { border-bottom-color: #D97706; }
+    .tile-qaza .grid-card-icon { background: #FEF3E2; color: #C25E0A; }
+
+    .tile-naseehat { border-bottom-color: #B48A1E; }
+    .tile-naseehat .grid-card-icon { background: #FDF6E2; color: #A67C14; }
+
+    .tile-mashwara { border-bottom-color: #0D9488; }
+    .tile-mashwara .grid-card-icon { background: #E6F7F5; color: #0F766E; }
+
+    .tile-notes { border-bottom-color: #7C3AED; }
+    .tile-notes .grid-card-icon { background: #F2ECFE; color: #6D28D9; }
+
+    /* «واجبی حقوق» کی چوڑی سبز پٹی */
+    #main-cards-grid > .grid-card:nth-child(7),
+    .tile-huqooq-banner {
+      grid-column: 1 / -1 !important;
+      min-height: 74px !important;
+      padding: 13px 16px !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      text-align: start !important;
+      background: linear-gradient(135deg, #0D4B2E 0%, #13603C 100%) !important;
+      border: 1px solid rgba(230, 201, 122, 0.45) !important;
+      border-bottom: 3.5px solid #CBB57F !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 18px rgba(12, 62, 38, 0.16) !important;
+      overflow: hidden;
+    }
+
+    #main-cards-grid > .grid-card:nth-child(7) .grid-card-icon,
+    .tile-huqooq-banner .grid-card-icon {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #F4DE9E !important;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      order: 2;
+    }
+
+    #main-cards-grid > .grid-card:nth-child(7) .grid-card-title,
+    .tile-huqooq-banner .grid-card-title {
+      color: #FFFFFF !important;
+      font-size: 15.5px !important;
+      font-weight: 700 !important;
+    }
+
+    #main-cards-grid > .grid-card:nth-child(7) .grid-card-sub,
+    .tile-huqooq-banner .huqooq-banner-sub {
+      color: rgba(255, 255, 255, 0.85) !important;
+      font-size: 12px !important;
+      margin-top: 2px;
+      display: block !important;
+    }
+
+    /* ایڈمن کنٹرول سیکشن */
+    .admin-box-wrap {
+      background: #EBF3ED;
+      border: 1px solid #CCE0D4;
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tile-admin-1, #admin-section .cards-grid > .grid-card:nth-child(1) { border-bottom-color: #0F5132; }
+    .tile-admin-1 .grid-card-icon, #admin-section .cards-grid > .grid-card:nth-child(1) .grid-card-icon { background: #E3F3EA; color: #0F5132; }
+
+    .tile-admin-2, #admin-section .cards-grid > .grid-card:nth-child(2) { border-bottom-color: #1D4ED8; }
+    .tile-admin-2 .grid-card-icon, #admin-section .cards-grid > .grid-card:nth-child(2) .grid-card-icon { background: #E5EEFF; color: #1D4ED8; }
+
+    .tile-admin-3, #admin-section .cards-grid > .grid-card:nth-child(3) { border-bottom-color: #C2410C; }
+    .tile-admin-3 .grid-card-icon, #admin-section .cards-grid > .grid-card:nth-child(3) .grid-card-icon { background: #FEECE3; color: #C2410C; }
+
+    #admin-section .cards-grid > .grid-card:nth-child(4) { border-bottom-color: #7C3AED; }
+    #admin-section .cards-grid > .grid-card:nth-child(4) .grid-card-icon { background: #F2ECFE; color: #6D28D9; }
+
+    /* گہری سبز نیویگیشن پٹی */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(180deg, #0F5132 0%, #0A3B24 100%);
+      border-top: 1px solid rgba(230, 201, 122, 0.32);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 9px 6px 11px;
+      z-index: 25;
+      box-shadow: 0 -4px 16px rgba(10, 45, 28, 0.16);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.18s ease;
+    }
+    .nav-btn.active {
+      color: #F4D88A;
+      font-weight: 700;
+    }
+
+    /* ========= 3. اندرونی صفحہ: نمازیں، نوافل اور قرآن ========= */
+    #prayers-screen { flex: 1; display: flex; flex-direction: column; padding-bottom: 84px; }
+
+    .inner-header {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: var(--card-white);
+      border-bottom: 1px solid var(--border-light);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      color: var(--emerald);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .inner-header-title { text-align: center; flex: 1; }
+    .inner-header-title h2 { font-size: 16px; font-weight: 700; color: var(--emerald); }
+    .inner-header-title span { font-size: 12px; color: var(--text-muted); }
+
+    .sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 16px 4px; }
+
+    .sub-tab-btn {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background: var(--card-white);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .sub-tab-btn.active { background: var(--emerald); color: #FFFFFF; border-color: var(--emerald); }
+
+    .inner-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    .prayer-detail-card {
+      background: var(--card-white);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 81, 50, 0.04);
+    }
+
+    .prayer-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .prayer-card-name { font-size: 16px; font-weight: 700; color: var(--text-main); }
+
+    .prayer-state-label {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--pill-off);
+      color: var(--text-muted);
+    }
+    .prayer-state-label.ok { background: var(--emerald-tint); color: var(--emerald); }
+    .prayer-state-label.qaza { background: var(--danger-tint); color: var(--danger-text); }
+
+    .status-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+
+    .opt-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .opt-btn.active-green { background: var(--emerald); color: #FFFFFF; border-color: var(--emerald); }
+    .opt-btn.active-soft { background: var(--emerald-tint); color: var(--emerald); border-color: #B4D7C2; }
+    .opt-btn.active-qaza { background: var(--danger-tint); color: var(--danger-text); border-color: #F2BABA; }
+
+    .extra-checks { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border-light); }
+
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .check-chip.checked { background: var(--emerald-tint); border-color: #B5DAC4; color: var(--emerald); font-weight: 600; }
+
+    .item-row-card {
+      background: var(--card-white);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .item-row-card.checked { border-color: #B5DAC4; background: #F6FBF8; }
+    .item-row-info strong { display: block; font-size: 15px; color: var(--text-main); }
+    .item-row-info span { font-size: 12px; color: var(--text-muted); }
+
+    .circle-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #BFCFC6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .item-row-card.checked .circle-check { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+
+    .quran-box { background: var(--card-white); border: 1px solid var(--border-light); border-radius: 16px; padding: 16px; }
+    .quran-box-title { font-size: 15.5px; font-weight: 700; color: var(--emerald); margin-bottom: 10px; }
+    .amount-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .amount-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .amount-pill.active { background: var(--emerald); color: #FFFFFF; border-color: var(--emerald); }
+
+    .pages-row { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-light); }
+    .counter-group { display: flex; align-items: center; gap: 12px; }
+    .counter-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid #C6D8CD;
+      background: var(--emerald-tint);
+      color: var(--emerald);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .counter-val { font-size: 16px; font-weight: 700; min-width: 28px; text-align: center; }
+
+    .sticky-save-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      padding: 12px 16px;
+      z-index: 25;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--emerald);
+      color: #FFFFFF;
+      font-size: 13px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(15, 81, 50, 0.25);
+      z-index: 95;
+      white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 45, 30, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 70;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-title { font-size: 17px; color: var(--emerald); font-weight: 700; margin-bottom: 10px; }
+
+    .modal-textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1.5px solid #C6D8CD;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-main);
+      outline: none;
+      margin-bottom: 12px;
+      resize: vertical;
+    }
+
+    .modal-actions { display: flex; gap: 10px; }
+
+    .btn-outline {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid #C6D8CD;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    body.dark-theme .hero-header {
+      background: linear-gradient(155deg, #092C1B 0%, #0C3B24 55%, #072215 100%) !important;
+    }
+    body.dark-theme .date-card {
+      background: #16261E !important;
+      border-color: #3B4F42 !important;
+    }
+    body.dark-theme .date-nav-btn {
+      background: rgba(230, 201, 122, 0.14) !important;
+      color: #F4DE9E !important;
+    }
+    body.dark-theme .hijri-line { color: #EEF6F1 !important; }
+    body.dark-theme .greg-line { color: #B4C8BC !important; }
+    body.dark-theme .grid-card {
+      background: #16261E !important;
+      border-color: #243B30 !important;
+    }
+    body.dark-theme .grid-card-title {
+      color: #ECF5F0 !important;
+    }
+    body.dark-theme .date-title-tag {
+      background: #1D3529 !important;
+      border-color: #2B4B3B !important;
+      color: #9EE5BE !important;
+    }
+    body.dark-theme .date-sep-line {
+      background: #2C4639 !important;
+    }
+    body.dark-theme .bottom-nav {
+      background: #0A2518 !important;
+      border-top-color: #1F4432 !important;
+    }
+    /* no-flash-fix */
+  .app-shell > section:not(.hidden) { animation: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- 1. لاک اسکرین -->
+    <section id="lock-screen">
+      <div class="logo-wrap" aria-label="محاسبۂ زندگی لوگو">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="60,6 75,24 98,22 96,45 114,60 96,75 98,98 75,96 60,114 45,96 22,98 24,75 6,60 24,45 22,22 45,24"
+                   stroke="#0F5132" stroke-width="3.5" fill="#F4FAF6"/>
+          <polygon points="60,16 71,30 89,29 88,47 102,60 88,73 89,91 71,90 60,104 49,90 31,91 32,73 18,60 32,47 31,29 49,30"
+                   stroke="#0F5132" stroke-width="1.8" fill="none"/>
+          <path d="M38 46 C46 44, 54 45, 60 50 C66 45, 74 44, 82 46 L82 74 C74 72, 66 73, 60 77 C54 73, 46 72, 38 74 Z"
+                stroke="#0F5132" stroke-width="2.6" fill="#FFFFFF" stroke-linejoin="round"/>
+          <line x1="60" y1="50" x2="60" y2="77" stroke="#0F5132" stroke-width="2.2"/>
+          <line x1="65" y1="54" x2="77" y2="53" stroke="#0F5132" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="65" y1="60" x2="77" y2="59" stroke="#0F5132" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="65" y1="66" x2="75" y2="65" stroke="#0F5132" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h1 class="app-title">محاسبۂ زندگی</h1>
+      <p class="app-subtitle">اعمال و محاسبہ کا روزمرہ نظام</p>
+
+      <div id="saved-account-chip" class="saved-user-chip hidden"></div>
+
+      <button type="button" id="bio-quick-unlock-btn" class="bio-quick-btn hidden" onclick="verifyRealBiometric(false)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+        </svg>
+        <span>اصل فنگر پرنٹ / اسکرین لاک سے کھولیں</span>
+      </button>
+
+      <input id="phone-field" type="tel" class="pin-input" placeholder="فون نمبر درج کریں (ایڈمن کا درج کردہ)" />
+      <input id="pin-field" type="password" class="pin-input" placeholder="پاس ورڈ درج کریں" />
+      <div id="error-box" class="error-msg"></div>
+
+      <button class="btn-primary pill" onclick="handleLogin()">داخل ہوں</button>
+
+      <div class="lock-links">
+        <button type="button" class="lock-link-btn" onclick="verifyRealBiometric(false)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+          </svg>
+          بائیو میٹرک
+        </button>
+        <span class="divider-bar"></span>
+        <button type="button" class="lock-link-btn" onclick="switchToAnotherAccount()">
+          دوسرے اکاؤنٹ سے داخل ہوں
+        </button>
+      </div>
+
+      <div class="session-note">محفوظ سیشن • اصل بائیو میٹرک تحفظ</div>
+    </section>
+
+    <!-- 2. ہوم اسکرین -->
+    <section id="home-screen" class="hidden">
+
+      <!-- پتلے سنہری محراب والا پکا سبز ہیڈر -->
+      <div class="hero-header">
+        <svg class="hero-pattern-svg" viewBox="0 0 430 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="islamicGeo" width="44" height="44" patternUnits="userSpaceOnUse">
+              <polygon points="22,3 27,17 41,22 27,27 22,41 17,27 3,22 17,17" fill="none" stroke="#E6C97A" stroke-width="0.65" opacity="0.16"/>
+            </pattern>
+            <linearGradient id="mihrabGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E6C97A" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+            </linearGradient>
+          </defs>
+          <rect width="430" height="140" fill="url(#islamicGeo)" />
+          <!-- پتلی محراب کی لکیریں -->
+          <path d="M 18 140 L 18 92 C 18 68, 48 64, 78 52 C 122 35, 168 24, 215 8 C 262 24, 308 35, 352 52 C 382 64, 412 68, 412 92 L 412 140 Z"
+                fill="url(#mihrabGlow)" stroke="#E6C97A" stroke-width="1.35" stroke-opacity="0.68"/>
+          <path d="M 27 140 L 27 95 C 27 74, 54 70, 84 58 C 126 42, 170 31, 215 16 C 260 31, 304 42, 346 58 C 376 70, 403 74, 403 95 L 403 140"
+                fill="none" stroke="#E6C97A" stroke-width="0.7" stroke-opacity="0.38"/>
+          <circle cx="215" cy="8" r="2.6" fill="#F2D785" opacity="0.85"/>
+        </svg>
+
+        <header class="top-bar">
+          <div class="top-actions">
+            <span id="role-badge" class="role-chip">صارف</span>
+            <button class="icon-btn" title="اطلاعات" onclick="showToast('کوئی نئی اطلاع موجود نہیں ہے۔')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 01-3.46 0"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="top-brand">
+            <h1>محاسبۂ زندگی</h1>
+            <div class="salam-sub">السلام علیکم ورحمۃ اللہ وبرکاتہ</div>
+            <div id="welcome-user-name" class="user-welcome">خوش آمدید، منتظمِ اعلیٰ</div>
+          </div>
+        </header>
+      </div>
+
+      <div class="home-body-wrap">
+
+        <!-- وقت کے حساب سے آہستہ آہستہ رنگ بدلتی «آج کی نصیحت» -->
+        <div id="naseehat-sky" class="naseehat-sky">
+          <div id="naseehat-card-inner" class="naseehat-card">
+            <div class="naseehat-head">
+              <div class="naseehat-label-wrap">
+                <span id="naseehat-label-txt" class="naseehat-label">آج کی نصیحت</span>
+                <span id="naseehat-time-label" class="naseehat-time-pill">صبح</span>
+              </div>
+              <button id="edit-naseehat-btn" class="mini-edit-btn hidden" onclick="openNaseehatEditor()">&#9998; ترمیم</button>
+            </div>
+            <div id="naseehat-text" class="naseehat-body">
+              روزانہ سونے سے پہلے اپنے اعمال کا محاسبہ کریں؛ تھوڑا مگر پابندی سے کیا جانے والا عمل اللہ کو بہت پسند ہے۔
+            </div>
+          </div>
+        </div>
+
+        <!-- پتلا اور محراب نما دوہری تاریخ کارڈ -->
+        <div class="date-card">
+          <svg class="date-mihrab-bg" viewBox="0 0 400 72" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 38 6 C 48 16, 48 56, 38 66" fill="none" stroke="#CBB57F" stroke-width="1" stroke-opacity="0.55"/>
+            <path d="M 362 6 C 352 16, 352 56, 362 66" fill="none" stroke="#CBB57F" stroke-width="1" stroke-opacity="0.55"/>
+            <path d="M 44 4 L 356 4" stroke="#CBB57F" stroke-width="0.6" stroke-opacity="0.35"/>
+            <path d="M 44 68 L 356 68" stroke="#CBB57F" stroke-width="0.6" stroke-opacity="0.35"/>
+          </svg>
+          <span id="date-title-tag" class="date-title-tag" onclick="openCalendarSafely()">آج کی تاریخ</span>
+          <div class="date-row-inner">
+            <button type="button" id="date-prev-btn" class="date-nav-btn" title="پچھلا دن">&#8250;</button>
+            <div class="date-middle" onclick="openCalendarSafely()">
+              <div id="hijri-date-box" class="hijri-line arabic-font"></div>
+              <span class="date-sep-line"></span>
+              <div id="gregorian-date-box" class="greg-line"></div>
+            </div>
+            <button type="button" id="date-next-btn" class="date-nav-btn" title="اگلا دن">&#8249;</button>
+          </div>
+        </div>
+
+        <!-- صارف کے 6 صاف سفید رنگین کناروں والے ڈبے -->
+        <div id="daily-section-heading" class="section-heading">روزمرہ اعمال و محاسبہ</div>
+        <div id="main-cards-grid" class="cards-grid">
+
+          <div class="grid-card tile-namaz" data-mod="namaz" onclick="openPrayersScreen()">
+            <span id="home-prayer-badge" class="mini-status-pill">0 / 5</span>
+            <div class="grid-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20h16"/>
+                <path d="M6 20v-7a6 6 0 0112 0v7"/>
+                <path d="M12 3v4"/>
+                <path d="M10 20v-4a2 2 0 014 0v4"/>
+              </svg>
+            </div>
+            <div class="grid-card-title">نماز</div>
+            <span id="home-prayer-sub" class="hidden">فرائض، سنن، نوافل و تلاوت</span>
+          </div>
+
+          <div class="grid-card tile-wazaif" data-mod="wazaif" onclick="openModule('وظائف اور اذکار')">
+            <div class="grid-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 6.5A2.5 2.5 0 014.5 4H12v16H4.5A2.5 2.5 0 012 17.5v-11z"/>
+                <path d="M22 6.5A2.5 2.5 0 0019.5 4H12v16h7.5a2.5 2.5 0 002.5-2.5v-11z"/>
+              </svg>
+            </div>
+            <div class="grid-card-title">وظائف</div>
+          </div>
+
+          <div class="grid-card tile-qaza" data-mod="qaza" onclick="openModule('میزانِ قضا')">
+            <div class="grid-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v18M5 7h14M8 21h8"/>
+                <path d="M5 7l-2 5a2.5 2.5 0 004 0L5 7zM19 7l-2 5a2.5 2.5 0 004 0L19 7z"/>
+              </svg>
+            </div>
+            <div class="grid-card-title">میزانِ قضا</div>
+          </div>
+
+          <div class="grid-card tile-naseehat" data-mod="naseehat" onclick="openModule('نصیحتیں')">
+            <div class="grid-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22V12"/>
+                <path d="M12 12C12 7 7 4 4 4c0 5 3 8 8 8z"/>
+                <path d="M12 14c0-4 4-7 8-7 0 4-3 7-8 7z"/>
+              </svg>
+            </div>
+            <div class="grid-card-title">نصیحتیں</div>
+          </div>
+
+          <div class="grid-card tile-mashwara" data-mod="mashwara" onclick="openModule('مشورہ و پیغامات')">
+            <div class="grid-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+              </svg>
+            </div>
+            <div class="grid-card-title">مشورہ و پیغامات</div>
+          </div>
+
+          <div class="grid-card tile-notes" data-mod="notes" onclick="openModule('میری یادداشت')">
+            <div class="grid-card-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                <path d="M14 2v6h6M8 13h8M8 17h5"/>
+              </svg>
+            </div>
+            <div class="grid-card-title">یادداشت</div>
+          </div>
+
+        </div>
+
+        <!-- ایڈمن سیکشن -->
+        <div id="admin-section" class="admin-box-wrap hidden">
+          <div id="admin-section-heading" class="section-heading"><span>ایڈمن کنٹرول</span></div>
+          <div class="cards-grid">
+            <div class="grid-card tile-admin-1" data-mod="ahwal" onclick="openModule('متعلقین کے احوال')">
+              <div class="grid-card-icon">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+                </svg>
+              </div>
+              <div class="grid-card-title">احوال</div>
+            </div>
+
+            <div class="grid-card tile-admin-2" data-mod="ijtimai" onclick="openModule('اجتماعی روداد')">
+              <div class="grid-card-icon">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 20V10M12 20V4M6 20v-6"/>
+                </svg>
+              </div>
+              <div class="grid-card-title">اجتماعی روداد</div>
+            </div>
+
+            <div class="grid-card tile-admin-3" data-mod="sathi" onclick="openModule('نیا ساتھی شامل کریں')">
+              <div class="grid-card-icon">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                  <circle cx="8.5" cy="7" r="4"/>
+                  <line x1="20" y1="8" x2="20" y2="14"/>
+                  <line x1="23" y1="11" x2="17" y2="11"/>
+                </svg>
+              </div>
+              <div class="grid-card-title">نیا ساتھی</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- گہری سبز نیویگیشن پٹی -->
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-nav="home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+          <span>ہوم</span>
+        </button>
+        <button class="nav-btn" data-nav="record" onclick="openModule('تاریخ وار ریکارڈ')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>ریکارڈ</span>
+        </button>
+        <button class="nav-btn" data-nav="profile" onclick="openModule('پروفائل')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg>
+          <span>پروفائل</span>
+        </button>
+        <button class="nav-btn" data-nav="about" onclick="openModule('اباؤٹ')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>اباؤٹ</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- 3. اندرونی صفحہ: نمازیں، نوافل اور تلاوتِ قرآن -->
+    <section id="prayers-screen" class="hidden">
+      <header class="inner-header">
+        <button id="pr-back-btn" class="back-btn" onclick="closePrayersScreen()">&#8594; واپس</button>
+        <div class="inner-header-title">
+          <h2 id="pr-screen-title">نمازیں، نوافل و قرآن</h2>
+          <span id="inner-date-subtitle"></span>
+        </div>
+        <div style="width:62px;"></div>
+      </header>
+
+      <div class="sub-tabs">
+        <button id="tab-fard" class="sub-tab-btn active" onclick="switchPrayerTab('fard')">فرض نمازیں</button>
+        <button id="tab-nafl" class="sub-tab-btn" onclick="switchPrayerTab('nafl')">نوافل</button>
+        <button id="tab-quran" class="sub-tab-btn" onclick="switchPrayerTab('quran')">قرآنِ پاک</button>
+      </div>
+
+      <div id="panel-fard" class="inner-body"></div>
+      <div id="panel-nafl" class="inner-body hidden"></div>
+      <div id="panel-quran" class="inner-body hidden"></div>
+
+      <div class="sticky-save-bar">
+        <button id="pr-save-btn" class="btn-primary" onclick="saveAndReturnHome()">محفوظ کریں اور واپس جائیں</button>
+      </div>
+    </section>
+
+    <!-- ایڈمن نصیحت ترمیم ڈبہ -->
+    <div id="naseehat-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-title">آج کی نصیحت میں ترمیم کریں</div>
+        <textarea id="naseehat-input" class="modal-textarea"></textarea>
+        <div class="modal-actions">
+          <button class="btn-primary" style="flex:1;" onclick="saveNaseehat()">محفوظ کریں</button>
+          <button class="btn-outline" onclick="closeNaseehatEditor()">منسوخ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- اصل فنگر پرنٹ فعال کرنے کا موڈل -->
+    <div id="bio-setup-modal" class="modal-backdrop hidden">
+      <div class="modal-box" style="text-align:center;">
+        <div style="width:58px; height:58px; border-radius:50%; background:#E8F5EE; color:#0F5132; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+          </svg>
+        </div>
+        <div class="modal-title">اصل فنگر پرنٹ لاک فعال کریں</div>
+        <p style="font-size:13px; color:#55685E; line-height:1.7; margin-bottom:14px;">
+          اپنے موبائل کا اصل فنگر پرنٹ یا اسکرین لاک محفوظ کر لیں تاکہ آئندہ صرف آپ کی رجسٹرڈ انگلی سے ہی ایپ کھل سکے۔
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="activateBiometricFromModal()">فنگر پرنٹ فعال کریں</button>
+          <button type="button" class="btn-outline" onclick="closeBioSetupModal()">بعد میں</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-bar" class="toast-bar hidden"></div>
+
+  </div>
+
+  <script>
+    const KEY_SAVED_AUTH = 'muhasaba_saved_auth_v1';
+    const KEY_BIO_CRED = 'muhasaba_webauthn_cred_v2';
+    let selectedDate = new Date();
+    let activePrayerTab = 'fard';
+    let savedHomeScrollY = 0;
+
+    const defaultNaseehat = 'روزانہ سونے سے پہلے اپنے اعمال کا محاسبہ کریں؛ تھوڑا مگر پابندی سے کیا جانے والا عمل اللہ کو بہت پسند ہے۔';
+
+    const PR_LABELS = {
+      ur: {
+        back: '&#8594; واپس',
+        title: 'نمازیں، نوافل و قرآن',
+        tabFard: 'فرض نمازیں',
+        tabNafl: 'نوافل',
+        tabQuran: 'قرآنِ پاک',
+        saveBtn: 'محفوظ کریں اور واپس جائیں',
+        pending: 'اندراج باقی',
+        jamaatDone: 'باجماعت ادا',
+        munfaridDone: 'منفرد ادا',
+        qazaDone: 'قضا ہوئی',
+        optJamaat: 'باجماعت',
+        optMunfarid: 'منفرد',
+        optQaza: 'قضا',
+        takbeer: 'تکبیرِ اولیٰ',
+        quranTitle: 'آج کی تلاوت کی مقدار',
+        pagesLabel: 'یا کل تلاوت شدہ صفحات',
+        surahHeading: 'مسنون سورتیں',
+        fard: {
+          fajr: ['فجر', 'سننِ فجر'],
+          zuhr: ['ظہر', 'سننِ مؤکدہ'],
+          asr: ['عصر', 'سننِ غیر مؤکدہ'],
+          maghrib: ['مغرب', 'سننِ مغرب'],
+          isha: ['عشاء', 'سنن اور وتر']
+        },
+        nafl: {
+          tahajjud: ['نمازِ تہجد', 'رات کے آخری پہر کی نفل نماز'],
+          ishraq: ['نمازِ اشراق', 'طلوعِ آفتاب کے بعد 2 یا 4 رکعت'],
+          chasht: ['نمازِ چاشت (ضحیٰ)', 'صبح کے وقت 2 سے 8 رکعت'],
+          awwabeen: ['نمازِ اوابین', 'مغرب کے بعد 6 رکعت نوافل'],
+          tahiyyat: ['تحیۃ الوضو / المسجد', 'وضو یا مسجد میں داخل ہونے کے نوافل']
+        },
+        presets: ['نہیں پڑھا', 'چند آیات', 'نصف پارہ', '1 پارہ', '2 پارے', '3 پارے'],
+        surahs: {
+          yaseen: ['سورہ یٰسین', 'صبح کی تلاوت'],
+          waqiah: ['سورہ واقعہ', 'مغرب یا شام کے وقت'],
+          mulk: ['سورہ ملک', 'سونے سے پہلے']
+        }
+      },
+      ar: {
+        back: '&#8594; رجوع',
+        title: 'الصلوات والنوافل والقرآن',
+        tabFard: 'الفرائض',
+        tabNafl: 'النوافل',
+        tabQuran: 'القرآن الكريم',
+        saveBtn: 'حفظ والعودة',
+        pending: 'بانتظار الإدخال',
+        jamaatDone: 'أديت جماعة',
+        munfaridDone: 'أديت منفرداً',
+        qazaDone: 'فاتت (قضاء)',
+        optJamaat: 'جماعة',
+        optMunfarid: 'منفرد',
+        optQaza: 'قضاء',
+        takbeer: 'تكبيرة الإحرام',
+        quranTitle: 'مقدار التلاوة اليوم',
+        pagesLabel: 'أو مجموع الصفحات المقروءة',
+        surahHeading: 'السور المسنونة',
+        fard: {
+          fajr: ['الفجر', 'سنة الفجر'],
+          zuhr: ['الظهر', 'السنن المؤكدة'],
+          asr: ['العصر', 'السنن القبلية'],
+          maghrib: ['المغرب', 'سنة المغرب'],
+          isha: ['العشاء', 'السنة والوتر']
+        },
+        nafl: {
+          tahajjud: ['صلاة التهجد', 'نافلة جوف الليل'],
+          ishraq: ['صلاة الإشراق', 'ركعتان أو أربع بعد الشروق'],
+          chasht: ['صلاة الضحى', 'من ركعتين إلى ثمان ركعات'],
+          awwabeen: ['صلاة الأوابين', 'ست ركعات بعد المغرب'],
+          tahiyyat: ['تحية الوضوء / المسجد', 'ركعتان بعد الوضوء أو دخول المسجد']
+        },
+        presets: ['لم أقرأ', 'بضع آيات', 'نصف جزء', 'جزء واحد', 'جزءان', '٣ أجزاء'],
+        surahs: {
+          yaseen: ['سورة يس', 'تلاوة الصباح'],
+          waqiah: ['سورة الواقعة', 'وقت المغرب أو المساء'],
+          mulk: ['سورة الملك', 'قبل النوم']
+        }
+      },
+      en: {
+        back: '&#8592; Back',
+        title: 'Salah, Nawafil & Quran',
+        tabFard: 'Fard Salah',
+        tabNafl: 'Nawafil',
+        tabQuran: 'Holy Quran',
+        saveBtn: 'Save & Return Home',
+        pending: 'Pending',
+        jamaatDone: 'With Jamaat',
+        munfaridDone: 'Individually',
+        qazaDone: 'Missed (Qaza)',
+        optJamaat: 'Jamaat',
+        optMunfarid: 'Individual',
+        optQaza: 'Qaza',
+        takbeer: 'Takbir-e-Ula',
+        quranTitle: "Today's Quran Recitation",
+        pagesLabel: 'Or total pages recited',
+        surahHeading: 'Recommended Surahs',
+        fard: {
+          fajr: ['Fajr', 'Sunnah of Fajr'],
+          zuhr: ['Dhuhr', 'Sunnah Muakkadah'],
+          asr: ['Asr', 'Pre-Asr Sunnah'],
+          maghrib: ['Maghrib', 'Sunnah of Maghrib'],
+          isha: ['Isha', 'Sunnah & Witr']
+        },
+        nafl: {
+          tahajjud: ['Tahajjud', 'Late night voluntary prayer'],
+          ishraq: ['Ishraq', '2 or 4 Rakah after sunrise'],
+          chasht: ['Chasht (Duha)', '2 to 8 Rakah forenoon prayer'],
+          awwabeen: ['Awwabeen', '6 Rakah after Maghrib'],
+          tahiyyat: ['Tahiyyatul Wudu / Masjid', 'Voluntary prayer after Wudu']
+        },
+        presets: ['Not recited', 'Few Ayahs', 'Half Juz', '1 Juz', '2 Juz', '3 Juz'],
+        surahs: {
+          yaseen: ['Surah Yaseen', 'Morning recitation'],
+          waqiah: ['Surah Al-Waqiah', 'Evening recitation'],
+          mulk: ['Surah Al-Mulk', 'Before sleep']
+        }
+      }
+    };
+
+    const fardKeys = ['fajr', 'zuhr', 'asr', 'maghrib', 'isha'];
+    const naflKeys = ['tahajjud', 'ishraq', 'chasht', 'awwabeen', 'tahiyyat'];
+    const presetUrKeys = ['نہیں پڑھا', 'چند آیات', 'نصف پارہ', '1 پارہ', '2 پارے', '3 پارے'];
+    const surahKeys = ['yaseen', 'waqiah', 'mulk'];
+
+    function getCurLang() {
+      const l = localStorage.getItem('muhasaba_app_lang_v1') || 'ur';
+      return PR_LABELS[l] ? l : 'ur';
+    }
+
+    /* ========= اسکرول کی جگہ محفوظ رکھنا اور واپسی پر بحال کرنا ========= */
+    window.addEventListener('scroll', function () {
+      const home = document.getElementById('home-screen');
+      if (home && !home.classList.contains('hidden')) {
+        savedHomeScrollY = window.scrollY;
+      }
+    }, { passive: true });
+
+    (function observeHomeVisibility() {
+      const home = document.getElementById('home-screen');
+      if (!home) return;
+      let wasHidden = home.classList.contains('hidden');
+      const obs = new MutationObserver(() => {
+        const isNowHidden = home.classList.contains('hidden');
+        if (wasHidden && !isNowHidden) {
+          requestAnimationFrame(() => window.scrollTo(0, savedHomeScrollY));
+        }
+        wasHidden = isNowHidden;
+      });
+      obs.observe(home, { attributes: true, attributeFilter: ['class'] });
+    })();
+
+    /* ========= تاریخ کے دائیں بائیں تیر بٹنوں کو کیلنڈر سے الگ رکھنا ========= */
+    document.addEventListener('click', function (e) {
+      const prevBtn = e.target.closest('#date-prev-btn');
+      const nextBtn = e.target.closest('#date-next-btn');
+      if (prevBtn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        changeDay(-1);
+      } else if (nextBtn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        changeDay(1);
+      }
+    }, true);
+
+    function openCalendarSafely() {
+      const calBtn = document.querySelector('#hp-cal-open-btn, [data-open-calendar]');
+      if (calBtn) calBtn.click();
+    }
+
+    /* ========= وقت کے حساب سے آہستہ آہستہ رنگ بدلتی نصیحت ========= */
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return [
+        parseInt(h.substring(0, 2), 16),
+        parseInt(h.substring(2, 4), 16),
+        parseInt(h.substring(4, 6), 16)
+      ];
+    }
+
+    function lerp(a, b, t) { return Math.round(a + (b - a) * t); }
+
+    function lerpColor(hex1, hex2, t) {
+      const c1 = hexToRgb(hex1);
+      const c2 = hexToRgb(hex2);
+      return `rgb(${lerp(c1[0], c2[0], t)}, ${lerp(c1[1], c2[1], t)}, ${lerp(c1[2], c2[2], t)})`;
+    }
+
+    const TIME_COLOR_STOPS = [
+      { min: 0,    g1: '#0F172A', g2: '#1E293B', card: [15, 23, 42, 0.62],  txt: '#FFFFFF', lbl: '#F4D898', pillBg: 'rgba(255,255,255,0.15)', pillFg: '#FFFFFF', ur: 'رات', ar: 'الليل', en: 'Night' },
+      { min: 255,  g1: '#1A243F', g2: '#2D3A60', card: [22, 30, 56, 0.58],  txt: '#FFFFFF', lbl: '#F4D898', pillBg: 'rgba(255,255,255,0.15)', pillFg: '#FFFFFF', ur: 'سحری', ar: 'السحر', en: 'Pre-Dawn' },
+      { min: 320,  g1: '#CBE4F6', g2: '#F7DEC0', card: [255, 253, 248, 0.78], txt: '#162820', lbl: '#0F5132', pillBg: 'rgba(15,81,50,0.12)',   pillFg: '#0F5132', ur: 'صبح صادق', ar: 'الفجر', en: 'Dawn' },
+      { min: 510,  g1: '#D4EEF8', g2: '#FCE5A6', card: [255, 253, 248, 0.78], txt: '#162820', lbl: '#0F5132', pillBg: 'rgba(15,81,50,0.12)',   pillFg: '#0F5132', ur: 'صبح و چاشت', ar: 'الضحى', en: 'Morning' },
+      { min: 750,  g1: '#FAD3BC', g2: '#F0A58E', card: [255, 253, 248, 0.78], txt: '#18241E', lbl: '#0F5132', pillBg: 'rgba(15,81,50,0.12)',   pillFg: '#0F5132', ur: 'دوپہر و زوال', ar: 'الظهر', en: 'Midday' },
+      { min: 960,  g1: '#F5BC93', g2: '#D57E88', card: [255, 253, 248, 0.74], txt: '#18241E', lbl: '#0F5132', pillBg: 'rgba(15,81,50,0.12)',   pillFg: '#0F5132', ur: 'عصر و شام', ar: 'العصر', en: 'Afternoon' },
+      { min: 1075, g1: '#563F69', g2: '#232846', card: [20, 24, 46, 0.58],  txt: '#FFFFFF', lbl: '#F4D898', pillBg: 'rgba(255,255,255,0.15)', pillFg: '#FFFFFF', ur: 'مغرب', ar: 'المغرب', en: 'Dusk' },
+      { min: 1155, g1: '#0F172A', g2: '#1E293B', card: [15, 23, 42, 0.62],  txt: '#FFFFFF', lbl: '#F4D898', pillBg: 'rgba(255,255,255,0.15)', pillFg: '#FFFFFF', ur: 'رات', ar: 'الليل', en: 'Night' },
+      { min: 1440, g1: '#0F172A', g2: '#1E293B', card: [15, 23, 42, 0.62],  txt: '#FFFFFF', lbl: '#F4D898', pillBg: 'rgba(255,255,255,0.15)', pillFg: '#FFFFFF', ur: 'رات', ar: 'الليل', en: 'Night' }
+    ];
+
+    function applyNaseehatTimeTheme() {
+      const sky = document.getElementById('naseehat-sky');
+      const card = document.getElementById('naseehat-card-inner');
+      const lbl = document.getElementById('naseehat-time-label');
+      const titleEl = document.getElementById('naseehat-label-txt');
+      const bodyEl = document.getElementById('naseehat-text');
+      const editBtn = document.getElementById('edit-naseehat-btn');
+      if (!sky || !card) return;
+
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+
+      let s1 = TIME_COLOR_STOPS[0];
+      let s2 = TIME_COLOR_STOPS[1];
+      for (let i = 0; i < TIME_COLOR_STOPS.length - 1; i++) {
+        if (mins >= TIME_COLOR_STOPS[i].min && mins <= TIME_COLOR_STOPS[i + 1].min) {
+          s1 = TIME_COLOR_STOPS[i];
+          s2 = TIME_COLOR_STOPS[i + 1];
+          break;
+        }
+      }
+
+      const span = Math.max(1, s2.min - s1.min);
+      const t = (mins - s1.min) / span;
+      const activeStop = t < 0.5 ? s1 : s2;
+
+      const grad1 = lerpColor(s1.g1, s2.g1, t);
+      const grad2 = lerpColor(s1.g2, s2.g2, t);
+      const cR = lerp(s1.card[0], s2.card[0], t);
+      const cG = lerp(s1.card[1], s2.card[1], t);
+      const cB = lerp(s1.card[2], s2.card[2], t);
+      const cA = (s1.card[3] + (s2.card[3] - s1.card[3]) * t).toFixed(2);
+
+      sky.style.background = `linear-gradient(135deg, ${grad1} 0%, ${grad2} 100%)`;
+      card.style.background = `rgba(${cR}, ${cG}, ${cB}, ${cA})`;
+      card.style.borderColor = activeStop.txt === '#FFFFFF' ? 'rgba(230,201,122,0.32)' : 'rgba(203,181,127,0.52)';
+
+      if (titleEl) titleEl.style.color = activeStop.lbl;
+      if (bodyEl) bodyEl.style.color = activeStop.txt;
+      if (lbl) {
+        const lang = getCurLang();
+        lbl.textContent = activeStop[lang] || activeStop.ur;
+        lbl.style.background = activeStop.pillBg;
+        lbl.style.color = activeStop.pillFg;
+      }
+      if (editBtn) {
+        if (activeStop.txt === '#FFFFFF') {
+          editBtn.style.background = 'rgba(255,255,255,0.16)';
+          editBtn.style.borderColor = 'rgba(230,201,122,0.5)';
+          editBtn.style.color = '#FAF1D8';
+        } else {
+          editBtn.style.background = 'rgba(255,253,246,0.92)';
+          editBtn.style.borderColor = 'rgba(196,169,98,0.7)';
+          editBtn.style.color = '#0F5132';
+        }
+      }
+    }
+    window.applyNaseehatTimeTheme = applyNaseehatTimeTheme;
+
+    /* ========= اصل WebAuthn بائیو میٹرک ہیلپرز ========= */
+    function bufToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function getBioCredMap() {
+      try { return JSON.parse(localStorage.getItem(KEY_BIO_CRED) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    function saveBioCredForPhone(phone, credIdB64) {
+      const map = getBioCredMap();
+      map[phone] = credIdB64;
+      localStorage.setItem(KEY_BIO_CRED, JSON.stringify(map));
+    }
+
+    async function isRealBiometricSupported() {
+      if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials) return false;
+      try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; }
+    }
+
+    async function registerRealBiometric(acc) {
+      const supported = await isRealBiometricSupported();
+      if (!supported) {
+        showToast('اس براؤزر یا ڈیوائس پر اصل فنگر پرنٹ دستیاب نہیں ہے۔');
+        return false;
+      }
+
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      const userId = new TextEncoder().encode(acc.phone || 'user');
+
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: 'محاسبۂ زندگی', id: location.hostname },
+          user: { id: userId, name: acc.phone || 'user', displayName: acc.name || 'صارف' },
+          pubKeyCredParams: [
+            { type: 'public-key', alg: -7 },
+            { type: 'public-key', alg: -257 }
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform',
+            userVerification: 'required',
+            residentKey: 'preferred'
+          },
+          timeout: 60000
+        }
+      });
+
+      if (cred && cred.rawId) {
+        saveBioCredForPhone(acc.phone, bufToBase64(cred.rawId));
+        return true;
+      }
+      return false;
+    }
+
+    async function activateBiometricFromModal() {
+      const saved = getSavedAuth();
+      if (!saved) { closeBioSetupModal(); return; }
+      try {
+        const ok = await registerRealBiometric(saved);
+        if (ok) {
+          closeBioSetupModal();
+          showToast('الحمد للہ! اصل فنگر پرنٹ لاک فعال ہو گیا ہے۔');
+        }
+      } catch (e) {
+        showToast('فنگر پرنٹ محفوظ نہیں ہو سکا، دوبارہ کوشش کریں۔');
+      }
+    }
+
+    function closeBioSetupModal() {
+      document.getElementById('bio-setup-modal').classList.add('hidden');
+    }
+
+    async function verifyRealBiometric(isAuto) {
+      const saved = getSavedAuth();
+      const errorBox = document.getElementById('error-box');
+
+      if (!saved) {
+        if (!isAuto) errorBox.textContent = 'پہلی مرتبہ فون نمبر اور پاس ورڈ سے داخل ہوں، اس کے بعد اصل بائیو میٹرک فعال ہوگا۔';
+        return;
+      }
+      if (!window.isSecureContext) {
+        if (!isAuto) errorBox.textContent = 'اصل بائیو میٹرک لاک صرف محفوظ آن لائن لنک (HTTPS / Netlify) پر کام کرتا ہے۔';
+        return;
+      }
+      const supported = await isRealBiometricSupported();
+      if (!supported) {
+        if (!isAuto) errorBox.textContent = 'اس ڈیوائس یا براؤزر میں فنگر پرنٹ لاک دستیاب نہیں ہے، براہِ کرم پاس ورڈ سے داخل ہوں۔';
+        return;
+      }
+      const credMap = getBioCredMap();
+      const credB64 = credMap[saved.phone];
+      if (!credB64) {
+        if (!isAuto) errorBox.textContent = 'اس اکاؤنٹ پر اصل فنگر پرنٹ ابھی محفوظ نہیں ہے۔ ایک بار پاس ورڈ سے داخل ہو کر فنگر پرنٹ فعال کریں۔';
+        return;
+      }
+
+      try {
+        errorBox.textContent = '';
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{ id: base64ToBuf(credB64), type: 'public-key', transports: ['internal'] }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+
+        if (assertion && assertion.rawId) {
+          enterAppWithAccount(saved, true);
+          showToast('اصل بائیو میٹرک تصدیق کامیاب ہو گئی');
+        }
+      } catch (err) {
+        if (!isAuto) errorBox.textContent = 'بائیو میٹرک تصدیق ناکام یا منسوخ ہوئی۔ صحیح انگلی لگائیں یا پاس ورڈ درج کریں۔';
+      }
+    }
+
+    /* ========= اکاؤنٹ اور لاگ ان ========= */
+    function normalizePhone(p) {
+      return String(p || '').replace(/[\s\-()+]/g, '').replace(/^91(?=\d{10}$)/, '');
+    }
+
+    function getRegisteredAccounts() {
+      const accounts = [
+        { name: 'منتظمِ اعلیٰ', phone: '0000000000', pass: '0000', isAdmin: true }
+      ];
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.indexOf('muhasaba_v2_day_') === 0) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          const list = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.users) ? parsed.users : (parsed && Array.isArray(parsed.members) ? parsed.members : null));
+          if (!list) continue;
+          list.forEach(item => {
+            if (!item || typeof item !== 'object') return;
+            const rawPhone = item.phone || item.mobile || item.number || item.phoneNumber || item.tel;
+            const rawPass = item.password || item.pass || item.pin || item.code;
+            const rawName = item.name || item.fullName || item.title || 'ساتھی';
+            if (rawPhone && rawPass) {
+              accounts.push({
+                name: String(rawName).trim(),
+                phone: normalizePhone(rawPhone),
+                pass: String(rawPass).trim(),
+                isAdmin: item.role === 'admin' || item.isAdmin === true || String(rawPass).trim() === '0000'
+              });
+            }
+          });
+        } catch (e) {}
+      }
+      return accounts;
+    }
+
+    function getSavedAuth() {
+      try {
+        const raw = localStorage.getItem(KEY_SAVED_AUTH);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function setSavedAuth(acc) {
+      localStorage.setItem(KEY_SAVED_AUTH, JSON.stringify(acc));
+    }
+
+    function enterAppWithAccount(acc, unlockedByBio) {
+      savedHomeScrollY = 0;
+      document.getElementById('error-box').textContent = '';
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('prayers-screen').classList.add('hidden');
+      document.getElementById('home-screen').classList.remove('hidden');
+
+      const isAdmin = !!acc.isAdmin;
+      document.getElementById('role-badge').textContent = isAdmin ? 'ایڈمن' : 'صارف';
+      document.getElementById('welcome-user-name').textContent = 'خوش آمدید، ' + (acc.name || (isAdmin ? 'منتظمِ اعلیٰ' : 'محمد یوسف'));
+      document.getElementById('admin-section').classList.toggle('hidden', !isAdmin);
+      document.getElementById('edit-naseehat-btn').classList.toggle('hidden', !isAdmin);
+
+      selectedDate = new Date();
+      renderDualDates();
+      updateHomeSummary();
+      loadSavedNaseehat();
+      applyNaseehatTimeTheme();
+      polishHuqooqBanner();
+
+      if (!unlockedByBio) {
+        const credMap = getBioCredMap();
+        if (!credMap[acc.phone]) {
+          isRealBiometricSupported().then(ok => {
+            if (ok) document.getElementById('bio-setup-modal').classList.remove('hidden');
+          });
+        }
+      }
+    }
+
+    function handleLogin() {
+      const saved = getSavedAuth();
+      const phoneInput = document.getElementById('phone-field');
+      const pinInput = document.getElementById('pin-field');
+      const errorBox = document.getElementById('error-box');
+
+      const enteredPhone = normalizePhone(phoneInput.value);
+      const enteredPass = (pinInput.value || '').trim();
+      const accounts = getRegisteredAccounts();
+
+      if (saved && phoneInput.classList.contains('hidden')) {
+        if (!enteredPass) {
+          errorBox.textContent = 'پاس ورڈ درج کریں یا اصل فنگر پرنٹ سے کھولیں۔';
+          return;
+        }
+        if (enteredPass === saved.pass) {
+          enterAppWithAccount(saved, false);
+          return;
+        }
+        errorBox.textContent = 'درج کردہ پاس ورڈ درست نہیں ہے۔';
+        return;
+      }
+
+      if (!enteredPhone || !enteredPass) {
+        errorBox.textContent = 'براہِ کرم ایڈمن کا درج کردہ فون نمبر اور پاس ورڈ دونوں لکھیں۔';
+        return;
+      }
+
+      const matched = accounts.find(a => a.phone === enteredPhone && a.pass === enteredPass);
+      if (matched) {
+        setSavedAuth(matched);
+        enterAppWithAccount(matched, false);
+      } else {
+        const phoneExists = accounts.some(a => a.phone === enteredPhone);
+        errorBox.textContent = phoneExists
+          ? 'اس فون نمبر کا پاس ورڈ غلط ہے۔'
+          : 'یہ فون نمبر ایڈمن کے پاس درج نہیں ہے (ایڈمن تجربہ: 0000000000 / 0000)۔';
+      }
+    }
+
+    function switchToAnotherAccount() {
+      localStorage.removeItem(KEY_SAVED_AUTH);
+      document.getElementById('saved-account-chip').classList.add('hidden');
+      document.getElementById('bio-quick-unlock-btn').classList.add('hidden');
+      const phoneField = document.getElementById('phone-field');
+      const pinField = document.getElementById('pin-field');
+      phoneField.classList.remove('hidden');
+      phoneField.value = '';
+      pinField.value = '';
+      document.getElementById('error-box').textContent = '';
+      phoneField.focus();
+    }
+
+    function logoutApp() {
+      document.getElementById('home-screen').classList.add('hidden');
+      document.getElementById('prayers-screen').classList.add('hidden');
+      document.getElementById('lock-screen').classList.remove('hidden');
+      initLockScreenState();
+    }
+
+    function initLockScreenState() {
+      const saved = getSavedAuth();
+      const chip = document.getElementById('saved-account-chip');
+      const bioBtn = document.getElementById('bio-quick-unlock-btn');
+      const phoneField = document.getElementById('phone-field');
+      const pinField = document.getElementById('pin-field');
+      document.getElementById('error-box').textContent = '';
+      pinField.value = '';
+
+      if (saved) {
+        chip.textContent = saved.name + ' • ' + saved.phone;
+        chip.classList.remove('hidden');
+        phoneField.classList.add('hidden');
+
+        const credMap = getBioCredMap();
+        if (credMap[saved.phone]) {
+          bioBtn.classList.remove('hidden');
+          setTimeout(() => verifyRealBiometric(true), 260);
+        } else {
+          bioBtn.classList.add('hidden');
+        }
+      } else {
+        chip.classList.add('hidden');
+        bioBtn.classList.add('hidden');
+        phoneField.classList.remove('hidden');
+        phoneField.value = '';
+      }
+    }
+
+    /* «واجبی حقوق» ڈبے کو چوڑی سبز پٹی بنانا اور زبان کے مطابق رکھنا */
+    function polishHuqooqBanner() {
+      const grid = document.getElementById('main-cards-grid');
+      if (!grid) return;
+      const lang = getCurLang();
+      const subTxt = lang === 'en' ? 'Fulfill rights of Deen & fellow beings' : lang === 'ar' ? 'رعاية حقوق الله وحقوق العباد' : 'دین و دنیا کے حقوق کا خیال رکھیں';
+      const titleTxt = lang === 'en' ? 'Obligatory Rights' : lang === 'ar' ? 'الحقوق الواجبة' : 'واجبی حقوق';
+
+      const cards = grid.querySelectorAll('.grid-card');
+      cards.forEach(card => {
+        if (card.getAttribute('data-mod') === 'huqooq' || /واجبی\s*حقوق|الحقوق\s*الواجبة|Obligatory\s*Rights/.test(card.textContent || '')) {
+          card.setAttribute('data-mod', 'huqooq');
+          card.classList.add('tile-huqooq-banner');
+          const titleEl = card.querySelector('.grid-card-title');
+          if (titleEl && titleEl.textContent !== titleTxt) titleEl.textContent = titleTxt;
+          if (titleEl && !card.querySelector('.huqooq-banner-sub')) {
+            const wrap = document.createElement('div');
+            wrap.style.flex = '1';
+            titleEl.parentNode.insertBefore(wrap, titleEl);
+            wrap.appendChild(titleEl);
+            const sub = document.createElement('div');
+            sub.className = 'huqooq-banner-sub';
+            sub.textContent = subTxt;
+            wrap.appendChild(sub);
+          } else if (card.querySelector('.huqooq-banner-sub')) {
+            const subEl = card.querySelector('.huqooq-banner-sub');
+            if (subEl.textContent !== subTxt) subEl.textContent = subTxt;
+          }
+        }
+      });
+    }
+    window.polishHuqooqBanner = polishHuqooqBanner;
+
+    /* ========= دوہری تاریخ (منتخب زبان کے مطابق) ========= */
+    let isRenderingDate = false;
+    function renderDualDates() {
+      isRenderingDate = true;
+      const lang = getCurLang();
+      const gregLocale = lang === 'en' ? 'en-GB' : lang === 'ar' ? 'ar-SA' : 'ur-PK';
+      const hijriLocale = lang === 'en' ? 'en-US-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura';
+
+      let greg = '';
+      try {
+        greg = new Intl.DateTimeFormat(gregLocale, {
+          weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
+        }).format(selectedDate);
+      } catch (e) { greg = selectedDate.toDateString(); }
+
+      let hijri = '';
+      try {
+        hijri = new Intl.DateTimeFormat(hijriLocale, {
+          day: 'numeric', month: 'long', year: 'numeric'
+        }).format(selectedDate);
+      } catch (e) {
+        hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        }).format(selectedDate);
+      }
+
+      const hBox = document.getElementById('hijri-date-box');
+      const gBox = document.getElementById('gregorian-date-box');
+      if (hBox) hBox.textContent = hijri;
+      if (gBox) gBox.textContent = greg;
+      setTimeout(() => { isRenderingDate = false; }, 30);
+    }
+    window.renderDualDates = renderDualDates;
+
+    (function guardDateLanguage() {
+      const gBox = document.getElementById('gregorian-date-box');
+      if (!gBox) return;
+      const obs = new MutationObserver(() => {
+        if (isRenderingDate) return;
+        const lang = getCurLang();
+        if (lang !== 'en' && /[A-Za-z]/.test(gBox.textContent || '')) renderDualDates();
+      });
+      obs.observe(gBox, { childList: true, characterData: true, subtree: true });
+    })();
+
+    function changeDay(offset) {
+      selectedDate.setDate(selectedDate.getDate() + offset);
+      renderDualDates();
+      updateHomeSummary();
+    }
+
+    function getDateKey() {
+      const y = selectedDate.getFullYear();
+      const m = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const d = String(selectedDate.getDate()).padStart(2, '0');
+      return 'muhasaba_v2_day_' + y + '_' + m + '_' + d;
+    }
+
+    function createEmptyDay() {
+      const fard = {};
+      fardKeys.forEach(k => { fard[k] = { status: '', takbeer: false, sunnah: false }; });
+      const nafl = {};
+      naflKeys.forEach(k => { nafl[k] = false; });
+      const surahs = {};
+      surahKeys.forEach(k => { surahs[k] = false; });
+      return { fard, nafl, quran: { preset: 'نہیں پڑھا', pages: 0, surahs } };
+    }
+
+    function getDayData() {
+      const raw = localStorage.getItem(getDateKey());
+      if (!raw) return createEmptyDay();
+      try { return JSON.parse(raw); } catch (e) { return createEmptyDay(); }
+    }
+
+    function saveDayData(data) {
+      localStorage.setItem(getDateKey(), JSON.stringify(data));
+      updateHomeSummary();
+    }
+
+    function updateHomeSummary() {
+      const data = getDayData();
+      let fardDone = 0;
+      fardKeys.forEach(k => {
+        const st = data.fard[k]?.status;
+        if (st === 'jamaat' || st === 'munfarid') fardDone++;
+      });
+
+      const badge = document.getElementById('home-prayer-badge');
+      if (badge) badge.textContent = fardDone + ' / 5';
+    }
+
+    function openPrayersScreen() {
+      savedHomeScrollY = window.scrollY;
+      document.getElementById('home-screen').classList.add('hidden');
+      document.getElementById('prayers-screen').classList.remove('hidden');
+      document.getElementById('inner-date-subtitle').textContent = document.getElementById('hijri-date-box').textContent;
+      switchPrayerTab('fard');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function closePrayersScreen() {
+      document.getElementById('prayers-screen').classList.add('hidden');
+      document.getElementById('home-screen').classList.remove('hidden');
+      updateHomeSummary();
+      applyNaseehatTimeTheme();
+      requestAnimationFrame(() => window.scrollTo(0, savedHomeScrollY));
+    }
+
+    function saveAndReturnHome() {
+      const lang = getCurLang();
+      showToast(lang === 'en' ? 'Salah, Nawafil & Quran record saved.' : lang === 'ar' ? 'تم حفظ سجل الصلوات والتلاوة.' : 'الحمد للہ! نمازوں، نوافل اور تلاوت کا ریکارڈ محفوظ ہو گیا۔');
+      closePrayersScreen();
+    }
+
+    function switchPrayerTab(tab) {
+      activePrayerTab = tab;
+      ['fard', 'nafl', 'quran'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+      });
+      renderPrayerPanels();
+    }
+
+    function renderPrayerPanels() {
+      const data = getDayData();
+      const lang = getCurLang();
+      const L = PR_LABELS[lang];
+
+      const backBtn = document.getElementById('pr-back-btn');
+      const scTitle = document.getElementById('pr-screen-title');
+      const tFard = document.getElementById('tab-fard');
+      const tNafl = document.getElementById('tab-nafl');
+      const tQuran = document.getElementById('tab-quran');
+      const saveBtn = document.getElementById('pr-save-btn');
+
+      if (backBtn) backBtn.innerHTML = L.back;
+      if (scTitle) scTitle.textContent = L.title;
+      if (tFard) tFard.textContent = L.tabFard;
+      if (tNafl) tNafl.textContent = L.tabNafl;
+      if (tQuran) tQuran.textContent = L.tabQuran;
+      if (saveBtn) saveBtn.textContent = L.saveBtn;
+
+      const fardPanel = document.getElementById('panel-fard');
+      fardPanel.innerHTML = '';
+      fardKeys.forEach(k => {
+        const entry = data.fard[k] || { status: '', takbeer: false, sunnah: false };
+        const [pName, extraLbl] = L.fard[k];
+        let badgeText = L.pending;
+        let badgeCls = '';
+        if (entry.status === 'jamaat') { badgeText = L.jamaatDone; badgeCls = 'ok'; }
+        else if (entry.status === 'munfarid') { badgeText = L.munfaridDone; badgeCls = 'ok'; }
+        else if (entry.status === 'qaza') { badgeText = L.qazaDone; badgeCls = 'qaza'; }
+
+        const card = document.createElement('div');
+        card.className = 'prayer-detail-card';
+        card.innerHTML = `
+          <div class="prayer-card-head">
+            <span class="prayer-card-name">${pName}</span>
+            <span class="prayer-state-label ${badgeCls}">${badgeText}</span>
+          </div>
+          <div class="status-options">
+            <button class="opt-btn ${entry.status === 'jamaat' ? 'active-green' : ''}" onclick="setFardStatus('${k}','jamaat')">${L.optJamaat}</button>
+            <button class="opt-btn ${entry.status === 'munfarid' ? 'active-soft' : ''}" onclick="setFardStatus('${k}','munfarid')">${L.optMunfarid}</button>
+            <button class="opt-btn ${entry.status === 'qaza' ? 'active-qaza' : ''}" onclick="setFardStatus('${k}','qaza')">${L.optQaza}</button>
+          </div>
+          <div class="extra-checks">
+            <button class="check-chip ${entry.takbeer ? 'checked' : ''}" onclick="toggleFardExtra('${k}','takbeer')">
+              ${entry.takbeer ? '✓' : '+'} ${L.takbeer}
+            </button>
+            <button class="check-chip ${entry.sunnah ? 'checked' : ''}" onclick="toggleFardExtra('${k}','sunnah')">
+              ${entry.sunnah ? '✓' : '+'} ${extraLbl}
+            </button>
+          </div>
+        `;
+        fardPanel.appendChild(card);
+      });
+
+      const naflPanel = document.getElementById('panel-nafl');
+      naflPanel.innerHTML = '';
+      naflKeys.forEach(k => {
+        const checked = !!data.nafl[k];
+        const [nName, nSub] = L.nafl[k];
+        const row = document.createElement('div');
+        row.className = 'item-row-card' + (checked ? ' checked' : '');
+        row.onclick = () => toggleNafl(k);
+        row.innerHTML = `
+          <div class="item-row-info">
+            <strong>${nName}</strong>
+            <span>${nSub}</span>
+          </div>
+          <div class="circle-check">${checked ? '✓' : ''}</div>
+        `;
+        naflPanel.appendChild(row);
+      });
+
+      const quranPanel = document.getElementById('panel-quran');
+      const presetHtml = presetUrKeys.map((urKey, idx) => `
+        <button class="amount-pill ${data.quran.preset === urKey ? 'active' : ''}" onclick="setQuranPreset('${urKey}')">${L.presets[idx]}</button>
+      `).join('');
+
+      const surahHtml = surahKeys.map(k => {
+        const checked = !!data.quran.surahs[k];
+        const [sName, sSub] = L.surahs[k];
+        return `
+          <div class="item-row-card ${checked ? 'checked' : ''}" onclick="toggleSurah('${k}')">
+            <div class="item-row-info">
+              <strong>${sName}</strong>
+              <span>${sSub}</span>
+            </div>
+            <div class="circle-check">${checked ? '✓' : ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      quranPanel.innerHTML = `
+        <div class="quran-box">
+          <div class="quran-box-title">${L.quranTitle}</div>
+          <div class="amount-pills">${presetHtml}</div>
+          <div class="pages-row">
+            <span style="font-size:14px; font-weight:600;">${L.pagesLabel}</span>
+            <div class="counter-group">
+              <button class="counter-btn" onclick="changeQuranPages(-1)">−</button>
+              <span class="counter-val">${data.quran.pages || 0}</span>
+              <button class="counter-btn" onclick="changeQuranPages(1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="section-heading" style="margin-top:4px;">${L.surahHeading}</div>
+        ${surahHtml}
+      `;
+    }
+    window.renderPrayerPanels = renderPrayerPanels;
+
+    function setFardStatus(key, status) {
+      const data = getDayData();
+      if (data.fard[key].status === status) data.fard[key].status = '';
+      else {
+        data.fard[key].status = status;
+        if (status !== 'jamaat') data.fard[key].takbeer = false;
+      }
+      saveDayData(data);
+      renderPrayerPanels();
+    }
+
+    function toggleFardExtra(key, field) {
+      const data = getDayData();
+      data.fard[key][field] = !data.fard[key][field];
+      if (field === 'takbeer' && data.fard[key].takbeer) data.fard[key].status = 'jamaat';
+      saveDayData(data);
+      renderPrayerPanels();
+    }
+
+    function toggleNafl(key) {
+      const data = getDayData();
+      data.nafl[key] = !data.nafl[key];
+      saveDayData(data);
+      renderPrayerPanels();
+    }
+
+    function setQuranPreset(val) {
+      const data = getDayData();
+      data.quran.preset = val;
+      saveDayData(data);
+      renderPrayerPanels();
+    }
+
+    function changeQuranPages(delta) {
+      const data = getDayData();
+      data.quran.pages = Math.max(0, (data.quran.pages || 0) + delta);
+      saveDayData(data);
+      renderPrayerPanels();
+    }
+
+    function toggleSurah(key) {
+      const data = getDayData();
+      data.quran.surahs[key] = !data.quran.surahs[key];
+      saveDayData(data);
+      renderPrayerPanels();
+    }
+
+    function loadSavedNaseehat() {
+      const saved = localStorage.getItem('muhasaba_naseehat');
+      document.getElementById('naseehat-text').textContent = saved || defaultNaseehat;
+    }
+
+    function openNaseehatEditor() {
+      document.getElementById('naseehat-input').value = document.getElementById('naseehat-text').textContent.trim();
+      document.getElementById('naseehat-modal').classList.remove('hidden');
+    }
+
+    function closeNaseehatEditor() { document.getElementById('naseehat-modal').classList.add('hidden'); }
+
+    function saveNaseehat() {
+      const val = document.getElementById('naseehat-input').value.trim();
+      if (val) {
+        localStorage.setItem('muhasaba_naseehat', val);
+        document.getElementById('naseehat-text').textContent = val;
+        showToast('نصیحت محفوظ ہو گئی ہے۔');
+      }
+      closeNaseehatEditor();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast-bar');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2500);
+    }
+
+    function openModule(name) {
+      showToast('"' + name + '" کھل رہا ہے...');
+    }
+
+    document.getElementById('phone-field').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('pin-field').focus();
+    });
+    document.getElementById('pin-field').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    applyNaseehatTimeTheme();
+    setInterval(applyNaseehatTimeTheme, 60000);
+    initLockScreenState();
+    setTimeout(polishHuqooqBanner, 250);
+    setTimeout(polishHuqooqBanner, 900);
+  </script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="./firebase_sync.js"></script>
+  <script src="./prayers.js"></script>
+  <script src="./zikr.js?v=4"></script>
+  <script src="./qaza.js"></script>
+  <script src="./topbar.js"></script>
+  <script src="./calendar.js"></script>
+  <script src="./naseehat.js"></script>
+  <script src="./notes.js"></script>
+  <script src="./huqooq.js"></script>
+  <script src="./admin_ahwal.js"></script>
+  <script src="./admin_ijtimai.js"></script>
+  <script src="./admin_rabta.js"></script>
+  <script src="./admin_sathi.js"></script>
+  <script src="./record_tab.js"></script>
+  <script src="./profile_about_tab.js"></script>
+  <script src="./lang.js"></script>
+  <script src="./admin_qna_fix.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+  <script src="./quran.js?v=4"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+</body>
+</html>
