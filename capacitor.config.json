@@ -1,0 +1,8 @@
+{
+  "appId": "com.muhasaba.zindagi",
+  "appName": "Muhasaba-e-Zindagi",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
