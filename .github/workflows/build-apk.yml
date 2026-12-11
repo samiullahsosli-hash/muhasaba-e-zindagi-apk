@@ -18,12 +18,13 @@ jobs:
       - name: Install Capacitor and Sync
         run: |
           npm install --no-audit --no-fund
-          npx cap copy android
+          npx cap sync android
       - name: Build Debug APK
         run: |
           cd android
+          sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
