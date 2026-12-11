@@ -184,6 +184,7 @@
   document.body.appendChild(pickerModal);
 
   const KEY_HIJRI_OFFSET = 'muhasaba_hijri_offset_v1';
+  const KEY_HIJRI_CONFIG = 'muhasaba_hijri_config_v1';
   const URDU_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
   const toUrduDigits = v => String(v).replace(/\d/g, d => URDU_DIGITS[Number(d)]);
 
@@ -222,11 +223,47 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function isAdminMode() {
+    try {
+      const raw = localStorage.getItem('muhasaba_saved_auth_v1');
+      const acc = raw ? JSON.parse(raw) : null;
+      const phoneDigits = acc && acc.phone ? String(acc.phone).replace(/[^0-9]/g, '') : '';
+      const realAdmin = !!(acc && (acc.isAdmin === true || phoneDigits === '0000000000'));
+      if (!realAdmin) return false;
+      const adminSec = document.getElementById('admin-section');
+      if (adminSec) return !adminSec.classList.contains('hidden');
+      const badge = document.getElementById('role-badge');
+      return !!(badge && /^(ایڈمن|المشرف|Admin)$/i.test(badge.textContent.trim()));
+    } catch (e) {
+      return false;
+    }
+  }
+
   const getHijriOffset = () => {
-    const val = parseInt(localStorage.getItem(KEY_HIJRI_OFFSET), 10);
-    return isNaN(val) ? 0 : Math.max(-3, Math.min(3, val));
+    const raw = localStorage.getItem(KEY_HIJRI_OFFSET);
+    if (raw !== null && raw !== '') {
+      const val = parseInt(raw, 10);
+      if (!isNaN(val)) return Math.max(-3, Math.min(3, val));
+    }
+    try {
+      const cfgRaw = localStorage.getItem(KEY_HIJRI_CONFIG);
+      if (cfgRaw) {
+        const cfg = JSON.parse(cfgRaw);
+        const cVal = parseInt(cfg && cfg.offset, 10);
+        if (!isNaN(cVal)) return Math.max(-3, Math.min(3, cVal));
+      }
+    } catch (e) {}
+    return 0;
   };
-  const setHijriOffset = val => localStorage.setItem(KEY_HIJRI_OFFSET, String(Math.max(-3, Math.min(3, val))));
+
+  const setHijriOffset = val => {
+    const clamped = Math.max(-3, Math.min(3, parseInt(val, 10) || 0));
+    localStorage.setItem(KEY_HIJRI_OFFSET, String(clamped));
+    localStorage.setItem(KEY_HIJRI_CONFIG, JSON.stringify({
+      offset: clamped,
+      updatedAt: Date.now()
+    }));
+  };
 
   function getHijriParts(gregDate, customOffset) {
     const off = typeof customOffset === 'number' ? customOffset : getHijriOffset();
@@ -533,7 +570,7 @@
               <div class="cal-greg-month">${EN_GREG_MONTHS[viewMonth]} ${viewYear}</div>
               <div class="cal-hijri-row">
                 <span class="cal-hijri-month">${hijriMonthSpan}</span>
-                <button type="button" class="cal-moon-edit-btn" onclick="CalendarModule.openMoonModal()" title="چاند کے مطابق ہجری تاریخ کی ترمیم">✎ ترمیم</button>
+                ${isAdminMode() ? `<button type="button" class="cal-moon-edit-btn" onclick="CalendarModule.openMoonModal()" title="چاند کے مطابق ہجری تاریخ کی ترمیم (صرف ایڈمن)">✎ ترمیم</button>` : ''}
               </div>
             </div>
             <button class="cal-nav-btn" onclick="CalendarModule.changeMonth(1)">اگلا &#8592;</button>
@@ -585,7 +622,7 @@
       </div>
       <div class="cal-moon-preview">
         <strong>${previewDate}</strong>
-        <span>آج کی تاریخ (${statusLabel}) — محفوظ کرنے کے بعد دوبارہ ترمیم تک یہی اصل تاریخ رہے گی۔</span>
+        <span>آج کی تاریخ (${statusLabel}) — ایک بار محفوظ کرنے کے بعد یہ مستقل فکس ہو جائے گی، روزانہ خود بخود آگے بڑھے گی اور تمام صارفین کے فون میں اپ ڈیٹ ہو جائے گی۔</span>
       </div>
       <div class="cal-moon-btns">
         <button type="button" class="cal-moon-btn" onclick="CalendarModule.previewMoonAdjust(-1)">−۱ دن (پیچھے)</button>
@@ -683,7 +720,7 @@
             <div class="cal-greg-month" style="font-size:15.5px;">${EN_GREG_MONTHS[m]} ${y}</div>
             <div class="cal-hijri-row">
               <span class="cal-hijri-month">${hijriMonthSpan}</span>
-              <button type="button" class="cal-moon-edit-btn" onclick="CalendarModule.openMoonModal()">✎ ترمیم</button>
+              ${isAdminMode() ? `<button type="button" class="cal-moon-edit-btn" onclick="CalendarModule.openMoonModal()">✎ ترمیم</button>` : ''}
             </div>
           </div>
           <button type="button" class="cal-nav-btn" onclick="CalendarModule.pickerChangeMonth(1)">اگلا &#8592;</button>
@@ -757,8 +794,12 @@
       if (!stayOnHome) renderCalendar();
       notify('آج کی تاریخ منتخب ہو گئی۔');
     },
-    /* اوپری ترمیم بٹن سے چاند کی تاریخ سیٹ کرنا */
+    /* اوپری ترمیم بٹن سے چاند کی تاریخ سیٹ کرنا (صرف ایڈمن کے لیے) */
     openMoonModal() {
+      if (!isAdminMode()) {
+        notify('ہجری تاریخ میں ترمیم کا اختیار صرف ایڈمن کے پاس ہے۔');
+        return;
+      }
       tempMoonOffset = getHijriOffset();
       renderMoonModal();
       document.getElementById('cal-moon-modal').classList.remove('hidden');
@@ -767,33 +808,44 @@
       document.getElementById('cal-moon-modal').classList.add('hidden');
     },
     previewMoonAdjust(delta) {
+      if (!isAdminMode()) return;
       tempMoonOffset = Math.max(-3, Math.min(3, tempMoonOffset + delta));
       renderMoonModal();
     },
     resetMoonAdjust() {
+      if (!isAdminMode()) return;
       tempMoonOffset = 0;
       renderMoonModal();
     },
     saveMoonAdjust() {
+      if (!isAdminMode()) {
+        notify('ہجری تاریخ میں ترمیم کا اختیار صرف ایڈمن کے پاس ہے۔');
+        return;
+      }
       setHijriOffset(tempMoonOffset);
       this.closeMoonModal();
       syncHomeDateBar();
+      this.refreshIfOpen();
+      notify('ہجری تاریخ مستقل فکس ہو گئی اور تمام صارفین کے فون میں اپ ڈیٹ ہو جائے گی۔');
+    },
+    adjustHijri(delta) {
+      if (!isAdminMode()) return;
+      setHijriOffset(getHijriOffset() + delta);
+      this.refreshIfOpen();
+      syncHomeDateBar();
+      notify('ہجری تاریخ محفوظ ہو گئی اور سب کے فون میں اپ ڈیٹ ہو جائے گی۔');
+    },
+    resetHijri() {
+      if (!isAdminMode()) return;
+      setHijriOffset(0);
+      this.refreshIfOpen();
+      syncHomeDateBar();
+      notify('ہجری تاریخ اصل حساب پر بحال ہو گئی۔');
+    },
+    refreshIfOpen() {
       const calScr = document.getElementById('calendar-screen');
       if (calScr && !calScr.classList.contains('hidden')) renderCalendar();
       if (pickerState.open) renderUniversalPicker();
-      notify('ہجری تاریخ مستقل طور پر محفوظ ہو گئی۔');
-    },
-    adjustHijri(delta) {
-      setHijriOffset(getHijriOffset() + delta);
-      renderCalendar();
-      syncHomeDateBar();
-      notify('ہجری تاریخ محفوظ ہو گئی۔');
-    },
-    resetHijri() {
-      setHijriOffset(0);
-      renderCalendar();
-      syncHomeDateBar();
-      notify('ہجری تاریخ اصل حساب پر آ گئی۔');
     },
     /* تاریخ کی یادداشت اور تفصیلی مضمون موڈل */
     openEventModal(y, m, d) {

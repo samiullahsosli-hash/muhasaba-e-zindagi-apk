@@ -19,6 +19,8 @@
 
   const SHARED_EXACT_KEYS = new Set([
     'muhasaba_naseehat',
+    'muhasaba_hijri_offset_v1',
+    'muhasaba_hijri_config_v1',
     'muhasaba_notifications_v1',
     'muhasaba_app_release_v1',
     'muhasaba_rabta_group_open_v1',
@@ -109,6 +111,15 @@
   function safeRefreshUI(changedKeys) {
     if (changedKeys.includes('muhasaba_naseehat') && typeof window.loadSavedNaseehat === 'function') {
       window.loadSavedNaseehat();
+    }
+
+    if (changedKeys.includes('muhasaba_hijri_offset_v1') || changedKeys.includes('muhasaba_hijri_config_v1')) {
+      if (window.CalendarModule) {
+        if (typeof window.CalendarModule.syncHomeDateBar === 'function') window.CalendarModule.syncHomeDateBar();
+        if (typeof window.CalendarModule.refreshIfOpen === 'function') window.CalendarModule.refreshIfOpen();
+      } else if (typeof window.renderDualDates === 'function') {
+        window.renderDualDates();
+      }
     }
 
     if (window.NotificationsModule && typeof window.NotificationsModule.onExternalDataChanged === 'function') {

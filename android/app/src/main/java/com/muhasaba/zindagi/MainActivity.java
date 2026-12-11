@@ -2,6 +2,8 @@ package com.muhasaba.zindagi;
 
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
@@ -16,6 +18,27 @@ public class MainActivity extends BridgeActivity {
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().addJavascriptInterface(new NativeBioBridge(), "AndroidBiometric");
         }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (bridge != null && bridge.getWebView() != null) {
+                    bridge.getWebView().evaluateJavascript(
+                        "(function(){ return window.onNativeBackPressed ? window.onNativeBackPressed() : 'exit'; })()",
+                        new ValueCallback<String>() {
+                            @Override
+                            public void onReceiveValue(String value) {
+                                if (value != null && value.contains("exit")) {
+                                    finish();
+                                }
+                            }
+                        }
+                    );
+                } else {
+                    finish();
+                }
+            }
+        });
     }
 
     public class NativeBioBridge {

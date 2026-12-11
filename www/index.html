@@ -1939,7 +1939,8 @@
       document.getElementById('edit-naseehat-btn').classList.toggle('hidden', !isAdmin);
 
       selectedDate = new Date();
-      renderDualDates();
+      lastKnownTodayStr = selectedDate.toDateString();
+      if (typeof window.renderDualDates === 'function') window.renderDualDates(); else renderDualDates();
       updateHomeSummary();
       loadSavedNaseehat();
       applyNaseehatTimeTheme();
@@ -2084,11 +2085,37 @@
 
     /* ========= دوہری تاریخ (منتخب زبان کے مطابق) ========= */
     let isRenderingDate = false;
+    let lastKnownTodayStr = new Date().toDateString();
+
+    function getStoredHijriOffset() {
+      const raw = localStorage.getItem('muhasaba_hijri_offset_v1');
+      if (raw !== null && raw !== '') {
+        const n = parseInt(raw, 10);
+        if (!isNaN(n)) return Math.max(-3, Math.min(3, n));
+      }
+      try {
+        const cfg = JSON.parse(localStorage.getItem('muhasaba_hijri_config_v1') || '{}');
+        const cn = parseInt(cfg && cfg.offset, 10);
+        if (!isNaN(cn)) return Math.max(-3, Math.min(3, cn));
+      } catch (e) {}
+      return 0;
+    }
+
     function renderDualDates() {
+      if (window.CalendarModule && typeof window.CalendarModule.syncHomeDateBar === 'function') {
+        isRenderingDate = true;
+        try { window.CalendarModule.syncHomeDateBar(); } finally {
+          setTimeout(() => { isRenderingDate = false; }, 30);
+        }
+        return;
+      }
+
       isRenderingDate = true;
       const lang = getCurLang();
       const gregLocale = lang === 'en' ? 'en-GB' : lang === 'ar' ? 'ar-SA' : 'ur-PK';
       const hijriLocale = lang === 'en' ? 'en-US-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura';
+      const off = getStoredHijriOffset();
+      const shiftedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + off, 12, 0, 0);
 
       let greg = '';
       try {
@@ -2101,11 +2128,11 @@
       try {
         hijri = new Intl.DateTimeFormat(hijriLocale, {
           day: 'numeric', month: 'long', year: 'numeric'
-        }).format(selectedDate);
+        }).format(shiftedDate);
       } catch (e) {
         hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
           day: 'numeric', month: 'long', year: 'numeric'
-        }).format(selectedDate);
+        }).format(shiftedDate);
       }
 
       const hBox = document.getElementById('hijri-date-box');
@@ -2114,6 +2141,25 @@
       if (gBox) gBox.textContent = greg;
       setTimeout(() => { isRenderingDate = false; }, 30);
     }
+
+    function syncDayRolloverIfNeeded() {
+      const now = new Date();
+      const todayStr = now.toDateString();
+      if (todayStr !== lastKnownTodayStr) {
+        const wasOnPreviousToday = selectedDate && selectedDate.toDateString() === lastKnownTodayStr;
+        lastKnownTodayStr = todayStr;
+        if (wasOnPreviousToday) {
+          selectedDate = now;
+        }
+        if (typeof window.renderDualDates === 'function') window.renderDualDates();
+        updateHomeSummary();
+      }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) syncDayRolloverIfNeeded();
+    });
+    window.addEventListener('focus', syncDayRolloverIfNeeded);
+    setInterval(syncDayRolloverIfNeeded, 60000);
     window.renderDualDates = renderDualDates;
 
     (function guardDateLanguage() {
@@ -2129,7 +2175,7 @@
 
     function changeDay(offset) {
       selectedDate.setDate(selectedDate.getDate() + offset);
-      renderDualDates();
+      if (typeof window.renderDualDates === 'function') window.renderDualDates(); else renderDualDates();
       updateHomeSummary();
     }
 
@@ -2488,49 +2534,75 @@
   <script>
   (function setupSmoothAndroidBackNavigation() {
     let lastExitPress = 0;
+    let lastBackHandledAt = 0;
 
     function isShown(id) {
       const el = document.getElementById(id);
-      return !!(el && !el.classList.contains('hidden'));
+      return !!(el && !el.classList.contains('hidden') && el.offsetParent !== null);
+    }
+
+    function clickVisibleHeaderBackBtn() {
+      // فعال (کھلی ہوئی) ذیلی اسکرین کے اندر موجود واپس بٹن تلاش کریں
+      const screens = Array.from(document.querySelectorAll('.app-shell > section:not(.hidden), [id$="-screen"]:not(.hidden)'))
+        .filter(el => el.id && el.id !== 'home-screen' && el.id !== 'lock-screen' && el.offsetParent !== null);
+
+      if (!screens.length) return false;
+      const activeScr = screens[screens.length - 1];
+
+      const candidates = Array.from(activeScr.querySelectorAll('button, [role="button"], a')).filter(btn => {
+        if (btn.disabled || btn.offsetParent === null) return false;
+        const cls = String(btn.className || '');
+        const id = String(btn.id || '');
+        const txt = String(btn.textContent || '').trim();
+        if (/back/i.test(cls) || /back/i.test(id)) return true;
+        if (/^(→\s*)?(واپس|رجوع|Back)(\s*←)?$/i.test(txt)) return true;
+        return false;
+      });
+
+      if (candidates.length > 0) {
+        candidates[0].click();
+        return true;
+      }
+      return false;
     }
 
     function handleStepBack() {
-      // 1. اگر کوئی ڈراپ ڈاؤن یا موڈل کھلا ہے تو پہلے اسے بند کریں
+      // 1. اگر اوپر تین نقطوں والا مینو کھلا ہے تو پہلے اسے بند کریں
       const drop = document.getElementById('tb-more-dropdown');
       if (drop && !drop.classList.contains('hidden')) {
         drop.classList.add('hidden');
         return true;
       }
 
+      // 2. اگر کوئی موڈل یا ڈائیلاگ کھلا ہے تو پہلے اسے بند کریں
       const modals = ['naseehat-modal', 'bio-setup-modal', 'zikr-add-modal', 'sth-detail-modal', 'sth-form-modal'];
       for (const mId of modals) {
-        if (isShown(mId)) {
-          document.getElementById(mId).classList.add('hidden');
+        const mEl = document.getElementById(mId);
+        if (mEl && !mEl.classList.contains('hidden')) {
+          mEl.classList.add('hidden');
           return true;
         }
       }
 
       let anyBackdrop = false;
-      document.querySelectorAll('.modal-backdrop:not(.hidden), .zk-modal-bg:not(.hidden)').forEach(m => {
+      document.querySelectorAll('.modal-backdrop:not(.hidden), .zk-modal-bg:not(.hidden), .cal-modal-overlay:not(.hidden)').forEach(m => {
         m.classList.add('hidden');
         anyBackdrop = true;
       });
       if (anyBackdrop) return true;
 
-      // 2. لاک اسکرین پر ہوں تو دو بار دبانے پر بند کریں
+      // 3. لاک اسکرین پر ہوں تو دو بار پیچھے کرنے پر بند کریں
       if (isShown('lock-screen')) {
         return false;
       }
 
-      // 3. قرآنِ پاک اسکرین کھلی ہو تو مرحلہ وار پیچھے آئیں
-      if (isShown('quran-screen') && window.QuranModule) {
-        if (typeof window.QuranModule.goBack === 'function') {
-          window.QuranModule.goBack();
-          return true;
-        }
+      // 4. قرآنِ پاک اسکرین کھلی ہو تو مرحلہ وار (آیت/صفحہ -> سورت/پارہ فہرست -> ہوم) پیچھے آئیں
+      if (isShown('quran-screen') && window.QuranModule && typeof window.QuranModule.goBack === 'function') {
+        window.QuranModule.goBack();
+        return true;
       }
 
-      // 4. وظائف اور حزب الاعظم کھلے ہوں تو صفحہ -> دن -> فہرست -> ہوم آئیں
+      // 5. وظائف اور حزب الاعظم کھلے ہوں تو (صفحہ -> دن -> فہرست -> ہوم) پیچھے آئیں
       if (isShown('zikr-read-screen') && window.ZikrGridModule) {
         const hizbStage = document.getElementById('zk-hizb-stage');
         if (hizbStage && typeof window.ZikrGridModule.backToHizbDays === 'function') {
@@ -2547,31 +2619,36 @@
         return true;
       }
 
-      // 5. نوٹیفیکشن اسکرین کھلی ہو تو ہوم پر واپس آئیں
+      // 6. نوٹیفیکشن اسکرین کھلی ہو تو ہوم پر واپس آئیں
       if (isShown('notifications-screen') && window.NotificationsModule && typeof window.NotificationsModule.onBack === 'function') {
         window.NotificationsModule.onBack();
         return true;
       }
 
-      // 5b. مشورہ و پیغامات میں ہوں تو انفرادی چیٹ -> فہرست -> ہوم آئیں
+      // 7. مشورہ و پیغامات میں ہوں تو (انفرادی چیٹ -> فہرست -> ہوم) پیچھے آئیں
       if (isShown('mashwara-screen') && window.AdminRabtaModule && typeof window.AdminRabtaModule.onBack === 'function') {
         window.AdminRabtaModule.onBack();
         return true;
       }
 
-      // 6. نمازیں، نوافل و قرآن اسکرین
+      // 8. نمازیں، نوافل و قرآن اسکرین
       if (isShown('prayers-screen')) {
         closePrayersScreen();
         return true;
       }
 
-      // 7. نیا ساتھی اسکرین
+      // 9. نیا ساتھی اسکرین
       if (isShown('admin-sathi-screen') && window.AdminSathiModule) {
         window.AdminSathiModule.backHome();
         return true;
       }
 
-      // 8. دیگر اندرونی ذیلی اسکرینیں (مثلاً اذکار ریڈر، نوٹس ایڈیٹر، حقوق تفصیل)
+      // 10. دیگر تمام ذیلی اسکرینوں کے اپنے «واپس» بٹن پر کلک کریں تاکہ ایک ایک صفحہ پیچھے آئے
+      if (clickVisibleHeaderBackBtn()) {
+        return true;
+      }
+
+      // 11. اگر کسی ذیلی اسکرین پر بٹن نہ ملے تو جوڑا وار یا براہِ راست ہوم اسکرین پر واپس آئیں
       const nestedPairs = [
         ['azkar-reader-screen', 'azkar-screen'],
         ['notes-editor-screen', 'notes-screen'],
@@ -2590,7 +2667,6 @@
         }
       }
 
-      // 9. کوئی بھی دوسری کھلی ہوئی ذیلی اسکرین بند کر کے ہوم پر واپس آئیں
       let closedSub = false;
       document.querySelectorAll('.app-shell > section:not(.hidden), [id$="-screen"]:not(.hidden)').forEach(sec => {
         if (sec.id && sec.id !== 'home-screen' && sec.id !== 'lock-screen') {
@@ -2609,28 +2685,51 @@
       return false;
     }
 
+    function pushBrowserGuard() {
+      try {
+        if (!history.state || !history.state.muhasabaBackGuard) {
+          history.pushState({ muhasabaBackGuard: 1 }, '');
+        }
+      } catch (e) {}
+    }
+
     function onBackRequested() {
+      const now = Date.now();
+      if (now - lastBackHandledAt < 180) {
+        return 'handled';
+      }
+      lastBackHandledAt = now;
+
       const handled = handleStepBack();
       if (handled) {
         try { history.pushState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
-        return;
+        return 'handled';
       }
 
-      const now = Date.now();
-      if (now - lastExitPress < 2200) {
+      if (now - lastExitPress < 2400) {
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
             window.Capacitor.Plugins.App.exitApp();
-            return;
           }
         } catch (e) {}
+        return 'exit';
       }
+
       lastExitPress = now;
       try { history.pushState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
       if (typeof showToast === 'function') {
-        showToast('ایپ بند کرنے کے لیے ایک بار اور واپس دبائیں');
+        showToast('ایپ بند کرنے کے لیے ایک بار اور پیچھے کریں');
       }
+      return 'handled';
     }
+
+    // اینڈرائیڈ کے مقامی (Native) بیک بٹن اور ایج سلائیڈ (Swipe Back) کے لیے براہِ راست رابطہ
+    window.onNativeBackPressed = onBackRequested;
+
+    // صارف کے ہر ٹچ/کلک پر براؤزر ہسٹری گارڈ تازہ رکھیں (PWA / Chrome موبائل کے لیے)
+    document.addEventListener('click', function () {
+      pushBrowserGuard();
+    }, true);
 
     try { history.replaceState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
     try { history.pushState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
@@ -2639,16 +2738,13 @@
       onBackRequested();
     });
 
-    document.addEventListener('DOMContentLoaded', function () {
-      try {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-          window.Capacitor.Plugins.App.addListener('backButton', function () {
-            onBackRequested();
-          });
-        }
-      } catch (e) {}
-    });
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.addListener('backButton', function () {
+          onBackRequested();
+        });
+      }
+    } catch (e) {}
   })();
   </script>
 </body>
-</html>
