@@ -614,14 +614,28 @@
           notify('آپ کا اکاؤنٹ عارضی طور پر موقوف ہے؛ ایڈمن سے رابطہ کریں۔');
           return;
         }
-        const loginScr = document.getElementById('login-screen');
-        const homeScr = document.getElementById('home-screen');
-        if (loginScr) loginScr.classList.add('hidden');
-        if (homeScr) homeScr.classList.remove('hidden');
-        const badge = document.getElementById('role-badge');
-        if (badge) badge.textContent = matched.role === 'admin' ? 'ایڈمن' : 'صارف';
-        const wName = document.getElementById('welcome-user-name');
-        if (wName) wName.textContent = matched.name;
+        const accObj = {
+          name: matched.name.trim(),
+          phone: (matched.phone || matched.code || '').trim(),
+          pass: String(matched.code || '').trim(),
+          city: (matched.city || 'بنگلور').trim(),
+          isAdmin: matched.role === 'admin'
+        };
+        try { localStorage.setItem('muhasaba_saved_auth_v1', JSON.stringify(accObj)); } catch (e) {}
+        if (typeof window.enterAppWithAccount === 'function') {
+          window.enterAppWithAccount(accObj, false);
+        } else {
+          const loginScr = document.getElementById('login-screen');
+          const homeScr = document.getElementById('home-screen');
+          if (loginScr) loginScr.classList.add('hidden');
+          if (homeScr) homeScr.classList.remove('hidden');
+          const badge = document.getElementById('role-badge');
+          if (badge) badge.textContent = accObj.isAdmin ? 'ایڈمن' : 'صارف';
+          const wName = document.getElementById('welcome-user-name');
+          if (wName) wName.textContent = 'خوش آمدید، ' + accObj.name;
+          const adminSec = document.getElementById('admin-section');
+          if (adminSec) adminSec.classList.toggle('hidden', !accObj.isAdmin);
+        }
         setTimeout(renderUserPrivacySwitch, 60);
         return;
       }

@@ -1,14 +1,18 @@
 (function () {
   const KEY_GROUP_OPEN = 'muhasaba_rabta_group_open_v1';
   const KEY_ALLOW_MEMBERS_VIEW = 'muhasaba_rabta_allow_members_view_v1';
+  const KEY_ALLOW_USER_DM = 'muhasaba_rabta_allow_user_dm_v1';
   const KEY_GROUP_MSGS = 'muhasaba_rabta_group_msgs_v1';
   const KEY_GROUP_MEMBERS = 'muhasaba_rabta_group_members_v1';
   const KEY_DM_CHATS = 'muhasaba_rabta_dm_chats_v1';
+  const KEY_PEER_CHATS = 'muhasaba_rabta_peer_chats_v1';
   const KEY_ACTIVE_TAB = 'muhasaba_rabta_active_tab_v1';
   const KEY_ACTIVE_USER = 'muhasaba_rabta_active_user_v1';
 
+  const ADMIN_DISPLAY_NAME = 'منتظمِ اعلیٰ';
+
   const DEFAULT_MEMBERS = [
-    { name: 'محمد سمیع اللہ', city: 'بنگلور', role: 'ایڈمن' },
+    { name: 'منتظمِ اعلیٰ', city: 'بنگلور', role: 'ایڈمن' },
     { name: 'سفیان صاحب', city: 'بنگلور', role: 'رکن' },
     { name: 'شعیب صاحب', city: 'میسور', role: 'رکن' },
     { name: 'ساعد اللہ صاحب', city: 'ہبلی', role: 'رکن' },
@@ -21,57 +25,21 @@
       id: 'gm_1',
       sender: 'سفیان صاحب',
       city: 'بنگلور',
-      isSelf: false,
+      isAdminSender: false,
       text: 'السلام علیکم! کیا حال ہے؟ آج کی نشست کا کیا وقت ہے؟',
-      time: '10:15 AM'
+      time: '10:15 AM',
+      timestamp: 1700000100000
     },
     {
       id: 'gm_2',
-      sender: 'محمد سمیع اللہ',
+      sender: 'منتظمِ اعلیٰ',
       city: 'بنگلور',
-      isSelf: true,
+      isAdminSender: true,
       text: 'وعلیکم السلام، الحمد للہ سب ٹھیک ہے، وقت شام مغرب کے بعد رکھا گیا ہے۔',
-      time: '10:16 AM'
-    },
-    {
-      id: 'gm_3',
-      sender: 'شعیب صاحب',
-      city: 'میسور',
-      isSelf: false,
-      text: 'جی بہت بہتر، ان شاء اللہ وقت پر حاضر ہوں گے۔',
-      time: '10:18 AM'
+      time: '10:16 AM',
+      timestamp: 1700000200000
     }
   ];
-
-  const DEFAULT_DM_CHATS = {
-    'سفیان صاحب': {
-      city: 'بنگلور',
-      messages: [
-        { id: 'd1', from: 'user', text: 'السلام علیکم، کیا کل کی نشست کا وقت یہی رہے گا؟', time: '10:05 AM', unanswered: false },
-        { id: 'd2', from: 'admin', text: 'وعلیکم السلام، جی ان شاء اللہ وقت وہی رہے گا۔', time: '10:12 AM', unanswered: false }
-      ]
-    },
-    'شعیب صاحب': {
-      city: 'میسور',
-      messages: [
-        { id: 'd3', from: 'user', text: 'السلام علیکم، نئے ساتھی کے اندراج کے لیے کیا تفصیل درکار ہوگی؟', time: '11:20 AM', unanswered: true }
-      ]
-    },
-    'ساعد اللہ صاحب': {
-      city: 'ہبلی',
-      messages: [
-        { id: 'd4', from: 'user', text: 'السلام علیکم، ہفتہ وار جائزے کی رپورٹ کب تک بھیجنی ہے؟', time: '12:05 PM', unanswered: true }
-      ]
-    },
-    'طارق محمود': {
-      city: 'حیدرآباد',
-      messages: []
-    },
-    'عبداللہ قاسمی': {
-      city: 'منگلور',
-      messages: []
-    }
-  };
 
   function escapeHtml(s) {
     return String(s || '')
@@ -94,6 +62,47 @@
     return h + ':' + m + ' ' + ap;
   }
 
+  function getCurrentViewer() {
+    let acc = null;
+    try {
+      const raw = localStorage.getItem('muhasaba_saved_auth_v1');
+      if (raw) acc = JSON.parse(raw);
+    } catch (e) {}
+
+    const badge = document.getElementById('role-badge');
+    const badgeAdmin = badge && /^(ایڈمن|المشرف|Admin)$/i.test(badge.textContent.trim());
+    const phoneDigits = acc && acc.phone ? String(acc.phone).replace(/[^0-9]/g, '') : '';
+    const isAdmin = !!(
+      (acc && (acc.isAdmin === true || phoneDigits === '0000000000')) ||
+      badgeAdmin
+    );
+
+    if (isAdmin) {
+      return {
+        isAdmin: true,
+        name: ADMIN_DISPLAY_NAME,
+        rawName: (acc && acc.name) ? acc.name.trim() : ADMIN_DISPLAY_NAME,
+        city: (acc && acc.city) ? acc.city.trim() : 'بنگلور',
+        phone: phoneDigits || '0000000000'
+      };
+    }
+
+    let uName = (acc && acc.name) ? String(acc.name).trim() : '';
+    if (!uName) {
+      const wEl = document.getElementById('welcome-user-name');
+      if (wEl) {
+        uName = wEl.textContent.replace(/^خوش آمدید،\s*/, '').replace(/^Welcome,\s*/i, '').trim();
+      }
+    }
+    return {
+      isAdmin: false,
+      name: uName || 'صارف',
+      rawName: uName || 'صارف',
+      city: (acc && acc.city) ? String(acc.city).trim() : 'بنگلور',
+      phone: phoneDigits || 'guest'
+    };
+  }
+
   function isGroupOpen() {
     const v = localStorage.getItem(KEY_GROUP_OPEN);
     return v === null ? true : v === 'true';
@@ -111,15 +120,59 @@
     localStorage.setItem(KEY_ALLOW_MEMBERS_VIEW, val ? 'true' : 'false');
   }
 
-  function readMembers() {
+  function isUserToUserDmAllowed() {
+    return localStorage.getItem(KEY_ALLOW_USER_DM) === 'true';
+  }
+
+  function setUserToUserDmAllowed(val) {
+    localStorage.setItem(KEY_ALLOW_USER_DM, val ? 'true' : 'false');
+  }
+
+  function readAllRegisteredMembers() {
+    const map = new Map();
+
+    // 1. Default / Group members
     try {
       const raw = localStorage.getItem(KEY_GROUP_MEMBERS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
+      const parsed = raw ? JSON.parse(raw) : DEFAULT_MEMBERS;
+      if (Array.isArray(parsed)) {
+        parsed.forEach(m => {
+          if (m && m.name) {
+            const n = String(m.name).trim();
+            map.set(n, { name: n, city: (m.city || 'بنگلور').trim(), role: m.role || 'رکن' });
+          }
+        });
       }
     } catch (e) {}
-    return DEFAULT_MEMBERS.slice();
+
+    // 2. Sathis added by Admin in AdminSathiModule
+    try {
+      const rawS = localStorage.getItem('muhasaba_sathis_v1');
+      const arrS = rawS ? JSON.parse(rawS) : [];
+      if (Array.isArray(arrS)) {
+        arrS.forEach(s => {
+          if (s && s.name && !s.suspended) {
+            const n = String(s.name).trim();
+            map.set(n, {
+              name: n,
+              city: (s.city || 'بنگلور').trim(),
+              role: s.role === 'admin' ? 'ایڈمن' : 'رکن'
+            });
+          }
+        });
+      }
+    } catch (e) {}
+
+    // 3. Any user who already has a DM thread
+    const dmChats = readDmChats();
+    Object.keys(dmChats).forEach(u => {
+      const n = String(u || '').trim();
+      if (n && !map.has(n)) {
+        map.set(n, { name: n, city: (dmChats[n] && dmChats[n].city) || 'بنگلور', role: 'رکن' });
+      }
+    });
+
+    return Array.from(map.values());
   }
 
   function writeMembers(list) {
@@ -149,33 +202,58 @@
         if (parsed && typeof parsed === 'object') return parsed;
       }
     } catch (e) {}
-    return JSON.parse(JSON.stringify(DEFAULT_DM_CHATS));
+    return {};
   }
 
   function writeDmChats(obj) {
     localStorage.setItem(KEY_DM_CHATS, JSON.stringify(obj));
   }
 
-  function getAllUsersSorted() {
-    const members = readMembers();
+  function readPeerChats() {
+    try {
+      const raw = localStorage.getItem(KEY_PEER_CHATS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function writePeerChats(obj) {
+    localStorage.setItem(KEY_PEER_CHATS, JSON.stringify(obj));
+  }
+
+  function getPeerThreadKey(userA, userB) {
+    return [String(userA || '').trim(), String(userB || '').trim()].sort().join('__');
+  }
+
+  function isAdminName(n) {
+    const s = String(n || '').trim();
+    return s === ADMIN_DISPLAY_NAME || s === 'محمد سمیع اللہ' || s === 'ایڈمن';
+  }
+
+  /* واٹس ایپ جیسی ترتیب: جس کا سوال آیا ہو یا جس سے آخری بار بات ہوئی ہو وہ سب سے اوپر */
+  function getAdminUsersSorted() {
+    const members = readAllRegisteredMembers();
     const dmChats = readDmChats();
     const nameSet = new Set();
 
     members.forEach(m => {
-      if (m && m.name && m.name !== 'محمد سمیع اللہ') nameSet.add(m.name);
+      if (m && m.name && !isAdminName(m.name)) nameSet.add(m.name);
     });
     Object.keys(dmChats).forEach(u => {
-      if (u && u !== 'محمد سمیع اللہ') nameSet.add(u);
+      if (u && !isAdminName(u)) nameSet.add(u);
     });
 
     const users = Array.from(nameSet).map(name => {
       const mem = members.find(m => m.name === name) || {};
       const ch = dmChats[name] || { city: mem.city || 'بنگلور', messages: [] };
       const msgs = Array.isArray(ch.messages) ? ch.messages : [];
-      const userMsgs = msgs.filter(m => m.from === 'user');
       const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
-      const hasPendingQuestion = userMsgs.some(m => m.unanswered) || (lastMsg && lastMsg.from === 'user');
-      const hasAnyQuestion = userMsgs.length > 0;
+      const lastTs = lastMsg ? (Number(lastMsg.timestamp) || Number(String(lastMsg.id || '').replace(/\D/g, '')) || 1) : 0;
+      const unreadCount = msgs.filter(m => m.from === 'user' && m.unanswered).length;
+      const hasPendingQuestion = unreadCount > 0 || !!(lastMsg && lastMsg.from === 'user');
 
       return {
         name,
@@ -183,18 +261,76 @@
         messages: msgs,
         lastText: lastMsg ? lastMsg.text : 'ابھی کوئی پیغام نہیں ہوا',
         lastTime: lastMsg ? lastMsg.time : '',
-        hasPendingQuestion,
-        hasAnyQuestion
+        lastTs,
+        unreadCount,
+        hasPendingQuestion
       };
     });
 
     users.sort((a, b) => {
-      if (a.hasPendingQuestion !== b.hasPendingQuestion) return a.hasPendingQuestion ? -1 : 1;
-      if (a.hasAnyQuestion !== b.hasAnyQuestion) return a.hasAnyQuestion ? -1 : 1;
+      // 1. جن صارفین کا جواب طلب سوال ہے وہ سب سے اوپر (تازہ ترین سوال پہلے)
+      if (a.hasPendingQuestion !== b.hasPendingQuestion) {
+        return a.hasPendingQuestion ? -1 : 1;
+      }
+      // 2. جن سے آخری بار بات ہوئی ہو وہ اوپر (WhatsApp recent order)
+      if (a.lastTs !== b.lastTs) {
+        return b.lastTs - a.lastTs;
+      }
+      // 3. باقی نام حروفِ تہجی کے مطابق
       return a.name.localeCompare(b.name, 'ur');
     });
 
     return users;
+  }
+
+  /* عام صارف کے لیے فہرست (صرف اس وقت جب ایڈمن نے اجازت دی ہو) */
+  function getUserContactsSorted(viewer) {
+    const dmChats = readDmChats();
+    const adminCh = dmChats[viewer.name] || { messages: [] };
+    const adminMsgs = Array.isArray(adminCh.messages) ? adminCh.messages : [];
+    const lastAdminMsg = adminMsgs.length ? adminMsgs[adminMsgs.length - 1] : null;
+    const adminTs = lastAdminMsg ? (Number(lastAdminMsg.timestamp) || 1) : 0;
+
+    const list = [
+      {
+        name: ADMIN_DISPLAY_NAME,
+        city: 'ایڈمن • براہِ راست رابطہ',
+        isAdminTarget: true,
+        lastText: lastAdminMsg ? lastAdminMsg.text : 'ایڈمن سے براہِ راست سوال یا مشورہ کریں',
+        lastTime: lastAdminMsg ? lastAdminMsg.time : '',
+        lastTs: adminTs + 1 // ایڈمن کو ترجیح
+      }
+    ];
+
+    if (isUserToUserDmAllowed()) {
+      const peerChats = readPeerChats();
+      const members = readAllRegisteredMembers();
+      members.forEach(m => {
+        if (!m || !m.name || isAdminName(m.name) || m.name === viewer.name) return;
+        const pKey = getPeerThreadKey(viewer.name, m.name);
+        const pCh = peerChats[pKey] || { messages: [] };
+        const pMsgs = Array.isArray(pCh.messages) ? pCh.messages : [];
+        const lastP = pMsgs.length ? pMsgs[pMsgs.length - 1] : null;
+        const pTs = lastP ? (Number(lastP.timestamp) || 1) : 0;
+
+        list.push({
+          name: m.name,
+          city: m.city || 'بنگلور',
+          isAdminTarget: false,
+          lastText: lastP ? lastP.text : 'انفرادی گفتگو شروع کریں',
+          lastTime: lastP ? lastP.time : '',
+          lastTs: pTs
+        });
+      });
+    }
+
+    list.sort((a, b) => {
+      if (a.lastTs !== b.lastTs) return b.lastTs - a.lastTs;
+      if (a.isAdminTarget !== b.isAdminTarget) return a.isAdminTarget ? -1 : 1;
+      return a.name.localeCompare(b.name, 'ur');
+    });
+
+    return list;
   }
 
   const oldStyle = document.getElementById('rabta-wa-styles');
@@ -215,10 +351,11 @@
     .wa-back-btn { background: rgba(255,255,255,0.14); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .wa-head-info { flex: 1; text-align: center; min-width: 0; }
     .wa-head-info h2 { font-size: 16px; font-weight: 800; line-height: 1.25; margin: 0; color: #FFFFFF; }
-    .wa-head-info span { display: block; font-size: 11px; color: rgba(255,255,255,0.82); margin-top: 1px; }
-    .wa-top-strip { background: #FFFFFF; border-bottom: 1px solid #E5E0D8; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .wa-pill-btn { background: #E7F4EC; color: #0F5132; border: 1px solid #C5E2D0; border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .wa-head-info span { display: block; font-size: 11px; color: rgba(255,255,255,0.84); margin-top: 1px; }
+    .wa-top-strip { background: #FFFFFF; border-bottom: 1px solid #E5E0D8; padding: 8px 10px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .wa-pill-btn { background: #E7F4EC; color: #0F5132; border: 1px solid #C5E2D0; border-radius: 999px; padding: 5px 10px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
     .wa-pill-btn.closed, .wa-pill-btn.muted { background: #FDECEC; color: #B42318; border-color: #F6CACA; }
+    .wa-locked-banner { background: #FDF3D6; color: #7C5200; border-bottom: 1px solid #EAD396; padding: 7px 12px; font-size: 12px; font-weight: 700; text-align: center; }
     .wa-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #FFFFFF; border-bottom: 1px solid #E2DDD4; }
     .wa-tab { padding: 10px 8px; background: transparent; border: none; border-bottom: 3px solid transparent; font-family: inherit; font-size: 13px; font-weight: 800; color: #5C6B63; cursor: pointer; }
     .wa-tab.active { color: #0F5132; border-bottom-color: #0F5132; background: #F9FCFA; }
@@ -229,18 +366,20 @@
     .wa-inline-add { display: flex; gap: 6px; }
     .wa-mini-inp { flex: 1; padding: 7px 11px; border: 1px solid #D4DFD8; border-radius: 999px; background: #FAFDFB; font-family: inherit; font-size: 12.5px; color: #162920; outline: none; min-width: 0; }
     .wa-chat-area { flex: 1; padding: 14px 14px 86px; display: flex; flex-direction: column; gap: 10px; max-width: 760px; width: 100%; margin: 0 auto; box-sizing: border-box; }
-    .wa-bubble { max-width: 80%; border-radius: 14px; padding: 8px 12px 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); position: relative; word-wrap: break-word; }
+    .wa-bubble { max-width: 82%; border-radius: 14px; padding: 8px 12px 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); position: relative; word-wrap: break-word; }
     .wa-bubble.incoming { align-self: flex-start; background: #FFFFFF; color: #162920; border-top-right-radius: 4px; }
     .wa-bubble.outgoing { align-self: flex-end; background: #DCF8C6; color: #12261C; border-top-left-radius: 4px; }
     .wa-sender-tag { font-size: 11.5px; font-weight: 800; color: #0F5132; margin-bottom: 2px; }
     .wa-sender-tag span { color: #6A7C72; font-weight: 600; font-size: 10.5px; }
     .wa-msg-body { font-size: 13.5px; line-height: 1.75; white-space: pre-line; }
     .wa-msg-time { font-size: 10px; color: #6C7A72; text-align: left; margin-top: 2px; }
-    .wa-user-card { background: #FFFFFF; border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border-right: 4px solid transparent; }
-    .wa-user-card.pending { border-right-color: #0F5132; background: #F8FDF9; }
+    .wa-user-card { background: #FFFFFF; border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border-right: 4px solid transparent; transition: background 0.15s ease; }
+    .wa-user-card:active { background: #F4F9F6; }
+    .wa-user-card.pending { border-right-color: #0F5132; background: #F7FCF9; }
+    .wa-user-card.admin-card { border-right-color: #C59326; background: #FFFDF7; }
     .wa-user-title { font-size: 13.5px; font-weight: 800; color: #162920; }
     .wa-user-title small { color: #6C7A72; font-weight: 600; font-size: 11.5px; }
-    .wa-user-last { font-size: 12px; color: #5B6D63; margin-top: 2px; }
+    .wa-user-last { font-size: 12px; color: #5B6D63; margin-top: 2px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wa-q-badge { background: #0F5132; color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
     .wa-input-dock { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; z-index: 25; background: #F0ECE5; border-top: 1px solid #DFD9CE; padding: 8px 12px; }
     .wa-input-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
@@ -323,35 +462,69 @@
       }
     },
     onBack() {
+      const viewer = getCurrentViewer();
       const tab = localStorage.getItem(KEY_ACTIVE_TAB) || 'group';
       const activeUser = localStorage.getItem(KEY_ACTIVE_USER) || '';
+
       if (tab === 'dm' && activeUser) {
         localStorage.removeItem(KEY_ACTIVE_USER);
+        // اگر عام صارف ہے اور باہمی چیٹ کی اجازت نہیں ہے تو سیدھا ہوم یا گروپ پر جائیں
+        if (!viewer.isAdmin && !isUserToUserDmAllowed()) {
+          localStorage.setItem(KEY_ACTIVE_TAB, 'group');
+          this.render();
+          return;
+        }
         this.render();
         return;
       }
+
       showOnlyScreen('home-screen');
       if (typeof window.updateHomeSummary === 'function') window.updateHomeSummary();
       if (typeof window.applyNaseehatTimeTheme === 'function') window.applyNaseehatTimeTheme();
     },
     switchTab(tab) {
+      const viewer = getCurrentViewer();
       localStorage.setItem(KEY_ACTIVE_TAB, tab);
-      if (tab === 'group') localStorage.removeItem(KEY_ACTIVE_USER);
+      if (tab === 'group') {
+        localStorage.removeItem(KEY_ACTIVE_USER);
+      } else if (!viewer.isAdmin && !isUserToUserDmAllowed()) {
+        // عام صارف کے لیے دیگر صارفین چھپے ہیں، اس لیے براہِ راست ایڈمن کی چیٹ کھلے گی
+        localStorage.setItem(KEY_ACTIVE_USER, ADMIN_DISPLAY_NAME);
+      } else {
+        localStorage.removeItem(KEY_ACTIVE_USER);
+      }
       this.render();
     },
     toggleMembersPermission() {
+      const viewer = getCurrentViewer();
+      if (!viewer.isAdmin) return;
       const next = !isMembersViewAllowed();
       setMembersViewAllowed(next);
       this.render();
-      notify(next ? 'شرکاء کی فہرست دکھانے کی اجازت دے دی گئی' : 'شرکاء کی فہرست چھپا دی گئی');
+      notify(next ? 'شرکاء کی فہرست دکھا دی گئی' : 'شرکاء کی فہرست چھپا دی گئی');
+    },
+    toggleUserToUserDm() {
+      const viewer = getCurrentViewer();
+      if (!viewer.isAdmin) return;
+      const next = !isUserToUserDmAllowed();
+      setUserToUserDmAllowed(next);
+      this.render();
+      notify(next ? 'عام صارفین کو باہمی انفرادی چیٹ کی اجازت دے دی گئی' : 'عام صارفین کے لیے باہمی انفرادی چیٹ بند کر دی گئی');
     },
     toggleGroupOpen() {
+      const viewer = getCurrentViewer();
+      if (!viewer.isAdmin) {
+        notify('صرف ایڈمن ہی گروپ اوپن یا بند کر سکتے ہیں');
+        return;
+      }
       const next = !isGroupOpen();
       setGroupOpen(next);
       this.render();
-      notify(next ? 'گروپ اوپن کر دیا گیا' : 'گروپ بند کر دیا گیا');
+      notify(next ? 'اجتماعی گروپ اوپن کر دیا گیا' : 'اجتماعی گروپ بند کر دیا گیا');
     },
     addMember() {
+      const viewer = getCurrentViewer();
+      if (!viewer.isAdmin) return;
       const nameEl = document.getElementById('wa-new-mem-name');
       const cityEl = document.getElementById('wa-new-mem-city');
       const name = ((nameEl && nameEl.value) || '').trim();
@@ -360,7 +533,7 @@
         notify('نام لکھیں');
         return;
       }
-      const list = readMembers();
+      const list = readAllRegisteredMembers();
       if (!list.some(m => m.name === name)) {
         list.push({ name, city, role: 'رکن' });
         writeMembers(list);
@@ -376,8 +549,9 @@
       notify('رکن شامل ہو گیا');
     },
     sendGroupMessage() {
-      if (!isGroupOpen()) {
-        notify('گروپ اس وقت بند ہے');
+      const viewer = getCurrentViewer();
+      if (!isGroupOpen() && !viewer.isAdmin) {
+        notify('گروپ اس وقت ایڈمن کی طرف سے بند ہے');
         return;
       }
       const inp = document.getElementById('wa-group-input');
@@ -387,48 +561,102 @@
       const list = readGroupMsgs();
       list.push({
         id: 'gm_' + Date.now(),
-        sender: 'محمد سمیع اللہ',
-        city: 'بنگلور',
-        isSelf: true,
+        sender: viewer.name,
+        city: viewer.city || 'بنگلور',
+        isAdminSender: !!viewer.isAdmin,
         text,
-        time: nowTime()
+        time: nowTime(),
+        timestamp: Date.now()
       });
       writeGroupMsgs(list);
       if (inp) inp.value = '';
       this.renderGroupView();
       window.scrollTo(0, document.body.scrollHeight);
     },
-    openUserChat(userName) {
-      localStorage.setItem(KEY_ACTIVE_USER, userName);
+    openUserChat(targetName) {
+      localStorage.setItem(KEY_ACTIVE_USER, targetName);
       localStorage.setItem(KEY_ACTIVE_TAB, 'dm');
       this.render();
     },
-    sendDirectMessage(userName) {
+    sendDirectMessage(targetName) {
+      const viewer = getCurrentViewer();
       const inp = document.getElementById('wa-dm-input');
       const text = ((inp && inp.value) || '').trim();
       if (!text) return;
 
-      const dm = readDmChats();
-      if (!dm[userName]) dm[userName] = { city: 'بنگلور', messages: [] };
-      const msgs = dm[userName].messages || [];
-      msgs.forEach(m => { if (m.from === 'user') m.unanswered = false; });
-      msgs.push({
-        id: 'dm_' + Date.now(),
-        from: 'admin',
-        text,
-        time: nowTime(),
-        unanswered: false
-      });
-      dm[userName].messages = msgs;
-      writeDmChats(dm);
-      if (inp) inp.value = '';
-      this.renderSingleUserView(userName);
+      const ts = Date.now();
+      const tStr = nowTime();
+
+      if (viewer.isAdmin) {
+        // ایڈمن کی طرف سے صارف کو جواب
+        const dm = readDmChats();
+        if (!dm[targetName]) dm[targetName] = { city: 'بنگلور', messages: [] };
+        const msgs = dm[targetName].messages || [];
+        msgs.forEach(m => { if (m.from === 'user') m.unanswered = false; });
+        msgs.push({
+          id: 'dm_' + ts,
+          from: 'admin',
+          text,
+          time: tStr,
+          timestamp: ts,
+          unanswered: false
+        });
+        dm[targetName].messages = msgs;
+        writeDmChats(dm);
+        if (inp) inp.value = '';
+        this.renderSingleChatView(targetName);
+      } else if (isAdminName(targetName)) {
+        // عام صارف کی طرف سے ایڈمن کو سوال / پیغام
+        const dm = readDmChats();
+        if (!dm[viewer.name]) dm[viewer.name] = { city: viewer.city || 'بنگلور', messages: [] };
+        const msgs = dm[viewer.name].messages || [];
+        msgs.push({
+          id: 'dm_' + ts,
+          from: 'user',
+          text,
+          time: tStr,
+          timestamp: ts,
+          unanswered: true
+        });
+        dm[viewer.name].messages = msgs;
+        writeDmChats(dm);
+        if (inp) inp.value = '';
+        this.renderSingleChatView(ADMIN_DISPLAY_NAME);
+      } else {
+        // عام صارف کی طرف سے دوسرے صارف کو (صرف ایڈمن کی اجازت ہونے پر)
+        if (!isUserToUserDmAllowed()) {
+          notify('باہمی انفرادی چیٹ کی اجازت نہیں ہے');
+          return;
+        }
+        const pKey = getPeerThreadKey(viewer.name, targetName);
+        const peer = readPeerChats();
+        if (!peer[pKey]) peer[pKey] = { messages: [] };
+        peer[pKey].messages.push({
+          id: 'pm_' + ts,
+          sender: viewer.name,
+          text,
+          time: tStr,
+          timestamp: ts
+        });
+        writePeerChats(peer);
+        if (inp) inp.value = '';
+        this.renderSingleChatView(targetName);
+      }
+
       window.scrollTo(0, document.body.scrollHeight);
     },
     render() {
       ensureScreenMounted();
+      const viewer = getCurrentViewer();
       const tab = localStorage.getItem(KEY_ACTIVE_TAB) || 'group';
-      const activeUser = localStorage.getItem(KEY_ACTIVE_USER) || '';
+      let activeUser = localStorage.getItem(KEY_ACTIVE_USER) || '';
+
+      // حفاظت: اگر عام صارف ہے اور باہمی چیٹ بند ہے تو کسی دوسرے صارف کی چیٹ نہ کھل سکے
+      if (!viewer.isAdmin && tab === 'dm' && !isUserToUserDmAllowed()) {
+        activeUser = ADMIN_DISPLAY_NAME;
+        localStorage.setItem(KEY_ACTIVE_USER, ADMIN_DISPLAY_NAME);
+      }
+
       const titleEl = document.getElementById('wa-title');
       const subEl = document.getElementById('wa-subtitle');
       const tabsEl = document.getElementById('wa-main-tabs');
@@ -441,33 +669,43 @@
         if (titleEl) titleEl.textContent = 'مشورہ و پیغامات';
         if (subEl) subEl.textContent = 'اجتماعی گروپ';
         this.renderGroupView();
+      } else if (!viewer.isAdmin && !isUserToUserDmAllowed()) {
+        // عام صارف (بغیر باہمی اجازت): ٹیبز دکھیں، مگر نیچے صرف ایڈمن سے براہِ راست گفتگو ہو
+        tabsEl.classList.remove('hidden');
+        document.getElementById('wa-top-controls').innerHTML = '';
+        document.getElementById('wa-members-panel').classList.add('hidden');
+        if (titleEl) titleEl.textContent = ADMIN_DISPLAY_NAME;
+        if (subEl) subEl.textContent = 'ایڈمن سے براہِ راست انفرادی گفتگو';
+        this.renderSingleChatView(ADMIN_DISPLAY_NAME);
       } else if (activeUser) {
         tabsEl.classList.add('hidden');
         document.getElementById('wa-top-controls').innerHTML = '';
         document.getElementById('wa-members-panel').classList.add('hidden');
         const dm = readDmChats();
-        const city = (dm[activeUser] && dm[activeUser].city) || 'بنگلور';
+        const city = isAdminName(activeUser)
+          ? 'ایڈمن • براہِ راست رابطہ'
+          : ((dm[activeUser] && dm[activeUser].city) || 'بنگلور');
         if (titleEl) titleEl.textContent = activeUser;
         if (subEl) subEl.textContent = city;
-        this.renderSingleUserView(activeUser);
+        this.renderSingleChatView(activeUser);
       } else {
         tabsEl.classList.remove('hidden');
         document.getElementById('wa-top-controls').innerHTML = '';
         document.getElementById('wa-members-panel').classList.add('hidden');
         if (titleEl) titleEl.textContent = 'مشورہ و پیغامات';
-        if (subEl) subEl.textContent = 'انفرادی چیٹ • سوالات اوپر';
+        if (subEl) subEl.textContent = viewer.isAdmin ? 'انفرادی چیٹ • سوالات اور حالیہ گفتگو اوپر' : 'انفرادی چیٹ';
         this.renderUsersListView();
       }
     },
     renderMembersPanel() {
+      const viewer = getCurrentViewer();
       const panel = document.getElementById('wa-members-panel');
-      const allowed = isMembersViewAllowed();
-      if (!allowed) {
+      if (!viewer.isAdmin || !isMembersViewAllowed()) {
         panel.classList.add('hidden');
         panel.innerHTML = '';
         return;
       }
-      const members = readMembers();
+      const members = readAllRegisteredMembers();
       const chips = members.map(m =>
         `<span class="wa-chip">${escapeHtml(m.name)} <small>• ${escapeHtml(m.city || 'بنگلور')}</small></span>`
       ).join('');
@@ -482,24 +720,38 @@
       panel.classList.remove('hidden');
     },
     renderGroupView() {
+      const viewer = getCurrentViewer();
       const openState = isGroupOpen();
-      const allowed = isMembersViewAllowed();
+      const allowedMembers = isMembersViewAllowed();
+      const allowedUserDm = isUserToUserDmAllowed();
       const msgs = readGroupMsgs();
 
-      document.getElementById('wa-top-controls').innerHTML = `
-        <div class="wa-top-strip">
-          <button type="button" class="wa-pill-btn ${allowed ? '' : 'muted'}" onclick="AdminRabtaModule.toggleMembersPermission()">
-            ${allowed ? 'شرکاء کی فہرست: اجازت ہے • چھپائیں' : 'شرکاء کی فہرست: مخفی • اجازت دیں'}
-          </button>
-          <button type="button" class="wa-pill-btn ${openState ? '' : 'closed'}" onclick="AdminRabtaModule.toggleGroupOpen()">
-            ${openState ? 'گروپ کھلا ہے • بند کریں' : 'گروپ بند ہے • اوپن کریں'}
-          </button>
-        </div>
-      `;
+      if (viewer.isAdmin) {
+        document.getElementById('wa-top-controls').innerHTML = `
+          <div class="wa-top-strip">
+            <button type="button" class="wa-pill-btn ${openState ? '' : 'closed'}" onclick="AdminRabtaModule.toggleGroupOpen()">
+              ${openState ? 'گروپ کھلا ہے • بند کریں' : 'گروپ بند ہے • اوپن کریں'}
+            </button>
+            <button type="button" class="wa-pill-btn ${allowedUserDm ? '' : 'muted'}" onclick="AdminRabtaModule.toggleUserToUserDm()">
+              ${allowedUserDm ? 'باہمی انفرادی چیٹ: اجازت ہے' : 'باہمی انفرادی چیٹ: بند ہے'}
+            </button>
+            <button type="button" class="wa-pill-btn ${allowedMembers ? '' : 'muted'}" onclick="AdminRabtaModule.toggleMembersPermission()">
+              ${allowedMembers ? 'شرکاء: ظاہر' : 'شرکاء: مخفی'}
+            </button>
+          </div>
+        `;
+      } else {
+        document.getElementById('wa-top-controls').innerHTML = openState
+          ? ''
+          : `<div class="wa-locked-banner">گروپ اس وقت ایڈمن کی طرف سے بند ہے — صرف ایڈمن ہی گروپ اوپن کر سکتے ہیں</div>`;
+      }
+
       this.renderMembersPanel();
 
       document.getElementById('wa-chat-area').innerHTML = msgs.map(m => {
-        const outgoing = !!m.isSelf;
+        const outgoing = viewer.isAdmin
+          ? (!!m.isAdminSender || isAdminName(m.sender))
+          : (String(m.sender || '').trim() === viewer.name);
         return `
           <div class="wa-bubble ${outgoing ? 'outgoing' : 'incoming'}">
             ${outgoing ? '' : `<div class="wa-sender-tag">${escapeHtml(m.sender)} <span>• ${escapeHtml(m.city || 'بنگلور')}</span></div>`}
@@ -509,39 +761,67 @@
         `;
       }).join('');
 
+      const canType = viewer.isAdmin || openState;
       document.getElementById('wa-dock').innerHTML = `
         <div class="wa-input-inner">
           <div class="wa-pill-box">
-            <input id="wa-group-input" type="text" placeholder="${openState ? 'پیغام لکھیں...' : 'گروپ اس وقت بند ہے'}" ${openState ? '' : 'disabled'} onkeydown="if(event.key==='Enter') AdminRabtaModule.sendGroupMessage()" />
+            <input id="wa-group-input" type="text" placeholder="${canType ? 'گروپ میں پیغام لکھیں...' : 'گروپ بند ہے (صرف ایڈمن کھول سکتے ہیں)'}" ${canType ? '' : 'disabled'} onkeydown="if(event.key==='Enter') AdminRabtaModule.sendGroupMessage()" />
           </div>
-          <button type="button" class="wa-send-circle" ${openState ? '' : 'disabled'} onclick="AdminRabtaModule.sendGroupMessage()">&#10148;</button>
+          <button type="button" class="wa-send-circle" ${canType ? '' : 'disabled'} onclick="AdminRabtaModule.sendGroupMessage()">&#10148;</button>
         </div>
       `;
     },
     renderUsersListView() {
-      const users = getAllUsersSorted();
-      document.getElementById('wa-chat-area').innerHTML = users.map(u => `
-        <div class="wa-user-card ${u.hasPendingQuestion ? 'pending' : ''}" onclick="AdminRabtaModule.openUserChat('${escapeHtml(u.name)}')">
-          <div>
-            <div class="wa-user-title">${escapeHtml(u.name)} <small>• ${escapeHtml(u.city)}</small></div>
-            <div class="wa-user-last">${escapeHtml(u.lastText)}</div>
-          </div>
-          <div>
-            ${u.hasPendingQuestion ? `<span class="wa-q-badge">سوال آیا ہے</span>` : `<span style="font-size:11px; color:#74857C;">${escapeHtml(u.lastTime)}</span>`}
-          </div>
-        </div>
-      `).join('');
+      const viewer = getCurrentViewer();
+      const users = viewer.isAdmin ? getAdminUsersSorted() : getUserContactsSorted(viewer);
+
+      document.getElementById('wa-chat-area').innerHTML = users.length
+        ? users.map(u => `
+            <div class="wa-user-card ${u.hasPendingQuestion ? 'pending' : (u.isAdminTarget ? 'admin-card' : '')}" onclick="AdminRabtaModule.openUserChat('${escapeHtml(u.name)}')">
+              <div style="min-width:0; flex:1;">
+                <div class="wa-user-title">${escapeHtml(u.name)} <small>• ${escapeHtml(u.city)}</small></div>
+                <div class="wa-user-last">${escapeHtml(u.lastText)}</div>
+              </div>
+              <div style="flex-shrink:0; text-align:left;">
+                ${u.hasPendingQuestion
+                  ? `<span class="wa-q-badge">${u.unreadCount > 1 ? ('نیا سوال (' + u.unreadCount + ')') : 'سوال آیا ہے'}</span>`
+                  : `<span style="font-size:11px; color:#74857C;">${escapeHtml(u.lastTime)}</span>`}
+              </div>
+            </div>
+          `).join('')
+        : `<div style="text-align:center; color:#6B7C73; font-size:13px; padding:24px;">ابھی کوئی صارف درج نہیں ہے</div>`;
 
       document.getElementById('wa-dock').innerHTML = '';
     },
-    renderSingleUserView(userName) {
-      const dm = readDmChats();
-      const ch = dm[userName] || { city: 'بنگلور', messages: [] };
-      const msgs = Array.isArray(ch.messages) ? ch.messages : [];
+    renderSingleChatView(targetName) {
+      const viewer = getCurrentViewer();
+      let msgs = [];
+
+      if (viewer.isAdmin) {
+        const dm = readDmChats();
+        const ch = dm[targetName] || { messages: [] };
+        msgs = Array.isArray(ch.messages) ? ch.messages : [];
+      } else if (isAdminName(targetName)) {
+        const dm = readDmChats();
+        const ch = dm[viewer.name] || { messages: [] };
+        msgs = Array.isArray(ch.messages) ? ch.messages : [];
+      } else {
+        const pKey = getPeerThreadKey(viewer.name, targetName);
+        const peer = readPeerChats();
+        const ch = peer[pKey] || { messages: [] };
+        msgs = Array.isArray(ch.messages) ? ch.messages : [];
+      }
 
       document.getElementById('wa-chat-area').innerHTML = msgs.length
         ? msgs.map(m => {
-            const outgoing = m.from === 'admin';
+            let outgoing = false;
+            if (viewer.isAdmin) {
+              outgoing = m.from === 'admin';
+            } else if (isAdminName(targetName)) {
+              outgoing = m.from === 'user';
+            } else {
+              outgoing = String(m.sender || '').trim() === viewer.name;
+            }
             return `
               <div class="wa-bubble ${outgoing ? 'outgoing' : 'incoming'}">
                 <div class="wa-msg-body">${escapeHtml(m.text)}</div>
@@ -549,14 +829,14 @@
               </div>
             `;
           }).join('')
-        : `<div style="text-align:center; color:#6B7C73; font-size:13px; padding:24px;">کوئی پیغام نہیں، نیچے پیغام لکھیں</div>`;
+        : `<div style="text-align:center; color:#6B7C73; font-size:13px; padding:24px;">کوئی پیغام نہیں، نیچے اپنا پیغام یا سوال لکھیں</div>`;
 
       document.getElementById('wa-dock').innerHTML = `
         <div class="wa-input-inner">
           <div class="wa-pill-box">
-            <input id="wa-dm-input" type="text" placeholder="پیغام لکھیں..." onkeydown="if(event.key==='Enter') AdminRabtaModule.sendDirectMessage('${escapeHtml(userName)}')" />
+            <input id="wa-dm-input" type="text" placeholder="پیغام لکھیں..." onkeydown="if(event.key==='Enter') AdminRabtaModule.sendDirectMessage('${escapeHtml(targetName)}')" />
           </div>
-          <button type="button" class="wa-send-circle" onclick="AdminRabtaModule.sendDirectMessage('${escapeHtml(userName)}')">&#10148;</button>
+          <button type="button" class="wa-send-circle" onclick="AdminRabtaModule.sendDirectMessage('${escapeHtml(targetName)}')">&#10148;</button>
         </div>
       `;
     }

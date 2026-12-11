@@ -568,6 +568,119 @@
     .tile-notes { border-bottom-color: #7C3AED; }
     .tile-notes .grid-card-icon { background: #F2ECFE; color: #6D28D9; }
 
+    /* اوپر گھنٹی بٹن پر ان ریڈ بیج */
+    .notif-top-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #0D4B2E;
+      line-height: 1;
+      direction: ltr;
+    }
+    .notif-top-badge.hidden { display: none !important; }
+
+    /* ہوم اسکرین پر «نوٹیفیکشن» ڈبہ */
+    .home-notif-card {
+      background: linear-gradient(135deg, #FFFDF9 0%, #F4FAF6 100%);
+      border: 1.2px solid #D3BC82;
+      border-right: 4px solid #0F5132;
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 11px;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(15, 55, 35, 0.06);
+      transition: box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .home-notif-card:hover { box-shadow: 0 6px 16px rgba(15, 55, 35, 0.1); }
+    .home-notif-card.has-update {
+      background: linear-gradient(135deg, #FFFBEB 0%, #ECFDF5 100%);
+      border-color: #D97706;
+      border-right-color: #D97706;
+    }
+    .home-notif-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .home-notif-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #E7F5ED;
+      color: #0F5132;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .home-notif-card.has-update .home-notif-icon {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+    .home-notif-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .home-notif-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #162820;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .home-notif-sub {
+      font-size: 11.5px;
+      color: #5C6E64;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-notif-pill {
+      background: #0F5132;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .home-notif-pill.empty {
+      background: #EBF2EE;
+      color: #4E665A;
+    }
+    .home-notif-pill.update {
+      background: #D97706;
+      color: #FFFFFF;
+    }
+    body.dark-theme .home-notif-card {
+      background: #16261E !important;
+      border-color: #2B4538 !important;
+      border-right-color: #25A269 !important;
+    }
+    body.dark-theme .home-notif-title { color: #EEF6F1 !important; }
+    body.dark-theme .home-notif-sub { color: #9FB3A8 !important; }
+    body.dark-theme .home-notif-icon { background: #1E352A !important; color: #8CE0B3 !important; }
+
     /* «واجبی حقوق» کی چوڑی سبز پٹی */
     #main-cards-grid > .grid-card:nth-child(7),
     .tile-huqooq-banner {
@@ -951,8 +1064,14 @@
       background: #0A2518 !important;
       border-top-color: #1F4432 !important;
     }
-    /* no-flash-fix */
-  .app-shell > section:not(.hidden) { animation: none !important; }
+    /* تمام اسکرینوں اور واپسی کے بٹن کے لیے آہستہ اور نرم منتقلی */
+    @keyframes appSmoothSlideIn {
+      from { opacity: 0.12; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .app-shell > section:not(.hidden) {
+      animation: appSmoothSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
   </style>
 </head>
 <body>
@@ -1036,11 +1155,12 @@
         <header class="top-bar">
           <div class="top-actions">
             <span id="role-badge" class="role-chip">صارف</span>
-            <button class="icon-btn" title="اطلاعات" onclick="showToast('کوئی نئی اطلاع موجود نہیں ہے۔')">
+            <button type="button" id="top-notif-btn" class="icon-btn" style="position:relative;" title="نوٹیفیکشن و اپڈیٹ" onclick="if(window.NotificationsModule){NotificationsModule.open();}">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                 <path d="M13.73 21a2 2 0 01-3.46 0"/>
               </svg>
+              <span id="top-notif-badge" class="notif-top-badge hidden">0</span>
             </button>
           </div>
 
@@ -1158,6 +1278,23 @@
             <div class="grid-card-title">یادداشت</div>
           </div>
 
+        </div>
+
+        <!-- نوٹیفیکشن و خودکار اپڈیٹ کارڈ -->
+        <div id="home-notif-card" class="home-notif-card" onclick="if(window.NotificationsModule){NotificationsModule.open();}">
+          <div class="home-notif-left">
+            <div class="home-notif-icon">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 01-3.46 0"/>
+              </svg>
+            </div>
+            <div class="home-notif-text">
+              <div id="home-notif-title" class="home-notif-title">نوٹیفیکشن</div>
+              <div id="home-notif-sub" class="home-notif-sub">اپڈیٹ پیغام، نئی نصیحت، سوال و جواب اور ایپ کی نئی اطلاعات</div>
+            </div>
+          </div>
+          <span id="home-notif-badge" class="home-notif-pill empty">اطلاعات</span>
         </div>
 
         <!-- ایڈمن سیکشن -->
@@ -1552,7 +1689,38 @@
     }
     window.applyNaseehatTimeTheme = applyNaseehatTimeTheme;
 
-    /* ========= اصل WebAuthn بائیو میٹرک ہیلپرز ========= */
+    /* ========= اصل بائیو میٹرک ہیلپرز (اینڈرائیڈ APK + ویب براؤزر دونوں کے لیے) ========= */
+    function hasNativeAndroidBio() {
+      try {
+        return !!(window.AndroidBiometric && typeof window.AndroidBiometric.isAvailable === 'function' && window.AndroidBiometric.isAvailable());
+      } catch (e) { return false; }
+    }
+
+    function promptNativeAndroidBio(title, subtitle) {
+      return new Promise((resolve) => {
+        if (!hasNativeAndroidBio()) {
+          resolve({ ok: false, msg: 'unavailable' });
+          return;
+        }
+        window.__nativeBioResolve = function (ok, msg) {
+          window.__nativeBioResolve = null;
+          resolve({ ok: !!ok, msg: msg || '' });
+        };
+        try {
+          window.AndroidBiometric.authenticate(title || 'محاسبۂ زندگی', subtitle || 'ایپ کھولنے کے لیے فنگر پرنٹ یا اسکرین لاک لگائیں');
+        } catch (e) {
+          window.__nativeBioResolve = null;
+          resolve({ ok: false, msg: String(e) });
+        }
+      });
+    }
+
+    window.onNativeBiometricResult = function (ok, msg) {
+      if (typeof window.__nativeBioResolve === 'function') {
+        window.__nativeBioResolve(!!ok, msg || '');
+      }
+    };
+
     function bufToBase64(buf) {
       const bytes = new Uint8Array(buf);
       let bin = '';
@@ -1578,11 +1746,21 @@
     }
 
     async function isRealBiometricSupported() {
+      if (hasNativeAndroidBio()) return true;
       if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials) return false;
       try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; }
     }
 
     async function registerRealBiometric(acc) {
+      if (hasNativeAndroidBio()) {
+        const res = await promptNativeAndroidBio('فنگر پرنٹ لاک فعال کریں', 'تصدیق کے لیے اپنا فنگر پرنٹ لگائیں');
+        if (res.ok) {
+          saveBioCredForPhone(acc.phone, 'NATIVE_ANDROID_BIO');
+          return true;
+        }
+        return false;
+      }
+
       const supported = await isRealBiometricSupported();
       if (!supported) {
         showToast('اس براؤزر یا ڈیوائس پر اصل فنگر پرنٹ دستیاب نہیں ہے۔');
@@ -1644,8 +1822,24 @@
         if (!isAuto) errorBox.textContent = 'پہلی مرتبہ فون نمبر اور پاس ورڈ سے داخل ہوں، اس کے بعد اصل بائیو میٹرک فعال ہوگا۔';
         return;
       }
+
+      if (hasNativeAndroidBio()) {
+        const credMap = getBioCredMap();
+        if (!credMap[saved.phone] && isAuto) return;
+        errorBox.textContent = '';
+        const res = await promptNativeAndroidBio('محاسبۂ زندگی', 'ایپ کھولنے کے لیے فنگر پرنٹ لگائیں');
+        if (res.ok) {
+          saveBioCredForPhone(saved.phone, 'NATIVE_ANDROID_BIO');
+          enterAppWithAccount(saved, true);
+          showToast('اصل بائیو میٹرک تصدیق کامیاب ہو گئی');
+        } else if (!isAuto) {
+          errorBox.textContent = 'بائیو میٹرک تصدیق مکمل نہیں ہوئی۔ دوبارہ انگلی لگائیں یا پاس ورڈ درج کریں۔';
+        }
+        return;
+      }
+
       if (!window.isSecureContext) {
-        if (!isAuto) errorBox.textContent = 'اصل بائیو میٹرک لاک صرف محفوظ آن لائن لنک (HTTPS / Netlify) پر کام کرتا ہے۔';
+        if (!isAuto) errorBox.textContent = 'اصل بائیو میٹرک لاک صرف محفوظ آن لائن لنک (HTTPS) یا اینڈرائیڈ ایپ پر کام کرتا ہے۔';
         return;
       }
       const supported = await isRealBiometricSupported();
@@ -1750,6 +1944,9 @@
       loadSavedNaseehat();
       applyNaseehatTimeTheme();
       polishHuqooqBanner();
+      if (window.NotificationsModule && typeof window.NotificationsModule.refreshBadges === 'function') {
+        window.NotificationsModule.refreshBadges();
+      }
 
       if (!unlockedByBio) {
         const credMap = getBioCredMap();
@@ -1836,9 +2033,11 @@
         phoneField.classList.add('hidden');
 
         const credMap = getBioCredMap();
-        if (credMap[saved.phone]) {
+        if (credMap[saved.phone] || hasNativeAndroidBio()) {
           bioBtn.classList.remove('hidden');
-          setTimeout(() => verifyRealBiometric(true), 260);
+          if (credMap[saved.phone]) {
+            setTimeout(() => verifyRealBiometric(true), 320);
+          }
         } else {
           bioBtn.classList.add('hidden');
         }
@@ -2195,6 +2394,9 @@
     }
 
     function openModule(name) {
+      if (name && /(نوٹیفیکشن|اطلاع|اپڈیٹ|notif|update)/i.test(name)) {
+        if (window.NotificationsModule) { window.NotificationsModule.open(); return; }
+      }
       showToast('"' + name + '" کھل رہا ہے...');
     }
 
@@ -2214,35 +2416,239 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./firebase_sync.js"></script>
-  <script src="./prayers.js"></script>
-  <script src="./zikr.js?v=4"></script>
-  <script src="./qaza.js"></script>
-  <script src="./topbar.js"></script>
-  <script src="./calendar.js"></script>
-  <script src="./naseehat.js"></script>
-  <script src="./notes.js"></script>
-  <script src="./huqooq.js"></script>
-  <script src="./admin_ahwal.js"></script>
-  <script src="./admin_ijtimai.js"></script>
-  <script src="./admin_rabta.js"></script>
-  <script src="./admin_sathi.js"></script>
-  <script src="./record_tab.js"></script>
-  <script src="./profile_about_tab.js"></script>
-  <script src="./lang.js"></script>
-  <script src="./admin_qna_fix.js"></script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+  (async function loadAppModulesWithOtaSupport() {
+    const scripts = [
+      'firebase_sync.js',
+      'notifications.js',
+      'prayers.js',
+      'zikr.js?v=4',
+      'qaza.js',
+      'topbar.js',
+      'calendar.js',
+      'naseehat.js',
+      'notes.js',
+      'huqooq.js',
+      'admin_ahwal.js',
+      'admin_ijtimai.js',
+      'admin_rabta.js',
+      'admin_sathi.js',
+      'record_tab.js',
+      'profile_about_tab.js',
+      'lang.js',
+      'admin_qna_fix.js',
+      'quran.js?v=4'
+    ];
+
+    let otaCache = null;
+    try {
+      if (window.caches && localStorage.getItem('muhasaba_ota_active_v1') === 'true') {
+        otaCache = await caches.open('muhasaba-ota-bundle-v1');
+      }
+    } catch (e) { otaCache = null; }
+
+    for (const src of scripts) {
+      const cleanName = src.split('?')[0];
+      let finalUrl = './' + src;
+      if (otaCache) {
+        try {
+          const hit = await otaCache.match('/ota/' + cleanName);
+          if (hit) {
+            const blob = await hit.blob();
+            finalUrl = URL.createObjectURL(blob);
+          }
+        } catch (e) {}
+      }
+      await new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = finalUrl;
+        s.async = false;
+        s.onload = resolve;
+        s.onerror = function () {
+          if (finalUrl !== './' + src) {
+            const fallback = document.createElement('script');
+            fallback.src = './' + src;
+            fallback.async = false;
+            fallback.onload = resolve;
+            fallback.onerror = resolve;
+            document.body.appendChild(fallback);
+          } else {
+            resolve();
+          }
+        };
+        document.body.appendChild(s);
       });
     }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  })();
   </script>
-  <script src="./quran.js?v=4"></script>
   <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
-</script>
+  (function setupSmoothAndroidBackNavigation() {
+    let lastExitPress = 0;
+
+    function isShown(id) {
+      const el = document.getElementById(id);
+      return !!(el && !el.classList.contains('hidden'));
+    }
+
+    function handleStepBack() {
+      // 1. اگر کوئی ڈراپ ڈاؤن یا موڈل کھلا ہے تو پہلے اسے بند کریں
+      const drop = document.getElementById('tb-more-dropdown');
+      if (drop && !drop.classList.contains('hidden')) {
+        drop.classList.add('hidden');
+        return true;
+      }
+
+      const modals = ['naseehat-modal', 'bio-setup-modal', 'zikr-add-modal', 'sth-detail-modal', 'sth-form-modal'];
+      for (const mId of modals) {
+        if (isShown(mId)) {
+          document.getElementById(mId).classList.add('hidden');
+          return true;
+        }
+      }
+
+      let anyBackdrop = false;
+      document.querySelectorAll('.modal-backdrop:not(.hidden), .zk-modal-bg:not(.hidden)').forEach(m => {
+        m.classList.add('hidden');
+        anyBackdrop = true;
+      });
+      if (anyBackdrop) return true;
+
+      // 2. لاک اسکرین پر ہوں تو دو بار دبانے پر بند کریں
+      if (isShown('lock-screen')) {
+        return false;
+      }
+
+      // 3. قرآنِ پاک اسکرین کھلی ہو تو مرحلہ وار پیچھے آئیں
+      if (isShown('quran-screen') && window.QuranModule) {
+        if (typeof window.QuranModule.goBack === 'function') {
+          window.QuranModule.goBack();
+          return true;
+        }
+      }
+
+      // 4. وظائف اور حزب الاعظم کھلے ہوں تو صفحہ -> دن -> فہرست -> ہوم آئیں
+      if (isShown('zikr-read-screen') && window.ZikrGridModule) {
+        const hizbStage = document.getElementById('zk-hizb-stage');
+        if (hizbStage && typeof window.ZikrGridModule.backToHizbDays === 'function') {
+          window.ZikrGridModule.backToHizbDays();
+          return true;
+        }
+        if (typeof window.ZikrGridModule.backToList === 'function') {
+          window.ZikrGridModule.backToList();
+          return true;
+        }
+      }
+      if (isShown('zikr-screen') && window.ZikrGridModule && typeof window.ZikrGridModule.backHome === 'function') {
+        window.ZikrGridModule.backHome();
+        return true;
+      }
+
+      // 5. نوٹیفیکشن اسکرین کھلی ہو تو ہوم پر واپس آئیں
+      if (isShown('notifications-screen') && window.NotificationsModule && typeof window.NotificationsModule.onBack === 'function') {
+        window.NotificationsModule.onBack();
+        return true;
+      }
+
+      // 5b. مشورہ و پیغامات میں ہوں تو انفرادی چیٹ -> فہرست -> ہوم آئیں
+      if (isShown('mashwara-screen') && window.AdminRabtaModule && typeof window.AdminRabtaModule.onBack === 'function') {
+        window.AdminRabtaModule.onBack();
+        return true;
+      }
+
+      // 6. نمازیں، نوافل و قرآن اسکرین
+      if (isShown('prayers-screen')) {
+        closePrayersScreen();
+        return true;
+      }
+
+      // 7. نیا ساتھی اسکرین
+      if (isShown('admin-sathi-screen') && window.AdminSathiModule) {
+        window.AdminSathiModule.backHome();
+        return true;
+      }
+
+      // 8. دیگر اندرونی ذیلی اسکرینیں (مثلاً اذکار ریڈر، نوٹس ایڈیٹر، حقوق تفصیل)
+      const nestedPairs = [
+        ['azkar-reader-screen', 'azkar-screen'],
+        ['notes-editor-screen', 'notes-screen'],
+        ['notes-reader-screen', 'notes-screen'],
+        ['huqooq-detail-screen', 'huqooq-screen'],
+        ['admin-member-screen', 'admin-ahwal-screen'],
+        ['naseehat-reader-screen', 'naseehat-screen']
+      ];
+      for (const [childId, parentId] of nestedPairs) {
+        if (isShown(childId)) {
+          document.getElementById(childId).classList.add('hidden');
+          const pEl = document.getElementById(parentId);
+          if (pEl) pEl.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return true;
+        }
+      }
+
+      // 9. کوئی بھی دوسری کھلی ہوئی ذیلی اسکرین بند کر کے ہوم پر واپس آئیں
+      let closedSub = false;
+      document.querySelectorAll('.app-shell > section:not(.hidden), [id$="-screen"]:not(.hidden)').forEach(sec => {
+        if (sec.id && sec.id !== 'home-screen' && sec.id !== 'lock-screen') {
+          sec.classList.add('hidden');
+          closedSub = true;
+        }
+      });
+      if (closedSub) {
+        const home = document.getElementById('home-screen');
+        if (home) home.classList.remove('hidden');
+        if (typeof updateHomeSummary === 'function') updateHomeSummary();
+        if (typeof applyNaseehatTimeTheme === 'function') applyNaseehatTimeTheme();
+        return true;
+      }
+
+      return false;
+    }
+
+    function onBackRequested() {
+      const handled = handleStepBack();
+      if (handled) {
+        try { history.pushState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastExitPress < 2200) {
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+            window.Capacitor.Plugins.App.exitApp();
+            return;
+          }
+        } catch (e) {}
+      }
+      lastExitPress = now;
+      try { history.pushState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
+      if (typeof showToast === 'function') {
+        showToast('ایپ بند کرنے کے لیے ایک بار اور واپس دبائیں');
+      }
+    }
+
+    try { history.replaceState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
+    try { history.pushState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
+
+    window.addEventListener('popstate', function () {
+      onBackRequested();
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+          window.Capacitor.Plugins.App.addListener('backButton', function () {
+            onBackRequested();
+          });
+        }
+      } catch (e) {}
+    });
+  })();
+  </script>
 </body>
 </html>

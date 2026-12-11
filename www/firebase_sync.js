@@ -19,11 +19,15 @@
 
   const SHARED_EXACT_KEYS = new Set([
     'muhasaba_naseehat',
+    'muhasaba_notifications_v1',
+    'muhasaba_app_release_v1',
     'muhasaba_rabta_group_open_v1',
     'muhasaba_rabta_allow_members_view_v1',
+    'muhasaba_rabta_allow_user_dm_v1',
     'muhasaba_rabta_group_msgs_v1',
     'muhasaba_rabta_group_members_v1',
-    'muhasaba_rabta_dm_chats_v1'
+    'muhasaba_rabta_dm_chats_v1',
+    'muhasaba_rabta_peer_chats_v1'
   ]);
 
   const LOCAL_ONLY_KEYS = new Set([
@@ -105,6 +109,10 @@
   function safeRefreshUI(changedKeys) {
     if (changedKeys.includes('muhasaba_naseehat') && typeof window.loadSavedNaseehat === 'function') {
       window.loadSavedNaseehat();
+    }
+
+    if (window.NotificationsModule && typeof window.NotificationsModule.onExternalDataChanged === 'function') {
+      window.NotificationsModule.onExternalDataChanged(changedKeys);
     }
 
     if (changedKeys.some(k => k.indexOf('muhasaba_rabta_') === 0)) {

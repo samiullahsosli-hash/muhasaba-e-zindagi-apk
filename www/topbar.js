@@ -123,7 +123,21 @@
     if (typeof window.showToast === 'function') window.showToast(msg);
   }
 
+  function getSavedUserAccount() {
+    try {
+      const raw = localStorage.getItem('muhasaba_saved_auth_v1');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function isRealAdminAccount() {
+    const acc = getSavedUserAccount();
+    if (!acc) return false;
+    return !!(acc.isAdmin === true || String(acc.phone || '').replace(/[^0-9]/g, '') === '0000000000');
+  }
+
   function isAdminActive() {
+    if (!isRealAdminAccount()) return false;
     const adminSec = document.getElementById('admin-section');
     return adminSec ? !adminSec.classList.contains('hidden') : false;
   }
@@ -338,8 +352,15 @@
     if (adminHead) adminHead.textContent = t.adminHeading;
 
     const admin = isAdminActive();
+    const acc = getSavedUserAccount();
+    const actualUserName = (acc && acc.name) ? acc.name : 'صارف';
+    const userGreet = code === 'en'
+      ? ('Welcome, ' + actualUserName)
+      : code === 'ar'
+        ? ('أهلاً بك، ' + actualUserName)
+        : ('خوش آمدید، ' + actualUserName);
     if (roleEl) roleEl.textContent = admin ? t.adminRole : t.userRole;
-    if (welcomeEl) welcomeEl.textContent = admin ? t.adminWelcome : t.userWelcome;
+    if (welcomeEl) welcomeEl.textContent = admin ? t.adminWelcome : userGreet;
 
     const tNamaz = document.querySelector('.tile-namaz .grid-card-title');
     const tWazaif = document.querySelector('.tile-wazaif .grid-card-title');
@@ -347,6 +368,7 @@
     const tNaseehat = document.querySelector('.tile-naseehat .grid-card-title');
     const tMashwara = document.querySelector('.tile-mashwara .grid-card-title');
     const tNotes = document.querySelector('.tile-notes .grid-card-title');
+    const tNotif = document.getElementById('home-notif-title');
 
     if (tNamaz) tNamaz.textContent = t.tileNamaz;
     if (tWazaif) tWazaif.textContent = t.tileWazaif;
@@ -354,6 +376,10 @@
     if (tNaseehat) tNaseehat.textContent = t.tileNaseehat;
     if (tMashwara) tMashwara.textContent = t.tileMashwara;
     if (tNotes) tNotes.textContent = t.tileNotes;
+    if (tNotif) tNotif.textContent = code === 'en' ? 'Notifications & Updates' : code === 'ar' ? 'الإشعارات والتحديثات' : 'نوٹیفیکشن';
+    if (window.NotificationsModule && typeof window.NotificationsModule.refreshBadges === 'function') {
+      window.NotificationsModule.refreshBadges();
+    }
 
     const adminCards = document.querySelectorAll('#admin-section .cards-grid .grid-card');
     if (adminCards[0]) {
@@ -404,8 +430,20 @@
   window.applyAppLanguage = applyLanguage;
 
   function switchRoleAccount() {
+    if (!isRealAdminAccount()) {
+      closeMenu();
+      return;
+    }
     const nextAdmin = !isAdminActive();
-    const t = LANG_TEXT[getSavedLang()];
+    const lang = getSavedLang();
+    const t = LANG_TEXT[lang];
+    const acc = getSavedUserAccount();
+    const actualUserName = (acc && acc.name) ? acc.name : 'صارف';
+    const userGreet = lang === 'en'
+      ? ('Welcome, ' + actualUserName)
+      : lang === 'ar'
+        ? ('أهلاً بك، ' + actualUserName)
+        : ('خوش آمدید، ' + actualUserName);
 
     const adminSec = document.getElementById('admin-section');
     const editBtn = document.getElementById('edit-naseehat-btn');
@@ -415,7 +453,7 @@
     if (adminSec) adminSec.classList.toggle('hidden', !nextAdmin);
     if (editBtn) editBtn.classList.toggle('hidden', !nextAdmin);
     if (roleEl) roleEl.textContent = nextAdmin ? t.adminRole : t.userRole;
-    if (welcomeEl) welcomeEl.textContent = nextAdmin ? t.adminWelcome : t.userWelcome;
+    if (welcomeEl) welcomeEl.textContent = nextAdmin ? t.adminWelcome : userGreet;
 
     closeMenu();
     notify(nextAdmin ? 'ایڈمن حیثیت فعال ہو گئی' : 'صارف حیثیت فعال ہو گئی');
@@ -440,16 +478,21 @@
 
     const lang = getSavedLang();
     const t = LANG_TEXT[lang];
+    const realAdmin = isRealAdminAccount();
     const admin = isAdminActive();
     const dark = isDarkMode();
 
-    menu.innerHTML = `
+    const roleSwitchHtml = realAdmin ? `
       <button type="button" class="tb-item" id="tb-role-switch-btn">
         <span class="tb-item-left">
           <span>👤</span>
           <span>${admin ? t.menuSwitchToUser : t.menuSwitchToAdmin}</span>
         </span>
       </button>
+    ` : '';
+
+    menu.innerHTML = `
+      ${roleSwitchHtml}
 
       <button type="button" class="tb-item" id="tb-other-acc-btn">
         <span class="tb-item-left">
