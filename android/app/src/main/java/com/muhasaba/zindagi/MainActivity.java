@@ -12,6 +12,8 @@ import com.getcapacitor.BridgeActivity;
 import java.util.concurrent.Executor;
 
 public class MainActivity extends BridgeActivity {
+    private OnBackPressedCallback nativeBackCallback;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -19,26 +21,42 @@ public class MainActivity extends BridgeActivity {
             this.bridge.getWebView().addJavascriptInterface(new NativeBioBridge(), "AndroidBiometric");
         }
 
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+        nativeBackCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (bridge != null && bridge.getWebView() != null) {
-                    bridge.getWebView().evaluateJavascript(
-                        "(function(){ return window.onNativeBackPressed ? window.onNativeBackPressed() : 'exit'; })()",
-                        new ValueCallback<String>() {
-                            @Override
-                            public void onReceiveValue(String value) {
-                                if (value != null && value.contains("exit")) {
-                                    finish();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (bridge != null && bridge.getWebView() != null) {
+                            bridge.getWebView().evaluateJavascript(
+                                "(function(){ try { return window.onNativeBackPressed ? window.onNativeBackPressed() : 'exit'; } catch(e) { return 'exit'; } })()",
+                                new ValueCallback<String>() {
+                                    @Override
+                                    public void onReceiveValue(String value) {
+                                        if (value != null && value.contains("exit")) {
+                                            finish();
+                                        }
+                                    }
                                 }
-                            }
+                            );
+                        } else {
+                            finish();
                         }
-                    );
-                } else {
-                    finish();
-                }
+                    }
+                });
             }
-        });
+        };
+        getOnBackPressedDispatcher().addCallback(this, nativeBackCallback);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (nativeBackCallback != null) {
+            nativeBackCallback.remove();
+            nativeBackCallback.setEnabled(true);
+            getOnBackPressedDispatcher().addCallback(this, nativeBackCallback);
+        }
     }
 
     public class NativeBioBridge {
@@ -77,6 +95,7 @@ public class MainActivity extends BridgeActivity {
                         BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
                             .setTitle(title != null && !title.isEmpty() ? title : "Muhasaba-e-Zindagi")
                             .setSubtitle(subtitle != null ? subtitle : "")
+                            .setConfirmationRequired(false)
                             .setAllowedAuthenticators(
                                 BiometricManager.Authenticators.BIOMETRIC_STRONG |
                                 BiometricManager.Authenticators.BIOMETRIC_WEAK |

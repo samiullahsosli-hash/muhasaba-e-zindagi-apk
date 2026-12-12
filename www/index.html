@@ -392,7 +392,7 @@
       background: linear-gradient(180deg, #FFFDF9 0%, #FAF6EC 100%);
       border: 1.2px solid #D3BC82;
       border-radius: 15px;
-      padding: 6px 7px;
+      padding: 9px 8px;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -1198,7 +1198,6 @@
             <path d="M 44 4 L 356 4" stroke="#CBB57F" stroke-width="0.6" stroke-opacity="0.35"/>
             <path d="M 44 68 L 356 68" stroke="#CBB57F" stroke-width="0.6" stroke-opacity="0.35"/>
           </svg>
-          <span id="date-title-tag" class="date-title-tag" onclick="openCalendarSafely()">آج کی تاریخ</span>
           <div class="date-row-inner">
             <button type="button" id="date-prev-btn" class="date-nav-btn" title="پچھلا دن">&#8250;</button>
             <div class="date-middle" onclick="openCalendarSafely()">
@@ -1406,7 +1405,7 @@
         </div>
         <div class="modal-title">اصل فنگر پرنٹ لاک فعال کریں</div>
         <p style="font-size:13px; color:#55685E; line-height:1.7; margin-bottom:14px;">
-          اپنے موبائل کا اصل فنگر پرنٹ یا اسکرین لاک محفوظ کر لیں تاکہ آئندہ صرف آپ کی رجسٹرڈ انگلی سے ہی ایپ کھل سکے۔
+          موبائل کا اصل فنگر پرنٹ یا اسکرین لاک فعال کر لیں؛ آپ کے فون کی سیٹنگز میں محفوظ تمام فنگر پرنٹس (ایک یا ایک سے زائد انگلیاں) سے یہ ایپ آسانی سے کھل سکے گی۔
         </p>
         <div class="modal-actions">
           <button type="button" class="btn-primary" style="flex:1;" onclick="activateBiometricFromModal()">فنگر پرنٹ فعال کریں</button>
@@ -1849,7 +1848,7 @@
       }
       const credMap = getBioCredMap();
       const credB64 = credMap[saved.phone];
-      if (!credB64) {
+      if (!credB64 || credB64 === 'NATIVE_ANDROID_BIO') {
         if (!isAuto) errorBox.textContent = 'اس اکاؤنٹ پر اصل فنگر پرنٹ ابھی محفوظ نہیں ہے۔ ایک بار پاس ورڈ سے داخل ہو کر فنگر پرنٹ فعال کریں۔';
         return;
       }
@@ -2536,31 +2535,66 @@
     let lastExitPress = 0;
     let lastBackHandledAt = 0;
 
-    function isShown(id) {
-      const el = document.getElementById(id);
-      return !!(el && !el.classList.contains('hidden') && el.offsetParent !== null);
+    function isElementVisible(el) {
+      if (!el) return false;
+      if (el.classList && el.classList.contains('hidden')) return false;
+      try {
+        const cs = window.getComputedStyle(el);
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) {
+          return false;
+        }
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      } catch (e) {
+        return false;
+      }
     }
 
-    function clickVisibleHeaderBackBtn() {
-      // فعال (کھلی ہوئی) ذیلی اسکرین کے اندر موجود واپس بٹن تلاش کریں
-      const screens = Array.from(document.querySelectorAll('.app-shell > section:not(.hidden), [id$="-screen"]:not(.hidden)'))
-        .filter(el => el.id && el.id !== 'home-screen' && el.id !== 'lock-screen' && el.offsetParent !== null);
+    function isShown(id) {
+      return isElementVisible(document.getElementById(id));
+    }
 
-      if (!screens.length) return false;
-      const activeScr = screens[screens.length - 1];
+    function isHomeOnlyVisible() {
+      if (!isShown('home-screen')) return false;
+      const overlays = Array.from(document.querySelectorAll('.app-shell > section, .app-shell > div[id], body > section[id], body > div[id], [id$="-screen"]'));
+      for (const el of overlays) {
+        if (!el.id) continue;
+        if (
+          el.id === 'home-screen' ||
+          el.id === 'lock-screen' ||
+          el.id === 'toast-bar' ||
+          el.id === 'hp-dynamic-container' ||
+          el.id === 'naseehat-sky' ||
+          el.id === 'main-cards-grid' ||
+          el.id === 'admin-section' ||
+          el.id === 'home-notif-card'
+        ) continue;
+        if (el.closest && el.closest('#home-screen')) continue;
+        if (isElementVisible(el)) return false;
+      }
+      return true;
+    }
 
-      const candidates = Array.from(activeScr.querySelectorAll('button, [role="button"], a')).filter(btn => {
-        if (btn.disabled || btn.offsetParent === null) return false;
+    function clickVisibleInnerBackButton() {
+      const allBtns = Array.from(document.querySelectorAll('button, [role="button"], a'));
+      const candidates = allBtns.filter(btn => {
+        if (btn.disabled) return false;
+        if (btn.closest && (btn.closest('#home-screen') || btn.closest('#lock-screen'))) return false;
+        if (!isElementVisible(btn)) return false;
+
         const cls = String(btn.className || '');
         const id = String(btn.id || '');
-        const txt = String(btn.textContent || '').trim();
-        if (/back/i.test(cls) || /back/i.test(id)) return true;
-        if (/^(→\s*)?(واپس|رجوع|Back)(\s*←)?$/i.test(txt)) return true;
+        const txt = String(btn.textContent || '').replace(/\s+/g, ' ').trim();
+
+        if (/محفوظ|save|آج پر واپس/i.test(txt)) return false;
+        if (/(^|\s)(back-btn|wa-back-btn|ntf-back-btn|[a-z0-9_-]*back[a-z0-9_-]*-btn)(\s|$)/i.test(cls)) return true;
+        if (/back/i.test(id) && !/backdrop/i.test(id)) return true;
+        if (txt.length <= 20 && /(واپس|رجوع|Back)/i.test(txt)) return true;
         return false;
       });
 
       if (candidates.length > 0) {
-        candidates[0].click();
+        candidates[candidates.length - 1].click();
         return true;
       }
       return false;
@@ -2569,25 +2603,30 @@
     function handleStepBack() {
       // 1. اگر اوپر تین نقطوں والا مینو کھلا ہے تو پہلے اسے بند کریں
       const drop = document.getElementById('tb-more-dropdown');
-      if (drop && !drop.classList.contains('hidden')) {
+      if (isElementVisible(drop)) {
         drop.classList.add('hidden');
         return true;
       }
 
-      // 2. اگر کوئی موڈل یا ڈائیلاگ کھلا ہے تو پہلے اسے بند کریں
-      const modals = ['naseehat-modal', 'bio-setup-modal', 'zikr-add-modal', 'sth-detail-modal', 'sth-form-modal'];
+      // 2. اگر کوئی موڈل، ڈائیلاگ یا کیلنڈر پکر کھلا ہے تو پہلے اسے بند کریں
+      const modals = [
+        'cal-moon-modal', 'cal-event-modal', 'cal-universal-picker-modal',
+        'naseehat-modal', 'bio-setup-modal', 'zikr-add-modal',
+        'sth-detail-modal', 'sth-form-modal'
+      ];
       for (const mId of modals) {
-        const mEl = document.getElementById(mId);
-        if (mEl && !mEl.classList.contains('hidden')) {
-          mEl.classList.add('hidden');
+        if (isShown(mId)) {
+          document.getElementById(mId).classList.add('hidden');
           return true;
         }
       }
 
       let anyBackdrop = false;
-      document.querySelectorAll('.modal-backdrop:not(.hidden), .zk-modal-bg:not(.hidden), .cal-modal-overlay:not(.hidden)').forEach(m => {
-        m.classList.add('hidden');
-        anyBackdrop = true;
+      document.querySelectorAll('.modal-backdrop, .zk-modal-bg, .cal-modal-overlay').forEach(m => {
+        if (isElementVisible(m)) {
+          m.classList.add('hidden');
+          anyBackdrop = true;
+        }
       });
       if (anyBackdrop) return true;
 
@@ -2596,7 +2635,7 @@
         return false;
       }
 
-      // 4. قرآنِ پاک اسکرین کھلی ہو تو مرحلہ وار (آیت/صفحہ -> سورت/پارہ فہرست -> ہوم) پیچھے آئیں
+      // 4. قرآنِ پاک اسکرین کھلی ہو تو مرحلہ وار پیچھے آئیں
       if (isShown('quran-screen') && window.QuranModule && typeof window.QuranModule.goBack === 'function') {
         window.QuranModule.goBack();
         return true;
@@ -2604,8 +2643,7 @@
 
       // 5. وظائف اور حزب الاعظم کھلے ہوں تو (صفحہ -> دن -> فہرست -> ہوم) پیچھے آئیں
       if (isShown('zikr-read-screen') && window.ZikrGridModule) {
-        const hizbStage = document.getElementById('zk-hizb-stage');
-        if (hizbStage && typeof window.ZikrGridModule.backToHizbDays === 'function') {
+        if (isShown('zk-hizb-stage') && typeof window.ZikrGridModule.backToHizbDays === 'function') {
           window.ZikrGridModule.backToHizbDays();
           return true;
         }
@@ -2619,36 +2657,42 @@
         return true;
       }
 
-      // 6. نوٹیفیکشن اسکرین کھلی ہو تو ہوم پر واپس آئیں
+      // 6. نوٹیفیکشن اسکرین
       if (isShown('notifications-screen') && window.NotificationsModule && typeof window.NotificationsModule.onBack === 'function') {
         window.NotificationsModule.onBack();
         return true;
       }
 
-      // 7. مشورہ و پیغامات میں ہوں تو (انفرادی چیٹ -> فہرست -> ہوم) پیچھے آئیں
+      // 7. مشورہ و پیغامات (انفرادی چیٹ -> فہرست -> ہوم)
       if (isShown('mashwara-screen') && window.AdminRabtaModule && typeof window.AdminRabtaModule.onBack === 'function') {
         window.AdminRabtaModule.onBack();
         return true;
       }
 
-      // 8. نمازیں، نوافل و قرآن اسکرین
+      // 8. کیلنڈر اسکرین
+      if (isShown('calendar-screen') && window.CalendarModule && typeof window.CalendarModule.backHome === 'function') {
+        window.CalendarModule.backHome();
+        return true;
+      }
+
+      // 9. نمازیں، نوافل و قرآن اسکرین
       if (isShown('prayers-screen')) {
         closePrayersScreen();
         return true;
       }
 
-      // 9. نیا ساتھی اسکرین
+      // 10. نیا ساتھی اسکرین
       if (isShown('admin-sathi-screen') && window.AdminSathiModule) {
         window.AdminSathiModule.backHome();
         return true;
       }
 
-      // 10. دیگر تمام ذیلی اسکرینوں کے اپنے «واپس» بٹن پر کلک کریں تاکہ ایک ایک صفحہ پیچھے آئے
-      if (clickVisibleHeaderBackBtn()) {
+      // 11. کسی بھی دوسری کھلی ہوئی اندرونی اسکرین کا اصل «واپس» بٹن دبائیں
+      if (clickVisibleInnerBackButton()) {
         return true;
       }
 
-      // 11. اگر کسی ذیلی اسکرین پر بٹن نہ ملے تو جوڑا وار یا براہِ راست ہوم اسکرین پر واپس آئیں
+      // 12. ذیلی اسکرین کے جوڑے (اگر بٹن نہ ملا ہو)
       const nestedPairs = [
         ['azkar-reader-screen', 'azkar-screen'],
         ['notes-editor-screen', 'notes-screen'],
@@ -2667,19 +2711,26 @@
         }
       }
 
-      let closedSub = false;
-      document.querySelectorAll('.app-shell > section:not(.hidden), [id$="-screen"]:not(.hidden)').forEach(sec => {
-        if (sec.id && sec.id !== 'home-screen' && sec.id !== 'lock-screen') {
-          sec.classList.add('hidden');
-          closedSub = true;
+      // 13. اگر ہوم اسکرین چھپی ہوئی ہو تو باقی کھلے سیکشن بند کر کے ہوم پر واپس آئیں
+      if (!isHomeOnlyVisible()) {
+        let closedAny = false;
+        document.querySelectorAll('.app-shell > section, [id$="-screen"]').forEach(sec => {
+          if (sec.id && sec.id !== 'home-screen' && sec.id !== 'lock-screen' && isElementVisible(sec)) {
+            sec.classList.add('hidden');
+            sec.style.display = '';
+            closedAny = true;
+          }
+        });
+        if (closedAny || !isShown('home-screen')) {
+          const home = document.getElementById('home-screen');
+          if (home) {
+            home.classList.remove('hidden');
+            home.style.display = '';
+          }
+          if (typeof updateHomeSummary === 'function') updateHomeSummary();
+          if (typeof applyNaseehatTimeTheme === 'function') applyNaseehatTimeTheme();
+          return true;
         }
-      });
-      if (closedSub) {
-        const home = document.getElementById('home-screen');
-        if (home) home.classList.remove('hidden');
-        if (typeof updateHomeSummary === 'function') updateHomeSummary();
-        if (typeof applyNaseehatTimeTheme === 'function') applyNaseehatTimeTheme();
-        return true;
       }
 
       return false;
@@ -2695,7 +2746,7 @@
 
     function onBackRequested() {
       const now = Date.now();
-      if (now - lastBackHandledAt < 180) {
+      if (now - lastBackHandledAt < 220) {
         return 'handled';
       }
       lastBackHandledAt = now;
@@ -2706,7 +2757,7 @@
         return 'handled';
       }
 
-      if (now - lastExitPress < 2400) {
+      if (now - lastExitPress < 2500) {
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
             window.Capacitor.Plugins.App.exitApp();
@@ -2723,13 +2774,10 @@
       return 'handled';
     }
 
-    // اینڈرائیڈ کے مقامی (Native) بیک بٹن اور ایج سلائیڈ (Swipe Back) کے لیے براہِ راست رابطہ
     window.onNativeBackPressed = onBackRequested;
 
-    // صارف کے ہر ٹچ/کلک پر براؤزر ہسٹری گارڈ تازہ رکھیں (PWA / Chrome موبائل کے لیے)
-    document.addEventListener('click', function () {
-      pushBrowserGuard();
-    }, true);
+    document.addEventListener('click', pushBrowserGuard, true);
+    document.addEventListener('touchend', pushBrowserGuard, true);
 
     try { history.replaceState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
     try { history.pushState({ muhasabaBackGuard: 1 }, ''); } catch (e) {}
