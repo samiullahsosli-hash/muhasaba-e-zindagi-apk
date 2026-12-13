@@ -14,7 +14,6 @@
     </LinearLayout>
 
     <TextView android:id="@+id/w_dates" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:gravity="center" android:layout_marginTop="2dp" />
-
     <TextView android:id="@+id/w_next_banner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_muhasaba_pill_gold" android:textColor="#10291C" android:textSize="11.5sp" android:textStyle="bold" android:gravity="center" android:padding="4dp" android:layout_marginTop="5dp" />
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">

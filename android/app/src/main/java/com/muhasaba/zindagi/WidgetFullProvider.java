@@ -10,7 +10,7 @@ public class WidgetFullProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         JSONObject p = MuhasabaWidgetStore.loadPayload(context);
-        boolean focusOn = MuhasabaWidgetStore.isFocusActive(context);
+        boolean focusOn = MuhasabaWidgetStore.isFocusActiveNow(context);
         int doneCount = p.optInt("doneCount", 0);
         int tasbeeh = p.optInt("tasbeehTotal", 0);
 

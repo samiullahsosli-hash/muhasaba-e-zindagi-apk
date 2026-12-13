@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
+    
+    <!-- PHASE2_PERMS_START -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+    <!-- PHASE2_PERMS_END -->
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -34,49 +47,43 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
     
-        <!-- Phase 2: Biometric/Lock Action Activity -->
+        <!-- PHASE2_V2_START -->
         <activity
-            android:name=".WidgetActionActivity"
+            android:name="com.muhasaba.zindagi.WidgetActionActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- Phase 2: Focus Mode Accessibility App Blocker -->
-        <service
-            android:name=".FocusBlockerService"
-            android:exported="true"
-            android:label="Muhasaba Focus Mode"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/focus_accessibility_service" />
-        </service>
+        <activity
+            android:name="com.muhasaba.zindagi.FocusShieldActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
-        <!-- Widget 1: Compact (4x2) -->
-        <receiver android:name=".WidgetCompactProvider" android:exported="true" android:label="Muhasaba: Compact (4x2)">
+        <service
+            android:name="com.muhasaba.zindagi.FocusMonitorService"
+            android:exported="false" />
+
+        <receiver android:name="com.muhasaba.zindagi.WidgetCompactProvider" android:enabled="true" android:exported="true" android:label="Muhasaba: Compact (4x2)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_compact" />
         </receiver>
 
-        <!-- Widget 2: Medium (4x3) -->
-        <receiver android:name=".WidgetMediumProvider" android:exported="true" android:label="Muhasaba: Medium (4x3)">
+        <receiver android:name="com.muhasaba.zindagi.WidgetMediumProvider" android:enabled="true" android:exported="true" android:label="Muhasaba: Medium (4x3)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_medium" />
         </receiver>
 
-        <!-- Widget 3: Comprehensive (4x4) -->
-        <receiver android:name=".WidgetFullProvider" android:exported="true" android:label="Muhasaba: Full + Focus (4x4)">
+        <receiver android:name="com.muhasaba.zindagi.WidgetFullProvider" android:enabled="true" android:exported="true" android:label="Muhasaba: Full + Focus (4x4)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_full" />
         </receiver>
 
-        <!-- Widget 4: Circular Kashkol Ring (3x3) -->
-        <receiver android:name=".WidgetCircularProvider" android:exported="true" android:label="Muhasaba: Circular Ring (3x3)">
+        <receiver android:name="com.muhasaba.zindagi.WidgetCircularProvider" android:enabled="true" android:exported="true" android:label="Muhasaba: Circular Ring (3x3)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_circular" />
         </receiver>
+        <!-- PHASE2_V2_END -->
     </application>
 
     <!-- Permissions -->

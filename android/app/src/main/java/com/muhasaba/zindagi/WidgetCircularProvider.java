@@ -15,7 +15,7 @@ public class WidgetCircularProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         JSONObject p = MuhasabaWidgetStore.loadPayload(context);
-        boolean focusOn = MuhasabaWidgetStore.isFocusActive(context);
+        boolean focusOn = MuhasabaWidgetStore.isFocusActiveNow(context);
         Bitmap ringBmp = drawCircularRingBitmap(p);
 
         for (int appWidgetId : appWidgetIds) {
@@ -44,14 +44,13 @@ public class WidgetCircularProvider extends AppWidgetProvider {
         bgPaint.setColor(Color.parseColor("#0B3B24"));
         c.drawCircle(cx, cy, size * 0.48f, bgPaint);
 
-        // 6 Color-Coded Outer Prayer Segments (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha)
         int[] segColors = {
-            Color.parseColor("#3B82C4"), // Fajr
-            Color.parseColor("#EAB308"), // Sunrise
-            Color.parseColor("#D97706"), // Dhuhr
-            Color.parseColor("#16A34A"), // Asr
-            Color.parseColor("#DC2626"), // Maghrib
-            Color.parseColor("#312E81")  // Isha
+            Color.parseColor("#3B82C4"),
+            Color.parseColor("#EAB308"),
+            Color.parseColor("#D97706"),
+            Color.parseColor("#16A34A"),
+            Color.parseColor("#DC2626"),
+            Color.parseColor("#312E81")
         };
         String[] segKeys = {"fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"};
         String nextKey = p.optString("nextKey", "maghrib");
@@ -68,7 +67,6 @@ public class WidgetCircularProvider extends AppWidgetProvider {
             c.drawArc(outerOval, startDeg + i * 60f, 57.5f, false, segPaint);
         }
 
-        // Gold outer & inner trim lines
         Paint goldPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         goldPaint.setStyle(Paint.Style.STROKE);
         goldPaint.setColor(Color.parseColor("#E6C97A"));
@@ -76,7 +74,6 @@ public class WidgetCircularProvider extends AppWidgetProvider {
         c.drawCircle(cx, cy, (size / 2f) - 13f, goldPaint);
         c.drawCircle(cx, cy, (size / 2f) - 56f, goldPaint);
 
-        // Inner Live Progress Arc for Current Prayer (جاری نماز کی پیش رفت کی پٹی)
         int pct = Math.max(2, Math.min(98, p.optInt("progressPct", 60)));
         Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         trackPaint.setStyle(Paint.Style.STROKE);

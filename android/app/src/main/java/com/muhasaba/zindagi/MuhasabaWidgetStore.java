@@ -5,8 +5,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -19,6 +21,7 @@ public class MuhasabaWidgetStore {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         sp.edit().putString(KEY_JSON, json).apply();
         refreshAllWidgets(ctx);
+        syncFocusMonitorService(ctx);
     }
 
     public static JSONObject loadPayload(Context ctx) {
@@ -52,31 +55,106 @@ public class MuhasabaWidgetStore {
             times.put("isha", "07:25");
             def.put("times", times);
             def.put("prayerStatus", new JSONObject());
+            def.put("scheduledWindows", new JSONArray());
         } catch (Exception ignored) {}
         return def;
     }
 
-    public static boolean isFocusActive(Context ctx) {
+    public static boolean isManualFocusActive(Context ctx) {
         JSONObject p = loadPayload(ctx);
         boolean on = p.optBoolean("focusEnabled", false);
         long endsAt = p.optLong("focusEndsAt", 0L);
-        if (on && endsAt > 0 && System.currentTimeMillis() > endsAt) {
-            return false;
-        }
+        if (on && endsAt > 0 && System.currentTimeMillis() > endsAt) return false;
         return on;
     }
 
-    public static Set<String> getBlockedPackages(Context ctx) {
+    public static boolean hasAnyScheduledWindows(Context ctx) {
+        JSONObject p = loadPayload(ctx);
+        JSONArray arr = p.optJSONArray("scheduledWindows");
+        return arr != null && arr.length() > 0;
+    }
+
+    public static boolean isFocusActiveNow(Context ctx) {
+        return !getActiveBlockedPackagesNow(ctx).isEmpty();
+    }
+
+    public static String getActiveFocusReason(Context ctx) {
+        if (isManualFocusActive(ctx)) return "فوکس موڈ فعال ہے";
+        JSONObject p = loadPayload(ctx);
+        JSONArray wins = p.optJSONArray("scheduledWindows");
+        if (wins != null) {
+            int nowMin = getCurrentMinutes();
+            for (int i = 0; i < wins.length(); i++) {
+                JSONObject w = wins.optJSONObject(i);
+                if (w != null && isMinInWindow(nowMin, w.optInt("startMin", -1), w.optInt("endMin", -1))) {
+                    return w.optString("label", "نماز / فوکس کا وقت");
+                }
+            }
+        }
+        return "فوکس موڈ";
+    }
+
+    public static Set<String> getActiveBlockedPackagesNow(Context ctx) {
         Set<String> set = new HashSet<>();
         JSONObject p = loadPayload(ctx);
-        JSONArray arr = p.optJSONArray("blockedPackages");
-        if (arr != null) {
-            for (int i = 0; i < arr.length(); i++) {
-                String pkg = arr.optString(i, "");
-                if (!pkg.isEmpty()) set.add(pkg);
+
+        if (isManualFocusActive(ctx)) {
+            JSONArray arr = p.optJSONArray("blockedPackages");
+            if (arr != null) {
+                for (int i = 0; i < arr.length(); i++) {
+                    String pkg = arr.optString(i, "");
+                    if (!pkg.isEmpty()) set.add(pkg);
+                }
+            }
+        }
+
+        JSONArray wins = p.optJSONArray("scheduledWindows");
+        if (wins != null && wins.length() > 0) {
+            int nowMin = getCurrentMinutes();
+            for (int i = 0; i < wins.length(); i++) {
+                JSONObject w = wins.optJSONObject(i);
+                if (w == null) continue;
+                int sM = w.optInt("startMin", -1);
+                int eM = w.optInt("endMin", -1);
+                if (isMinInWindow(nowMin, sM, eM)) {
+                    JSONArray pkgs = w.optJSONArray("packages");
+                    if (pkgs != null) {
+                        for (int j = 0; j < pkgs.length(); j++) {
+                            String pkg = pkgs.optString(j, "");
+                            if (!pkg.isEmpty()) set.add(pkg);
+                        }
+                    }
+                }
             }
         }
         return set;
+    }
+
+    private static int getCurrentMinutes() {
+        Calendar cal = Calendar.getInstance();
+        return cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+    }
+
+    private static boolean isMinInWindow(int nowMin, int startMin, int endMin) {
+        if (startMin < 0 || endMin < 0) return false;
+        if (startMin <= endMin) return nowMin >= startMin && nowMin < endMin;
+        return nowMin >= startMin || nowMin < endMin;
+    }
+
+    public static void syncFocusMonitorService(Context ctx) {
+        try {
+            boolean needService = isManualFocusActive(ctx) || hasAnyScheduledWindows(ctx);
+            Intent svc = new Intent(ctx, FocusMonitorService.class);
+            if (needService && FocusMonitorService.hasUsageStatsPermission(ctx)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ctx.startForegroundService(svc);
+                } else {
+                    ctx.startService(svc);
+                }
+            } else {
+                ctx.stopService(svc);
+            }
+        } catch (Exception ignored) {}
     }
 
     public static void setPendingAction(Context ctx, String type, String param) {
