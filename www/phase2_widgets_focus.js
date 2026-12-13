@@ -405,7 +405,7 @@
 
     const hijriStr = (window.CalendarModule && typeof window.CalendarModule.formatHijriFull === 'function')
       ? window.CalendarModule.formatHijriFull(now) : '';
-    const gregStr = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const gregStr = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const dayUr = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'][now.getDay()];
 
     return {

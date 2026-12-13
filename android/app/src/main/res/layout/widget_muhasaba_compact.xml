@@ -5,23 +5,41 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_muhasaba_widget"
     android:orientation="vertical"
-    android:padding="10dp"
+    android:gravity="center_vertical"
+    android:padding="11dp"
     android:layoutDirection="rtl">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="محاسبۂ زندگی" android:textColor="#F4DE9E" android:textSize="16sp" android:textStyle="bold" />
-        <TextView android:id="@+id/w_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="بنگلور" android:textColor="#E2EFE8" android:textSize="11sp" />
+        <ImageView android:id="@+id/w_title_img" android:layout_width="wrap_content" android:layout_height="30dp" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="محاسبۂ زندگی" />
+        <TextView android:id="@+id/w_dates" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#FFFDF5" android:textSize="12sp" android:textStyle="bold" android:gravity="left|center_vertical" android:maxLines="1" android:ellipsize="end" android:paddingRight="6dp" />
     </LinearLayout>
 
-    <TextView android:id="@+id/w_dates" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="11sp" android:gravity="center" android:layout_marginTop="2dp" />
-    <TextView android:id="@+id/w_next_banner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_muhasaba_pill_gold" android:textColor="#10291C" android:textSize="11.5sp" android:textStyle="bold" android:gravity="center" android:padding="4dp" android:layout_marginTop="5dp" />
+    <TextView android:id="@+id/w_next_banner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_muhasaba_pill_gold" android:textColor="#082013" android:textSize="14sp" android:textStyle="bold" android:gravity="center" android:paddingTop="6dp" android:paddingBottom="6dp" android:paddingLeft="8dp" android:paddingRight="8dp" android:layout_marginTop="6dp" android:maxLines="1" android:ellipsize="end" />
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
-        <TextView android:id="@+id/w_t_fajr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="10sp" />
-        <TextView android:id="@+id/w_t_sunrise" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FDE68A" android:textSize="10sp" />
-        <TextView android:id="@+id/w_t_dhuhr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="10sp" />
-        <TextView android:id="@+id/w_t_asr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="10sp" />
-        <TextView android:id="@+id/w_t_maghrib" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="10sp" />
-        <TextView android:id="@+id/w_t_isha" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="10sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:layout_marginTop="6dp" android:gravity="center_vertical">
+        <LinearLayout android:id="@+id/w_box_fajr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_muhasaba_slot_normal" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2.5dp">
+            <TextView android:id="@+id/w_n_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="فجر" android:textColor="#062113" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/w_t_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:16" android:textColor="#062113" android:textSize="13.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" android:layout_marginTop="1dp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_box_sunrise" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_muhasaba_slot_normal" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2.5dp">
+            <TextView android:id="@+id/w_n_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="طلوع" android:textColor="#062113" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/w_t_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="06:32" android:textColor="#062113" android:textSize="13.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" android:layout_marginTop="1dp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_box_dhuhr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_muhasaba_slot_normal" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2.5dp">
+            <TextView android:id="@+id/w_n_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ظہر" android:textColor="#062113" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/w_t_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="12:14" android:textColor="#062113" android:textSize="13.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" android:layout_marginTop="1dp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_box_asr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_muhasaba_slot_normal" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2.5dp">
+            <TextView android:id="@+id/w_n_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عصر" android:textColor="#062113" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/w_t_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="04:18" android:textColor="#062113" android:textSize="13.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" android:layout_marginTop="1dp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_box_maghrib" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_muhasaba_slot_normal" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2.5dp">
+            <TextView android:id="@+id/w_n_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مغرب" android:textColor="#062113" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/w_t_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:55" android:textColor="#062113" android:textSize="13.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" android:layout_marginTop="1dp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_box_isha" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_muhasaba_slot_normal" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2.5dp">
+            <TextView android:id="@+id/w_n_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عشاء" android:textColor="#062113" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/w_t_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="07:11" android:textColor="#062113" android:textSize="13.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" android:layout_marginTop="1dp" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>
