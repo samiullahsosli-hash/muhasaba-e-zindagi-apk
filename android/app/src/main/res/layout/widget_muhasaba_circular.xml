@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_c_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+
+    <ImageView
+        android:id="@+id/w_ring_canvas"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter"
+        android:contentDescription="Circular Prayer Ring" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="محاسبۂ زندگی" android:textColor="#F4DE9E" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/w_c_place" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="بنگلور" android:textColor="#D5E8DC" android:textSize="10sp" />
+        <TextView android:id="@+id/w_c_hijri" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="10sp" android:gravity="center" />
+        <TextView android:id="@+id/w_c_greg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#E2EFE8" android:textSize="9.5sp" android:gravity="center" />
+        <TextView android:id="@+id/w_c_next" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_muhasaba_pill_gold" android:textColor="#10291C" android:textSize="10sp" android:textStyle="bold" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:layout_marginTop="4dp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="4dp">
+            <TextView android:id="@+id/w_p_fajr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="8.5sp" android:gravity="center" />
+            <TextView android:id="@+id/w_p_dhuhr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="8.5sp" android:gravity="center" />
+            <TextView android:id="@+id/w_p_asr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="8.5sp" android:gravity="center" />
+            <TextView android:id="@+id/w_p_maghrib" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="8.5sp" android:gravity="center" />
+            <TextView android:id="@+id/w_p_isha" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="8.5sp" android:gravity="center" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/w_c_focus_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_muhasaba_chip_dark" android:textColor="#F4DE9E" android:textSize="9.5sp" android:textStyle="bold" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_marginTop="4dp" />
+    </LinearLayout>
+</FrameLayout>

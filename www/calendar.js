@@ -487,6 +487,10 @@
     const pSub = document.getElementById('prayers-date-sub') || document.getElementById('inner-date-subtitle');
     if (pSub) pSub.textContent = hijriText + ' • ' + gregText;
     if (typeof window.updateHomeSummary === 'function') window.updateHomeSummary();
+    if (window.AwqatModule) {
+      if (typeof window.AwqatModule.syncHomeCard === 'function') window.AwqatModule.syncHomeCard();
+      if (typeof window.AwqatModule.refreshIfOpen === 'function') window.AwqatModule.refreshIfOpen();
+    }
   }
 
   /* ========= کیلنڈر گرڈ کا مشترکہ رینڈر ========= */
@@ -1045,4 +1049,2102 @@
   window.openModule = function (name) { CalendarModule.hide(); if (typeof origOpenModule === 'function') origOpenModule(name); };
 
   setTimeout(syncHomeDateBar, 60);
+})();
+/* =====================================================================
+   اوقاتِ صلاۃ ماڈیول (مکمل آف لائن فلکیاتی حساب + GPS + گاؤں/شہر تلاش)
+   ===================================================================== */
+(function () {
+  const oldSt = document.getElementById('awqat-module-styles');
+  if (oldSt) oldSt.remove();
+
+  const st = document.createElement('style');
+  st.id = 'awqat-module-styles';
+  st.textContent = `
+    /* ہوم اسکرین پر اوقاتِ صلاۃ کا متحد دو قطاروں والا کارڈ */
+    #awqat-home-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .awq-home-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF6EC 100%);
+      border: 1.2px solid #D3BC82;
+      border-radius: 16px;
+      padding: 8px 10px 9px;
+      box-shadow: 0 3px 12px rgba(15, 55, 35, 0.06);
+      cursor: pointer;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .awq-home-card:hover {
+      border-color: #B89D5A;
+      box-shadow: 0 5px 16px rgba(15, 55, 35, 0.1);
+    }
+    .awq-home-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(203, 181, 127, 0.36);
+      margin-bottom: 7px;
+    }
+    .awq-home-loc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(15, 81, 50, 0.06);
+      border: 1px solid rgba(196, 169, 98, 0.48);
+      border-radius: 999px;
+      padding: 2px 8px;
+      color: #163024;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 115px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .awq-home-loc-btn:hover { background: #E7F5ED; color: #0F5132; }
+    .awq-home-next-txt {
+      font-size: 12px;
+      font-weight: 600;
+      color: #465B50;
+      white-space: nowrap;
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .awq-home-next-txt strong {
+      color: #0F5132;
+      font-weight: 800;
+    }
+    .awq-home-cd-pill {
+      background: #0F5132;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .awq-home-cd-num {
+      font-family: system-ui, -apple-system, sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+    .awq-home-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .awq-home-slot {
+      border-radius: 10px;
+      padding: 5px 2px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      border: 1px solid transparent;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .awq-slot-name {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #5C6E64;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .awq-slot-time {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #162820;
+      font-family: system-ui, -apple-system, sans-serif;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .awq-home-slot.is-current {
+      background: linear-gradient(145deg, #0F5132 0%, #166842 100%);
+      border-color: #0F5132;
+      box-shadow: 0 3px 8px rgba(15, 81, 50, 0.22);
+    }
+    .awq-home-slot.is-current .awq-slot-name { color: rgba(255, 250, 236, 0.92); }
+    .awq-home-slot.is-current .awq-slot-time { color: #FFFFFF; }
+
+    .awq-home-slot.is-next {
+      background: #FDF3D6;
+      border-color: #D3BC82;
+    }
+    .awq-home-slot.is-next .awq-slot-name { color: #0F5132; font-weight: 700; }
+    .awq-home-slot.is-next .awq-slot-time { color: #0F5132; }
+
+    /* ہوم اسکرین پر اوقاتِ صلاۃ کارڈ کے نیچے ہلکی سنہری مارجن پٹی */
+    .awq-home-margin-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(203, 181, 127, 0.85) 20%, rgba(203, 181, 127, 0.85) 80%, transparent 100%);
+      margin: 9px 10px 1px;
+    }
+
+    /* مکمل اوقاتِ صلاۃ صفحہ */
+    #awqat-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+      background: var(--bg-page, #F6F4EE);
+      min-height: 100vh;
+    }
+    .awq-hero {
+      position: relative;
+      background: linear-gradient(160deg, #0D4B2E 0%, #0B4026 58%, #072B19 100%);
+      color: #FFFFFF;
+      padding: 18px 14px 26px;
+      min-height: 212px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      border-bottom: 1.8px solid rgba(230, 201, 122, 0.62);
+      box-shadow: 0 10px 26px rgba(10, 52, 32, 0.22);
+      overflow: hidden;
+    }
+    .awq-hero-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .awq-hero-top {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      margin-bottom: 22px;
+    }
+    .awq-hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 201, 122, 0.55);
+      background: rgba(255, 252, 240, 0.94);
+      color: #0F5132;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .awq-hero-btn:hover { background: #FFFFFF; }
+    .awq-hero-title {
+      font-family: 'GandharaSuls', 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 27px;
+      font-weight: 700;
+      color: #FDF5DF;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      line-height: 1.3;
+      padding-top: 2px;
+    }
+    .awq-hero-card {
+      position: relative;
+      z-index: 5;
+      background: rgba(8, 43, 26, 0.64);
+      border: 1.2px solid rgba(230, 201, 122, 0.58);
+      border-radius: 18px;
+      padding: 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+    .awq-hero-loc-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+    }
+    .awq-hero-city {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.3;
+    }
+    .awq-change-loc-pill {
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 201, 122, 0.72);
+      background: #DFC682;
+      color: #163324;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .awq-change-loc-pill:hover { background: #F0DA98; }
+    .awq-hero-next-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      text-align: left;
+      flex-shrink: 0;
+    }
+    .awq-hero-next-line {
+      font-size: 12.5px;
+      color: #F6F0DF;
+      font-weight: 600;
+    }
+    .awq-hero-next-line strong {
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+    .awq-hero-cd-badge {
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: #F5EED6;
+      color: #0F5132;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .awq-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .awq-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .awq-madhab-switch {
+      display: inline-flex;
+      background: #FFFFFF;
+      border: 1.2px solid #D3BC82;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+      box-shadow: 0 2px 8px rgba(15, 55, 35, 0.05);
+    }
+    .awq-madhab-btn {
+      padding: 5px 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #365043;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .awq-madhab-btn.active {
+      background: #0F5132;
+      color: #FFFFFF;
+    }
+    .awq-settings-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #C8D9CF;
+      background: #FFFFFF;
+      color: #0F5132;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .awq-settings-btn:hover { background: #EBF5EF; }
+
+    .awq-date-bar {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF6EC 100%);
+      border: 1.2px solid #D3BC82;
+      border-radius: 14px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .awq-date-center {
+      flex: 1;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .awq-date-hijri { font-size: 14px; font-weight: 700; color: #142B20; }
+    .awq-date-greg { font-size: 11.5px; font-weight: 600; color: #4A6055; }
+
+    .awq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .awq-row {
+      background: #FFFFFF;
+      border: 1px solid #E2EAE5;
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 7px rgba(15, 55, 35, 0.04);
+    }
+    .awq-row.is-next {
+      background: #EEF8F2;
+      border: 1.8px solid #0F5132;
+      box-shadow: 0 4px 12px rgba(15, 81, 50, 0.1);
+    }
+    .awq-row.is-current {
+      background: #F6FBF8;
+      border-color: #9BCBB1;
+      border-right: 4px solid #0F5132;
+    }
+    .awq-row.is-forbidden {
+      background: linear-gradient(135deg, #FFF9E6 0%, #FDF1CC 100%);
+      border-color: #E3C16B;
+    }
+    .awq-row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .awq-row-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #FAF5E6;
+      color: #B48A1E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .awq-row.is-next .awq-row-icon,
+    .awq-row.is-current .awq-row-icon {
+      background: #E2F2E8;
+      color: #0F5132;
+    }
+    .awq-row-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .awq-row-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .awq-row-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #162820;
+    }
+    .awq-row-sub {
+      font-size: 11px;
+      color: #63766B;
+      margin-top: 1px;
+    }
+    .awq-pill-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .awq-pill-next { background: #0F5132; color: #FFFFFF; }
+    .awq-pill-curr { background: #DDF2E5; color: #0F5132; border: 1px solid #A8D4BB; }
+    .awq-pill-forb { background: #C28A1A; color: #FFFFFF; }
+
+    .awq-row-time {
+      font-size: 15px;
+      font-weight: 800;
+      color: #152920;
+      font-family: system-ui, -apple-system, sans-serif;
+      direction: ltr;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .awq-row.is-next .awq-row-time { color: #0F5132; }
+    .awq-row.is-forbidden .awq-row-time { color: #8A5A00; font-size: 13.5px; }
+
+    .awq-footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: #5C7065;
+      padding: 6px 4px 2px;
+      line-height: 1.7;
+    }
+    .awq-footer-link {
+      background: none;
+      border: none;
+      color: #0F5132;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* لوکیشن اور ترتیبات موڈل */
+    .awq-gps-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1.5px solid #0F5132;
+      background: linear-gradient(135deg, #0F5132 0%, #176D45 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .awq-gps-btn:disabled { opacity: 0.65; cursor: wait; }
+    .awq-search-row {
+      display: flex;
+      gap: 6px;
+    }
+    .awq-search-btn {
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid #0F5132;
+      background: #E8F5EE;
+      color: #0F5132;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .awq-search-btn:hover { background: #0F5132; color: #FFFFFF; }
+    .awq-status-note {
+      font-size: 11.5px;
+      color: #51665B;
+      background: #F4F9F6;
+      border: 1px solid #DCE8E1;
+      border-radius: 10px;
+      padding: 7px 10px;
+      line-height: 1.55;
+    }
+    .awq-saved-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .awq-saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #C8D9CF;
+      background: #F7FBF9;
+      color: #163024;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .awq-saved-chip.active {
+      background: #0F5132;
+      color: #FFFFFF;
+      border-color: #0F5132;
+    }
+    .awq-saved-del {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.75;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .awq-city-list {
+      max-height: 225px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-left: 2px;
+    }
+    .awq-city-item {
+      width: 100%;
+      text-align: right;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid #E3ECE6;
+      background: #FCFDFC;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: inherit;
+    }
+    .awq-city-item:hover { background: #ECF7F1; border-color: #9CC7B0; }
+    .awq-city-main { font-size: 13px; font-weight: 700; color: #162820; display: block; }
+    .awq-city-sub { font-size: 11px; color: #63766B; display: block; margin-top: 1px; }
+    .awq-city-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #EEF5F1;
+      color: #0F5132;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .awq-online-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1.2px dashed #0F5132;
+      background: #F4FAF6;
+      color: #0F5132;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .awq-online-btn:hover { background: #E4F4EB; }
+
+    .awq-set-section {
+      background: #F8FBF9;
+      border: 1px solid #DCE8E1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .awq-set-title { font-size: 12.5px; font-weight: 800; color: #0F5132; }
+    .awq-method-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #DCE6E0;
+      background: #FFFFFF;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1A2F24;
+    }
+    .awq-method-opt.active {
+      border-color: #0F5132;
+      background: #EAF6EF;
+      color: #0F5132;
+      font-weight: 700;
+    }
+    .awq-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1A2F24;
+    }
+    .awq-toggle-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid #C5D7CC;
+      background: #FFFFFF;
+      color: #55685E;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .awq-toggle-pill.on {
+      background: #0F5132;
+      color: #FFFFFF;
+      border-color: #0F5132;
+    }
+    .awq-adj-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #E2ECE6;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1A2F24;
+    }
+    .awq-adj-row:last-child { border-bottom: none; }
+    .awq-adj-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .awq-adj-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #C2D6CA;
+      background: #FFFFFF;
+      color: #0F5132;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .awq-adj-val {
+      min-width: 34px;
+      text-align: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      direction: ltr;
+      font-weight: 800;
+      color: #0F5132;
+    }
+
+    /* قبلہ نما کمپاس (Qibla Compass) */
+    .awq-qibla-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.2px solid #D3BC82;
+      background: #FFFDF7;
+      color: #0F5132;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .awq-qibla-btn:hover { background: #FAF3DF; }
+    .awq-qibla-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 4px;
+    }
+    .awq-compass-ring {
+      width: 226px;
+      height: 226px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #0F5132 0%, #093520 74%, #062416 100%);
+      border: 3px solid #D3BC82;
+      box-shadow: 0 10px 26px rgba(10, 48, 28, 0.28), inset 0 0 0 3px rgba(230, 201, 122, 0.25);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .awq-compass-ring.aligned {
+      border-color: #4ADE80;
+      box-shadow: 0 0 26px rgba(34, 197, 94, 0.55), inset 0 0 0 3px rgba(74, 222, 128, 0.45);
+    }
+    .awq-compass-dial {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.14s linear;
+    }
+    .awq-qibla-status {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #EEF7F2;
+      color: #0F5132;
+      border: 1px solid #C6E2D2;
+      text-align: center;
+    }
+    .awq-qibla-status.aligned {
+      background: #0F5132;
+      color: #FFFFFF;
+      border-color: #0F5132;
+    }
+    .awq-qibla-meta {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .awq-qibla-stat {
+      background: #F7FBF9;
+      border: 1px solid #DCE8E1;
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .awq-qibla-stat small { display: block; font-size: 10.5px; color: #5C7065; }
+    .awq-qibla-stat strong { display: block; font-size: 13.5px; color: #0F5132; margin-top: 2px; }
+    body.dark-theme .awq-qibla-btn,
+    body.dark-theme .awq-qibla-stat {
+      background: #16261E !important;
+      border-color: #2B4538 !important;
+      color: #F0F7F3 !important;
+    }
+    body.dark-theme .awq-qibla-stat strong { color: #8CE0B3 !important; }
+
+    /* ڈارک موڈ */
+    body.dark-theme .awq-home-card,
+    body.dark-theme .awq-date-bar,
+    body.dark-theme .awq-row,
+    body.dark-theme .awq-madhab-switch,
+    body.dark-theme .awq-settings-btn,
+    body.dark-theme .awq-city-item,
+    body.dark-theme .awq-method-opt {
+      background: #16261E !important;
+      border-color: #2B4538 !important;
+      color: #EEF6F1 !important;
+    }
+    body.dark-theme .awq-home-top { border-bottom-color: rgba(230, 201, 122, 0.22) !important; }
+    body.dark-theme .awq-home-loc-btn { background: #1E352A !important; color: #F4DE9E !important; border-color: #355444 !important; }
+    body.dark-theme .awq-home-next-txt,
+    body.dark-theme .awq-slot-name,
+    body.dark-theme .awq-date-greg,
+    body.dark-theme .awq-row-sub,
+    body.dark-theme .awq-city-sub,
+    body.dark-theme .awq-footer-note { color: #A6BDB0 !important; }
+    body.dark-theme .awq-home-next-txt strong,
+    body.dark-theme .awq-slot-time,
+    body.dark-theme .awq-date-hijri,
+    body.dark-theme .awq-row-name,
+    body.dark-theme .awq-row-time,
+    body.dark-theme .awq-city-main,
+    body.dark-theme .awq-toggle-row,
+    body.dark-theme .awq-adj-row { color: #F0F7F3 !important; }
+    body.dark-theme .awq-home-slot.is-next { background: #2A291B !important; border-color: #8C7537 !important; }
+    body.dark-theme .awq-home-slot.is-next .awq-slot-name,
+    body.dark-theme .awq-home-slot.is-next .awq-slot-time { color: #F7DF9B !important; }
+    body.dark-theme .awq-row.is-next { background: #1A3628 !important; border-color: #35B076 !important; }
+    body.dark-theme .awq-row.is-current { background: #182E23 !important; border-right-color: #35B076 !important; }
+    body.dark-theme .awq-row.is-forbidden { background: #2D2618 !important; border-color: #8A6B29 !important; }
+    body.dark-theme .awq-row.is-forbidden .awq-row-time { color: #F6D582 !important; }
+    body.dark-theme .awq-row-icon { background: #1E3328 !important; color: #F0D488 !important; }
+    body.dark-theme #awqat-screen { background: #0E1713 !important; }
+    body.dark-theme .awq-set-section,
+    body.dark-theme .awq-status-note { background: #122019 !important; border-color: #253B30 !important; color: #D7E6DE !important; }
+    body.dark-theme .awq-madhab-btn { color: #B4C8BC !important; }
+    body.dark-theme .awq-madhab-btn.active { background: #1C7C4F !important; color: #FFFFFF !important; }
+    body.dark-theme .awq-saved-chip { background: #1B2F25 !important; border-color: #2D4A3C !important; color: #E4F2EB !important; }
+    body.dark-theme .awq-saved-chip.active { background: #1C7C4F !important; color: #FFFFFF !important; }
+    body.dark-theme .awq-adj-btn { background: #1B2F25 !important; border-color: #335243 !important; color: #8CE0B3 !important; }
+    body.dark-theme .awq-adj-val { color: #8CE0B3 !important; }
+  `;
+  document.head.appendChild(st);
+
+  const KEY_AWQAT_CFG = 'muhasaba_awqat_settings_v1';
+  const KEY_AWQAT_SAVED = 'muhasaba_awqat_saved_places_v1';
+
+  const METHODS = {
+    india:  { id: 'india',  name: 'ہندوستان (معیاری ۱۸°)', fajr: 18.0, isha: 18.0, ishaMin: null },
+    makkah: { id: 'makkah', name: 'ام القریٰ مکہ مکرمہ (۱۸.۵°)', fajr: 18.5, isha: null, ishaMin: 90 },
+    mwl:    { id: 'mwl',    name: 'رابطہ عالمِ اسلامی (۱۸° / ۱۷°)', fajr: 18.0, isha: 17.0, ishaMin: null },
+    egypt:  { id: 'egypt',  name: 'مصری جنرل اتھارٹی (۱۹.۵°)', fajr: 19.5, isha: 17.5, ishaMin: null }
+  };
+
+  /* ہندوستان، کرناٹک اور عالمِ اسلام کے اہم شہروں و قصبوں کی آف لائن فہرست */
+  const OFFLINE_PLACES = [
+    { name: 'بنگلور', en: 'Bengaluru Bangalore', sub: 'کرناٹک، ہندوستان', lat: 12.9716, lon: 77.5946, tz: 5.5 },
+    { name: 'میسور', en: 'Mysuru Mysore', sub: 'کرناٹک، ہندوستان', lat: 12.2958, lon: 76.6394, tz: 5.5 },
+    { name: 'ٹی نرس پور / سوسلی', en: 'T Narasipura Sosale Tirumakudal', sub: 'میسور، کرناٹک', lat: 12.2121, lon: 76.9016, tz: 5.5 },
+    { name: 'منڈیا', en: 'Mandya', sub: 'کرناٹک، ہندوستان', lat: 12.5218, lon: 76.8951, tz: 5.5 },
+    { name: 'چناپٹنہ', en: 'Channapatna', sub: 'رامنگر، کرناٹک', lat: 12.6518, lon: 77.2067, tz: 5.5 },
+    { name: 'رامنگر', en: 'Ramanagara', sub: 'کرناٹک، ہندوستان', lat: 12.7209, lon: 77.2799, tz: 5.5 },
+    { name: 'ملولی', en: 'Malavalli', sub: 'منڈیا، کرناٹک', lat: 12.3853, lon: 77.0581, tz: 5.5 },
+    { name: 'کولیگال', en: 'Kollegal Kollegala', sub: 'چامراج نگر، کرناٹک', lat: 12.1552, lon: 77.1086, tz: 5.5 },
+    { name: 'چامراج نگر', en: 'Chamarajanagar', sub: 'کرناٹک، ہندوستان', lat: 11.9261, lon: 76.9437, tz: 5.5 },
+    { name: 'ننجنگوڈ', en: 'Nanjangud', sub: 'میسور، کرناٹک', lat: 12.1200, lon: 76.6800, tz: 5.5 },
+    { name: 'ہنسور', en: 'Hunsur', sub: 'میسور، کرناٹک', lat: 12.3075, lon: 76.2869, tz: 5.5 },
+    { name: 'بھٹکل', en: 'Bhatkal', sub: 'اتر کنڑ، کرناٹک', lat: 13.9975, lon: 74.5446, tz: 5.5 },
+    { name: 'منگلور', en: 'Mangaluru Mangalore', sub: 'کرناٹک، ہندوستان', lat: 12.9141, lon: 74.8560, tz: 5.5 },
+    { name: 'اڈپی', en: 'Udupi', sub: 'کرناٹک، ہندوستان', lat: 13.3409, lon: 74.7421, tz: 5.5 },
+    { name: 'ہبلی / دھارواڑ', en: 'Hubballi Hubli Dharwad', sub: 'کرناٹک، ہندوستان', lat: 15.3647, lon: 75.1240, tz: 5.5 },
+    { name: 'گلبرگہ (کلبرگی)', en: 'Kalaburagi Gulbarga', sub: 'کرناٹک، ہندوستان', lat: 17.3297, lon: 76.8343, tz: 5.5 },
+    { name: 'بیدر', en: 'Bidar', sub: 'کرناٹک، ہندوستان', lat: 17.9104, lon: 77.5199, tz: 5.5 },
+    { name: 'بیجاپور (وجے پورہ)', en: 'Vijayapura Bijapur', sub: 'کرناٹک، ہندوستان', lat: 16.8302, lon: 75.7100, tz: 5.5 },
+    { name: 'بیلگام (بیلگاوی)', en: 'Belagavi Belgaum', sub: 'کرناٹک، ہندوستان', lat: 15.8497, lon: 74.4977, tz: 5.5 },
+    { name: 'شیموگہ', en: 'Shivamogga Shimoga', sub: 'کرناٹک، ہندوستان', lat: 13.9299, lon: 75.5681, tz: 5.5 },
+    { name: 'داونگیرے', en: 'Davanagere', sub: 'کرناٹک، ہندوستان', lat: 14.4644, lon: 75.9218, tz: 5.5 },
+    { name: 'تمکور', en: 'Tumakuru Tumkur', sub: 'کرناٹک، ہندوستان', lat: 13.3379, lon: 77.1173, tz: 5.5 },
+    { name: 'کولار', en: 'Kolar', sub: 'کرناٹک، ہندوستان', lat: 13.1362, lon: 78.1291, tz: 5.5 },
+    { name: 'چک بلہ پور', en: 'Chikkaballapur', sub: 'کرناٹک، ہندوستان', lat: 13.4355, lon: 77.7315, tz: 5.5 },
+    { name: 'حسن', en: 'Hassan', sub: 'کرناٹک، ہندوستان', lat: 13.0033, lon: 76.1004, tz: 5.5 },
+    { name: 'چک منگلور', en: 'Chikkamagaluru Chikmagalur', sub: 'کرناٹک، ہندوستان', lat: 13.3161, lon: 75.7720, tz: 5.5 },
+    { name: 'رائے چور', en: 'Raichur', sub: 'کرناٹک، ہندوستان', lat: 16.2120, lon: 77.3439, tz: 5.5 },
+    { name: 'بلاری', en: 'Ballari Bellary', sub: 'کرناٹک، ہندوستان', lat: 15.1394, lon: 76.9214, tz: 5.5 },
+    { name: 'یادگیر', en: 'Yadgir', sub: 'کرناٹک، ہندوستان', lat: 16.7700, lon: 77.1376, tz: 5.5 },
+    { name: 'چتردرگ', en: 'Chitradurga', sub: 'کرناٹک، ہندوستان', lat: 14.2251, lon: 76.3980, tz: 5.5 },
+    { name: 'مدیکری / کورگ', en: 'Madikeri Kodagu Coorg', sub: 'کرناٹک، ہندوستان', lat: 12.4244, lon: 75.7382, tz: 5.5 },
+    { name: 'دیوبند', en: 'Deoband', sub: 'اتر پردیش، ہندوستان', lat: 29.6946, lon: 77.6776, tz: 5.5 },
+    { name: 'سہارنپور', en: 'Saharanpur', sub: 'اتر پردیش، ہندوستان', lat: 29.9680, lon: 77.5552, tz: 5.5 },
+    { name: 'نئی دہلی', en: 'New Delhi Delhi', sub: 'دہلی، ہندوستان', lat: 28.6139, lon: 77.2090, tz: 5.5 },
+    { name: 'لکھنؤ', en: 'Lucknow', sub: 'اتر پردیش، ہندوستان', lat: 26.8467, lon: 80.9462, tz: 5.5 },
+    { name: 'حیدرآباد', en: 'Hyderabad', sub: 'تلنگانہ، ہندوستان', lat: 17.3850, lon: 78.4867, tz: 5.5 },
+    { name: 'ممبئی', en: 'Mumbai Bombay', sub: 'مہاراشٹر، ہندوستان', lat: 19.0760, lon: 72.8777, tz: 5.5 },
+    { name: 'پونے', en: 'Pune Poona', sub: 'مہاراشٹر، ہندوستان', lat: 18.5204, lon: 73.8567, tz: 5.5 },
+    { name: 'مالیگاؤں', en: 'Malegaon', sub: 'مہاراشٹر، ہندوستان', lat: 20.5579, lon: 74.5287, tz: 5.5 },
+    { name: 'اورنگ آباد', en: 'Aurangabad Chhatrapati Sambhajinagar', sub: 'مہاراشٹر، ہندوستان', lat: 19.8762, lon: 75.3433, tz: 5.5 },
+    { name: 'ناگپور', en: 'Nagpur', sub: 'مہاراشٹر، ہندوستان', lat: 21.1458, lon: 79.0882, tz: 5.5 },
+    { name: 'شولاپور', en: 'Solapur', sub: 'مہاراشٹر، ہندوستان', lat: 17.6599, lon: 75.9064, tz: 5.5 },
+    { name: 'چنئی', en: 'Chennai Madras', sub: 'تمل ناڈو، ہندوستان', lat: 13.0827, lon: 80.2707, tz: 5.5 },
+    { name: 'ویلور / آمبور', en: 'Vellore Ambur Vaniyambadi', sub: 'تمل ناڈو، ہندوستان', lat: 12.9165, lon: 79.1325, tz: 5.5 },
+    { name: 'کوئمبٹور', en: 'Coimbatore', sub: 'تمل ناڈو، ہندوستان', lat: 11.0168, lon: 76.9558, tz: 5.5 },
+    { name: 'مدورئی', en: 'Madurai', sub: 'تمل ناڈو، ہندوستان', lat: 9.9252, lon: 78.1198, tz: 5.5 },
+    { name: 'کالیکٹ (کوزیکوڈ)', en: 'Kozhikode Calicut', sub: 'کیرالہ، ہندوستان', lat: 11.2588, lon: 75.7804, tz: 5.5 },
+    { name: 'ملاپورم', en: 'Malappuram', sub: 'کیرالہ، ہندوستان', lat: 11.0510, lon: 76.0711, tz: 5.5 },
+    { name: 'کوچی', en: 'Kochi Cochin', sub: 'کیرالہ، ہندوستان', lat: 9.9312, lon: 76.2673, tz: 5.5 },
+    { name: 'کاسرگوڈ', en: 'Kasaragod', sub: 'کیرالہ، ہندوستان', lat: 12.4996, lon: 74.9869, tz: 5.5 },
+    { name: 'احمد آباد', en: 'Ahmedabad', sub: 'گجرات، ہندوستان', lat: 23.0225, lon: 72.5714, tz: 5.5 },
+    { name: 'سورت', en: 'Surat', sub: 'گجرات، ہندوستان', lat: 21.1702, lon: 72.8311, tz: 5.5 },
+    { name: 'بھروچ', en: 'Bharuch', sub: 'گجرات، ہندوستان', lat: 21.7051, lon: 72.9959, tz: 5.5 },
+    { name: 'وڈودرا', en: 'Vadodara Baroda', sub: 'گجرات، ہندوستان', lat: 22.3072, lon: 73.1812, tz: 5.5 },
+    { name: 'کولکاتا', en: 'Kolkata Calcutta', sub: 'مغربی بنگال، ہندوستان', lat: 22.5726, lon: 88.3639, tz: 5.5 },
+    { name: 'پٹنہ', en: 'Patna', sub: 'بہار، ہندوستان', lat: 25.5941, lon: 85.1376, tz: 5.5 },
+    { name: 'کشن گنج', en: 'Kishanganj', sub: 'بہار، ہندوستان', lat: 26.0917, lon: 87.9383, tz: 5.5 },
+    { name: 'دربھنگہ', en: 'Darbhanga', sub: 'بہار، ہندوستان', lat: 26.1542, lon: 85.8918, tz: 5.5 },
+    { name: 'رانچی', en: 'Ranchi', sub: 'جھارکھنڈ، ہندوستان', lat: 23.3441, lon: 85.3096, tz: 5.5 },
+    { name: 'بھوپال', en: 'Bhopal', sub: 'مدھیہ پردیش، ہندوستان', lat: 23.2599, lon: 77.4126, tz: 5.5 },
+    { name: 'اندور', en: 'Indore', sub: 'مدھیہ پردیش، ہندوستان', lat: 22.7196, lon: 75.8577, tz: 5.5 },
+    { name: 'جے پور', en: 'Jaipur', sub: 'راجستھان، ہندوستان', lat: 26.9124, lon: 75.7873, tz: 5.5 },
+    { name: 'اجمیر', en: 'Ajmer', sub: 'راجستھان، ہندوستان', lat: 26.4499, lon: 74.6399, tz: 5.5 },
+    { name: 'علی گڑھ', en: 'Aligarh', sub: 'اتر پردیش، ہندوستان', lat: 27.8974, lon: 78.0880, tz: 5.5 },
+    { name: 'اعظم گڑھ', en: 'Azamgarh', sub: 'اتر پردیش، ہندوستان', lat: 26.0739, lon: 83.1859, tz: 5.5 },
+    { name: 'مرادآباد', en: 'Moradabad', sub: 'اتر پردیش، ہندوستان', lat: 28.8386, lon: 78.7733, tz: 5.5 },
+    { name: 'رام پور', en: 'Rampur', sub: 'اتر پردیش، ہندوستان', lat: 28.8089, lon: 79.0250, tz: 5.5 },
+    { name: 'بریلی', en: 'Bareilly', sub: 'اتر پردیش، ہندوستان', lat: 28.3670, lon: 79.4304, tz: 5.5 },
+    { name: 'کانپور', en: 'Kanpur', sub: 'اتر پردیش، ہندوستان', lat: 26.4499, lon: 80.3319, tz: 5.5 },
+    { name: 'میرٹھ', en: 'Meerut', sub: 'اتر پردیش، ہندوستان', lat: 28.9845, lon: 77.7064, tz: 5.5 },
+    { name: 'مظفرنگر', en: 'Muzaffarnagar', sub: 'اتر پردیش، ہندوستان', lat: 29.4727, lon: 77.7085, tz: 5.5 },
+    { name: 'گوہاٹی', en: 'Guwahati', sub: 'آسام، ہندوستان', lat: 26.1445, lon: 91.7362, tz: 5.5 },
+    { name: 'سری نگر', en: 'Srinagar', sub: 'جموں و کشمیر', lat: 34.0837, lon: 74.7973, tz: 5.5 },
+    { name: 'مکہ مکرمہ', en: 'Makkah Mecca', sub: 'سعودی عرب', lat: 21.4225, lon: 39.8262, tz: 3.0 },
+    { name: 'مدینہ منورہ', en: 'Madinah Medina', sub: 'سعودی عرب', lat: 24.4672, lon: 39.6111, tz: 3.0 },
+    { name: 'ریاض', en: 'Riyadh', sub: 'سعودی عرب', lat: 24.7136, lon: 46.6753, tz: 3.0 },
+    { name: 'جدہ', en: 'Jeddah', sub: 'سعودی عرب', lat: 21.4858, lon: 39.1925, tz: 3.0 },
+    { name: 'دبئی', en: 'Dubai', sub: 'متحدہ عرب امارات', lat: 25.2048, lon: 55.2708, tz: 4.0 }
+  ];
+
+  const DEFAULT_CFG = {
+    cityName: 'بنگلور',
+    subName: 'کرناٹک، ہندوستان',
+    lat: 12.9716,
+    lon: 77.5946,
+    tz: 5.5,
+    madhab: 'hanafi',
+    method: 'india',
+    autoTravel: false,
+    userPicked: false,
+    adj: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
+  };
+
+  let awqatViewDate = new Date();
+  let onlineSearchResults = [];
+  let onlineSearchBusy = false;
+  let onlineSearchStatus = '';
+  let gpsBusy = false;
+
+  const UR_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+  const toUr = v => String(v).replace(/\d/g, d => UR_DIGITS[Number(d)]);
+  const escHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const notifyMsg = msg => { if (typeof showToast === 'function') showToast(msg); };
+
+  function loadCfg() {
+    try {
+      const raw = localStorage.getItem(KEY_AWQAT_CFG);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CFG));
+      const p = JSON.parse(raw);
+      if (p && p.method === 'karachi') p.method = 'india';
+      return Object.assign({}, DEFAULT_CFG, p, {
+        adj: Object.assign({}, DEFAULT_CFG.adj, (p && p.adj) || {})
+      });
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_CFG));
+    }
+  }
+
+  function saveCfg(cfg) {
+    localStorage.setItem(KEY_AWQAT_CFG, JSON.stringify(cfg));
+  }
+
+  function loadSavedPlaces() {
+    try {
+      const raw = localStorage.getItem(KEY_AWQAT_SAVED);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function savePlaceToHistory(place) {
+    if (!place || !place.name) return;
+    let list = loadSavedPlaces();
+    list = list.filter(p => !(p.name === place.name || (Math.abs(p.lat - place.lat) < 0.01 && Math.abs(p.lon - place.lon) < 0.01)));
+    list.unshift({
+      name: place.name,
+      sub: place.sub || '',
+      lat: Number(place.lat),
+      lon: Number(place.lon),
+      tz: typeof place.tz === 'number' ? place.tz : getDeviceTzOffset()
+    });
+    if (list.length > 6) list = list.slice(0, 6);
+    localStorage.setItem(KEY_AWQAT_SAVED, JSON.stringify(list));
+  }
+
+  function getDeviceTzOffset() {
+    return -new Date().getTimezoneOffset() / 60;
+  }
+
+  /* ========= فلکیاتی حساب (مکمل آف لائن) ========= */
+  const dtr = d => (d * Math.PI) / 180.0;
+  const rtd = r => (r * 180.0) / Math.PI;
+  const fixAngle = a => a - 360.0 * Math.floor(a / 360.0);
+  const fixHour = h => h - 24.0 * Math.floor(h / 24.0);
+
+  function julianDate(year, month, day) {
+    if (month <= 2) { year -= 1; month += 12; }
+    const A = Math.floor(year / 100.0);
+    const B = 2 - A + Math.floor(A / 4.0);
+    return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
+  }
+
+  function sunPosition(jd) {
+    const D = jd - 2451545.0;
+    const g = fixAngle(357.529 + 0.98560028 * D);
+    const q = fixAngle(280.459 + 0.98564736 * D);
+    const L = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)));
+    const e = 23.439 - 0.00000036 * D;
+    let RA = rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15.0;
+    RA = fixHour(RA);
+    const decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
+    let eqt = q / 15.0 - RA;
+    if (eqt > 12) eqt -= 24;
+    if (eqt < -12) eqt += 24;
+    return { decl, eqt };
+  }
+
+  function calculatePrayerHours(dt, cfg) {
+    const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+    const lat = Number(cfg.lat);
+    const lon = Number(cfg.lon);
+    const tz = typeof cfg.tz === 'number' ? cfg.tz : getDeviceTzOffset();
+    const meth = METHODS[cfg.method] || METHODS.india;
+    const asrFactor = cfg.madhab === 'shafi' ? 1 : 2;
+    const jd = julianDate(y, m, d) - lon / (15.0 * 24.0);
+
+    function midDay(tFrac) {
+      const { eqt } = sunPosition(jd + tFrac);
+      return fixHour(12.0 - eqt);
+    }
+
+    function sunAngleTime(angle, tFrac, ccw) {
+      const { decl } = sunPosition(jd + tFrac);
+      const noon = midDay(tFrac);
+      let cosV = (-Math.sin(dtr(angle)) - Math.sin(dtr(decl)) * Math.sin(dtr(lat))) / (Math.cos(dtr(decl)) * Math.cos(dtr(lat)));
+      cosV = Math.max(-1.0, Math.min(1.0, cosV));
+      const t = rtd(Math.acos(cosV)) / 15.0;
+      return ccw ? noon - t : noon + t;
+    }
+
+    function asrTime(factor, tFrac) {
+      const { decl } = sunPosition(jd + tFrac);
+      const angle = -rtd(Math.atan(1.0 / (factor + Math.tan(Math.abs(dtr(lat - decl))))));
+      return sunAngleTime(angle, tFrac, false);
+    }
+
+    const t = { fajr: 5 / 24, sunrise: 6 / 24, dhuhr: 12 / 24, asr: 13 / 24, sunset: 18 / 24, isha: 18 / 24 };
+    for (let i = 0; i < 2; i++) {
+      t.fajr = sunAngleTime(meth.fajr, t.fajr, true) / 24.0;
+      t.sunrise = sunAngleTime(0.833, t.sunrise, true) / 24.0;
+      t.dhuhr = midDay(t.dhuhr) / 24.0;
+      t.asr = asrTime(asrFactor, t.asr) / 24.0;
+      t.sunset = sunAngleTime(0.833, t.sunset, false) / 24.0;
+      if (meth.ishaMin !== null) {
+        t.isha = (t.sunset * 24.0 + meth.ishaMin / 60.0) / 24.0;
+      } else {
+        t.isha = sunAngleTime(meth.isha, t.isha, false) / 24.0;
+      }
+    }
+
+    const adj = cfg.adj || {};
+    const toLocal = v => v * 24.0 + tz - lon / 15.0;
+
+    const fajr = toLocal(t.fajr) + (Number(adj.fajr) || 0) / 60.0;
+    const sunrise = toLocal(t.sunrise);
+    const solarNoon = toLocal(t.dhuhr);
+    const dhuhr = solarNoon + (Number(adj.dhuhr) || 0) / 60.0;
+    const asr = toLocal(t.asr) + (Number(adj.asr) || 0) / 60.0;
+    const sunset = toLocal(t.sunset);
+    const maghrib = sunset + (Number(adj.maghrib) || 0) / 60.0;
+    const isha = toLocal(t.isha) + (Number(adj.isha) || 0) / 60.0;
+
+    const sehriEnd = fajr - 5 / 60.0;
+    const ishraq = sunrise + 15 / 60.0;
+    const dahwa = (fajr + sunset) / 2.0;
+    const zawalStart = solarNoon - 5 / 60.0;
+    const zawalEnd = solarNoon;
+    const nightLen = fixHour(fajr - sunset);
+    const midnight = fixHour(sunset + nightLen / 2.0);
+
+    return {
+      sehriEnd, fajr, sunrise, ishraq, dahwa,
+      zawalStart, zawalEnd, dhuhr, asr, sunset, maghrib, isha, midnight
+    };
+  }
+
+  function formatTime12(hours, withAmPm) {
+    const hFixed = fixHour(hours + 0.5 / 60.0);
+    const hh = Math.floor(hFixed);
+    const mm = Math.floor((hFixed - hh) * 60);
+    const h12 = hh % 12 || 12;
+    const hhStr = withAmPm ? String(h12) : String(h12).padStart(2, '0');
+    const mmStr = String(mm).padStart(2, '0');
+    if (!withAmPm) return hhStr + ':' + mmStr;
+    return hhStr + ':' + mmStr + ' ' + (hh >= 12 ? 'PM' : 'AM');
+  }
+
+  function getNowStatus(cfg) {
+    const now = new Date();
+    const nowHours = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+    const todayT = calculatePrayerHours(now, cfg);
+
+    const slots = [
+      { key: 'fajr',    name: 'فجر',   h: todayT.fajr },
+      { key: 'sunrise', name: 'طلوع',  h: todayT.sunrise },
+      { key: 'dhuhr',   name: 'ظہر',   h: todayT.dhuhr },
+      { key: 'asr',     name: 'عصر',   h: todayT.asr },
+      { key: 'maghrib', name: 'مغرب',  h: todayT.maghrib },
+      { key: 'isha',    name: 'عشاء',  h: todayT.isha }
+    ];
+
+    let currentKey = 'isha';
+    let nextSlot = null;
+
+    for (let i = 0; i < slots.length; i++) {
+      if (nowHours < slots[i].h) {
+        nextSlot = slots[i];
+        currentKey = i === 0 ? 'isha' : slots[i - 1].key;
+        break;
+      }
+    }
+
+    let diffSec = 0;
+    if (nextSlot) {
+      diffSec = Math.max(0, Math.floor((nextSlot.h - nowHours) * 3600));
+    } else {
+      const tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12, 0, 0);
+      const tomT = calculatePrayerHours(tom, cfg);
+      nextSlot = { key: 'fajr', name: 'فجر', h: tomT.fajr };
+      currentKey = 'isha';
+      diffSec = Math.max(0, Math.floor(((24 - nowHours) + tomT.fajr) * 3600));
+    }
+
+    const hrs = Math.floor(diffSec / 3600);
+    const mins = Math.floor((diffSec % 3600) / 60);
+    const secs = diffSec % 60;
+    const pad2 = n => String(n).padStart(2, '0');
+    const hms = hrs + ':' + pad2(mins) + ':' + pad2(secs);
+    const urduCd = hrs > 0
+      ? (toUr(hrs) + ' گھنٹے ' + toUr(mins) + ' منٹ باقی')
+      : (mins > 0 ? (toUr(mins) + ' منٹ ' + toUr(secs) + ' سیکنڈ باقی') : (toUr(secs) + ' سیکنڈ باقی'));
+
+    return { todayT, currentKey, nextSlot, hms, urduCd };
+  }
+
+  function isSameCalDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function getHomeActiveDate() {
+    try { if (typeof selectedDate !== 'undefined' && selectedDate instanceof Date) return new Date(selectedDate.getTime()); } catch (e) {}
+    return new Date();
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = dtr(lat2 - lat1);
+    const dLon = dtr(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(dtr(lat1)) * Math.cos(dtr(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function findNearestOfflinePlace(lat, lon) {
+    let best = OFFLINE_PLACES[0], bestDist = Infinity;
+    for (const p of OFFLINE_PLACES) {
+      const dist = haversineKm(lat, lon, p.lat, p.lon);
+      if (dist < bestDist) { bestDist = dist; best = p; }
+    }
+    return { place: best, distKm: bestDist };
+  }
+
+  /* ========= DOM تخلیق: ہوم کارڈ + مکمل صفحہ + موڈلز ========= */
+  const shell = document.querySelector('.app-shell') || document.body;
+  ['awqat-screen', 'awqat-loc-modal', 'awqat-settings-modal', 'awqat-qibla-modal'].forEach(id => {
+    const old = document.getElementById(id);
+    if (old) old.remove();
+  });
+
+  const awqatScr = document.createElement('section');
+  awqatScr.id = 'awqat-screen';
+  awqatScr.className = 'hidden';
+  shell.appendChild(awqatScr);
+
+  const locModal = document.createElement('div');
+  locModal.id = 'awqat-loc-modal';
+  locModal.className = 'cal-modal-overlay hidden';
+  locModal.onclick = e => { if (e.target === locModal) AwqatModule.closeLocationModal(); };
+  locModal.innerHTML = `<div id="awqat-loc-modal-box" class="cal-modal-sheet"></div>`;
+  document.body.appendChild(locModal);
+
+  const setModal = document.createElement('div');
+  setModal.id = 'awqat-settings-modal';
+  setModal.className = 'cal-modal-overlay hidden';
+  setModal.onclick = e => { if (e.target === setModal) AwqatModule.closeSettingsModal(); };
+  setModal.innerHTML = `<div id="awqat-settings-modal-box" class="cal-modal-sheet"></div>`;
+  document.body.appendChild(setModal);
+
+  const qiblaModal = document.createElement('div');
+  qiblaModal.id = 'awqat-qibla-modal';
+  qiblaModal.className = 'cal-modal-overlay hidden';
+  qiblaModal.onclick = e => { if (e.target === qiblaModal) AwqatModule.closeQiblaModal(); };
+  qiblaModal.innerHTML = `<div id="awqat-qibla-modal-box" class="cal-modal-sheet"></div>`;
+  document.body.appendChild(qiblaModal);
+
+  function ensureHomeCardPlacement() {
+    const bodyWrap = document.querySelector('#home-screen .home-body-wrap');
+    const dateCard = document.querySelector('#home-screen .date-card');
+    if (!bodyWrap || !dateCard) return null;
+
+    let wrap = document.getElementById('awqat-home-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'awqat-home-wrap';
+      dateCard.insertAdjacentElement('afterend', wrap);
+    } else if (dateCard.nextElementSibling !== wrap) {
+      /* ہمیشہ تاریخ کارڈ کے فوراً نیچے اور القرآن الکریم پٹی سے اوپر رکھنا */
+      dateCard.insertAdjacentElement('afterend', wrap);
+    }
+    return wrap;
+  }
+
+  function renderHomeCard() {
+    const wrap = ensureHomeCardPlacement();
+    if (!wrap) return;
+
+    const cfg = loadCfg();
+    const activeDt = getHomeActiveDate();
+    const viewingToday = isSameCalDay(activeDt, new Date());
+    const times = calculatePrayerHours(activeDt, cfg);
+    const stInfo = getNowStatus(cfg);
+
+    const cols = [
+      { key: 'fajr',    name: 'فجر',   h: times.fajr },
+      { key: 'sunrise', name: 'طلوع',  h: times.sunrise },
+      { key: 'dhuhr',   name: 'ظہر',   h: times.dhuhr },
+      { key: 'asr',     name: 'عصر',   h: times.asr },
+      { key: 'maghrib', name: 'مغرب',  h: times.maghrib },
+      { key: 'isha',    name: 'عشاء',  h: times.isha }
+    ];
+
+    const gridHtml = cols.map(c => {
+      const cls = viewingToday
+        ? (c.key === stInfo.currentKey ? 'is-current' : (c.key === stInfo.nextSlot.key ? 'is-next' : ''))
+        : '';
+      return `
+        <div class="awq-home-slot ${cls}">
+          <span class="awq-slot-name">${c.name}</span>
+          <span class="awq-slot-time">${formatTime12(c.h, false)}</span>
+        </div>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      <div class="awq-home-card" onclick="AwqatModule.open()">
+        <div class="awq-home-top">
+          <button type="button" class="awq-home-loc-btn" onclick="event.stopPropagation(); AwqatModule.openLocationModal()" title="شہر یا گاؤں تبدیل کریں">
+            <span>📍</span>
+            <span>${escHtml(cfg.cityName)}</span>
+          </button>
+          <div class="awq-home-next-txt">اگلی نماز: <strong>${stInfo.nextSlot.name}</strong></div>
+          <span class="awq-home-cd-pill">
+            <span id="awq-home-cd-num" class="awq-home-cd-num">${stInfo.hms}</span>
+            <span>باقی</span>
+          </span>
+        </div>
+        <div class="awq-home-grid">${gridHtml}</div>
+      </div>
+      <div class="awq-home-margin-line"></div>
+    `;
+  }
+
+  function prayerIconSvg(kind) {
+    if (kind === 'moon') {
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+    }
+    if (kind === 'sunrise') {
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 00-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="8 6 12 2 16 6"/></svg>`;
+    }
+    if (kind === 'sunset') {
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 00-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg>`;
+    }
+    if (kind === 'zawal') {
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
+    }
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+  }
+
+  function renderFullPage() {
+    const cfg = loadCfg();
+    const times = calculatePrayerHours(awqatViewDate, cfg);
+    const stInfo = getNowStatus(cfg);
+    const isToday = isSameCalDay(awqatViewDate, new Date());
+    const meth = METHODS[cfg.method] || METHODS.india;
+
+    const hijriStr = (window.CalendarModule && typeof window.CalendarModule.formatHijriFull === 'function')
+      ? window.CalendarModule.formatHijriFull(awqatViewDate)
+      : '';
+    const gregStr = (window.CalendarModule && typeof window.CalendarModule.formatGregFull === 'function')
+      ? window.CalendarModule.formatGregFull(awqatViewDate)
+      : awqatViewDate.toDateString();
+
+    const rows = [
+      { key: 'fajr',    name: 'فجر',                 sub: 'انتہائے سحری: ' + formatTime12(times.sehriEnd, true), time: formatTime12(times.fajr, true),    icon: 'sunrise' },
+      { key: 'sunrise', name: 'طلوعِ آفتاب',         sub: 'اختتامِ وقتِ فجر',                                     time: formatTime12(times.sunrise, true), icon: 'sunrise' },
+      { key: 'ishraq',  name: 'اشراق و چاشت',        sub: 'طلوع کے ۱۵ منٹ بعد اشراق کا آغاز',                     time: formatTime12(times.ishraq, true),  icon: 'sun' },
+      { key: 'dahwa',   name: 'ضحوۂ کبریٰ',          sub: 'نصف النہارِ شرعی (روزے کی نیت کا آخری وقت)',           time: formatTime12(times.dahwa, true),   icon: 'sun' },
+      { key: 'zawal',   name: 'زوال (ممنوعہ وقت)',    sub: 'نماز پڑھنا مکروہِ تحریمی ہے',                          time: formatTime12(times.zawalStart, false) + ' – ' + formatTime12(times.zawalEnd, true), icon: 'zawal', forbidden: true },
+      { key: 'dhuhr',   name: 'ظہر',                 sub: 'زوال کے بعد ابتدائی وقت',                              time: formatTime12(times.dhuhr, true),   icon: 'sun' },
+      { key: 'asr',     name: 'عصر',                 sub: cfg.madhab === 'shafi' ? 'مسلکِ شافعی (مثلِ اول)' : 'مسلکِ حنفی (مثلِ ثانی)', time: formatTime12(times.asr, true), icon: 'sun' },
+      { key: 'maghrib', name: 'مغرب (افطار)',         sub: 'غروبِ آفتاب: ' + formatTime12(times.sunset, true),     time: formatTime12(times.maghrib, true), icon: 'sunset' },
+      { key: 'isha',    name: 'عشاء',                sub: 'نصفِ شبِ شرعی: ' + formatTime12(times.midnight, true), time: formatTime12(times.isha, true),    icon: 'moon' }
+    ];
+
+    const listHtml = rows.map(r => {
+      const isNext = isToday && r.key === stInfo.nextSlot.key;
+      const isCurr = isToday && r.key === stInfo.currentKey && !r.forbidden;
+      const rowCls = r.forbidden ? 'is-forbidden' : (isNext ? 'is-next' : (isCurr ? 'is-current' : ''));
+      const badge = r.forbidden
+        ? `<span class="awq-pill-tag awq-pill-forb">ممنوعہ وقت</span>`
+        : (isNext ? `<span class="awq-pill-tag awq-pill-next">اگلی نماز</span>` : (isCurr ? `<span class="awq-pill-tag awq-pill-curr">موجودہ وقت</span>` : ''));
+
+      return `
+        <div class="awq-row ${rowCls}">
+          <div class="awq-row-right">
+            <div class="awq-row-icon">${prayerIconSvg(r.icon)}</div>
+            <div class="awq-row-titles">
+              <div class="awq-row-name-line">
+                <span class="awq-row-name">${r.name}</span>
+                ${badge}
+              </div>
+              <span class="awq-row-sub">${r.sub}</span>
+            </div>
+          </div>
+          <div class="awq-row-time">${r.time}</div>
+        </div>`;
+    }).join('');
+
+    awqatScr.innerHTML = `
+      <div class="awq-hero">
+        <svg class="awq-hero-svg" viewBox="0 0 430 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="awqGeo" width="44" height="44" patternUnits="userSpaceOnUse">
+              <polygon points="22,3 27,17 41,22 27,27 22,41 17,27 3,22 17,17" fill="none" stroke="#E6C97A" stroke-width="0.65" opacity="0.16"/>
+            </pattern>
+            <linearGradient id="awqMihrabGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E6C97A" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <rect width="430" height="220" fill="url(#awqGeo)" />
+          <path d="M 15 220 L 15 112 C 15 76, 48 68, 86 50 C 132 29, 174 19, 215 6 C 256 19, 298 29, 344 50 C 382 68, 415 76, 415 112 L 415 220 Z"
+                fill="url(#awqMihrabGlow)" stroke="#E6C97A" stroke-width="1.4" stroke-opacity="0.72"/>
+          <path d="M 24 220 L 24 116 C 24 83, 55 75, 92 58 C 136 37, 176 28, 215 16 C 254 28, 294 37, 338 58 C 375 75, 406 83, 406 116 L 406 220"
+                fill="none" stroke="#E6C97A" stroke-width="0.75" stroke-opacity="0.42"/>
+          <circle cx="215" cy="7" r="2.8" fill="#F2D785" opacity="0.9"/>
+        </svg>
+
+        <div class="awq-hero-top">
+          <button type="button" class="back-btn awq-hero-btn" onclick="AwqatModule.backHome()">&#8594; واپس</button>
+          <div class="awq-hero-title">اوقاتِ صلاۃ</div>
+          <button type="button" class="awq-hero-btn" onclick="AwqatModule.detectGpsLocation(false)" title="موجودہ لوکیشن سے اوقات تازہ کریں">
+            ${gpsBusy ? '⏳' : '↻'} لوکیشن
+          </button>
+        </div>
+
+        <div class="awq-hero-card">
+          <div class="awq-hero-loc-side">
+            <div class="awq-hero-city"><span>📍</span><span>${escHtml(cfg.cityName)}</span></div>
+            <button type="button" class="awq-change-loc-pill" onclick="AwqatModule.openLocationModal()">لوکیشن بدلیں</button>
+          </div>
+          <div class="awq-hero-next-side">
+            <div class="awq-hero-next-line">اگلی نماز: <strong>${stInfo.nextSlot.name}</strong> • <span dir="ltr">${formatTime12(stInfo.nextSlot.h, true)}</span></div>
+            <div id="awq-page-cd-badge" class="awq-hero-cd-badge">${stInfo.urduCd}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="awq-body">
+        <div class="awq-controls-row">
+          <div class="awq-madhab-switch">
+            <button type="button" class="awq-madhab-btn ${cfg.madhab !== 'shafi' ? 'active' : ''}" onclick="AwqatModule.setMadhab('hanafi')">حنفی</button>
+            <button type="button" class="awq-madhab-btn ${cfg.madhab === 'shafi' ? 'active' : ''}" onclick="AwqatModule.setMadhab('shafi')">شافعی</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="awq-qibla-btn" onclick="AwqatModule.openQiblaModal()">🧭 قبلہ نما</button>
+            <button type="button" class="awq-settings-btn" onclick="AwqatModule.openSettingsModal()">⚙ ترتیبات</button>
+          </div>
+        </div>
+
+        <div class="awq-date-bar">
+          <button type="button" class="date-nav-btn" onclick="AwqatModule.changeDay(-1)" title="پچھلا دن">&#8250;</button>
+          <div class="awq-date-center" onclick="AwqatModule.goToday()" title="آج کی تاریخ پر واپس جائیں">
+            <span class="awq-date-hijri arabic-font">${hijriStr}</span>
+            <span class="date-sep-line"></span>
+            <span class="awq-date-greg">${gregStr}</span>
+          </div>
+          <button type="button" class="date-nav-btn" onclick="AwqatModule.changeDay(1)" title="اگلا دن">&#8249;</button>
+        </div>
+
+        <div class="awq-list">${listHtml}</div>
+
+        <div class="awq-footer-note">
+          معیاری وقت: <strong>${cfg.tz === 5.5 ? 'ہندوستان (IST)' : 'مقامی وقت'}</strong> • طریقۂ حساب: <strong>${meth.name}</strong> • <strong>${cfg.madhab === 'shafi' ? 'شافعی' : 'حنفی'}</strong><br>
+          <button type="button" class="awq-footer-link" onclick="AwqatModule.openLocationModal()">گاؤں یا شہر تبدیل کریں</button>
+          &nbsp;•&nbsp;
+          <button type="button" class="awq-footer-link" onclick="AwqatModule.openSettingsModal()">± منٹ تصحیح</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ========= لوکیشن انتخاب موڈل (GPS + آف لائن فہرست + آن لائن ہر گاؤں کی تلاش) ========= */
+  function buildLocationResultsHtml(q) {
+    const cfg = loadCfg();
+    const saved = loadSavedPlaces();
+    const qTrim = String(q || '').trim();
+    const qLow = qTrim.toLowerCase();
+
+    const filteredOffline = OFFLINE_PLACES.filter(p => {
+      if (!qLow) return true;
+      return p.name.toLowerCase().includes(qLow) || (p.en && p.en.toLowerCase().includes(qLow)) || (p.sub && p.sub.toLowerCase().includes(qLow));
+    }).slice(0, qTrim ? 25 : 18);
+
+    const savedHtml = saved.length ? `
+      <div>
+        <div class="cal-field-lbl">پسندیدہ / محفوظ مقامات (ایک کلک میں بدلیں)</div>
+        <div class="awq-saved-chips">
+          ${saved.map((p, idx) => `
+            <span class="awq-saved-chip ${p.name === cfg.cityName ? 'active' : ''}" onclick="AwqatModule.selectSavedPlace(${idx})">
+              <span>📍 ${escHtml(p.name)}</span>
+              <button type="button" class="awq-saved-del" onclick="event.stopPropagation(); AwqatModule.removeSavedPlace(${idx})" title="حذف">&times;</button>
+            </span>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    const onlineHtml = onlineSearchResults.length ? `
+      <div>
+        <div class="cal-field-lbl">🌐 آن لائن تلاش کے نتائج (محفوظ کرنے کے بعد آف لائن چلیں گے)</div>
+        <div class="awq-city-list" style="max-height:150px;">
+          ${onlineSearchResults.map((r, idx) => `
+            <button type="button" class="awq-city-item" onclick="AwqatModule.selectOnlineResult(${idx})">
+              <div>
+                <span class="awq-city-main">${escHtml(r.name)}</span>
+                <span class="awq-city-sub">${escHtml(r.sub)}</span>
+              </div>
+              <span class="awq-city-badge">منتخب کریں</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    const offlineListHtml = filteredOffline.length
+      ? filteredOffline.map(p => {
+          const origIdx = OFFLINE_PLACES.indexOf(p);
+          return `
+            <button type="button" class="awq-city-item" onclick="AwqatModule.selectOfflinePlace(${origIdx})">
+              <div>
+                <span class="awq-city-main">${escHtml(p.name)}</span>
+                <span class="awq-city-sub">${escHtml(p.sub)}</span>
+              </div>
+              <span class="awq-city-badge">${p.name === cfg.cityName ? '✓ موجودہ' : 'آف لائن'}</span>
+            </button>`;
+        }).join('')
+      : `<div class="awq-status-note">آف لائن فہرست میں «${escHtml(qTrim)}» نہیں ملا۔ اوپر دیے گئے <strong>«آن لائن تلاش کریں»</strong> بٹن سے دنیا کا کوئی بھی گاؤں تلاش کریں۔</div>`;
+
+    return `
+      ${onlineSearchStatus ? `<div class="awq-status-note">${escHtml(onlineSearchStatus)}</div>` : ''}
+      ${qTrim.length >= 2 ? `<button type="button" class="awq-online-btn" ${onlineSearchBusy ? 'disabled' : ''} onclick="AwqatModule.searchVillageOnline()">${onlineSearchBusy ? '⏳ تلاش جاری ہے...' : '🌐 «' + escHtml(qTrim) + '» کو آن لائن نقشے پر تلاش کریں (ہر چھوٹا گاؤں)'}</button>` : ''}
+      ${onlineHtml}
+      ${savedHtml}
+      <div>
+        <div class="cal-field-lbl">آف لائن شہروں اور قصبوں کی فہرست</div>
+        <div class="awq-city-list">${offlineListHtml}</div>
+      </div>
+    `;
+  }
+
+  function renderLocationResultsOnly(q) {
+    const dyn = document.getElementById('awq-loc-dynamic-results');
+    const gpsBtn = document.getElementById('awq-gps-action-btn');
+    if (gpsBtn) {
+      gpsBtn.disabled = !!gpsBusy;
+      gpsBtn.innerHTML = `<span>${gpsBusy ? '⏳ لوکیشن حاصل کی جا رہی ہے...' : '📍 موجودہ لوکیشن لیں (GPS)'}</span>`;
+    }
+    if (dyn) {
+      dyn.innerHTML = buildLocationResultsHtml(q);
+      return true;
+    }
+    return false;
+  }
+
+  function renderLocationModal(queryText) {
+    const cfg = loadCfg();
+    const existingInp = document.getElementById('awq-loc-search');
+    const q = (queryText !== undefined ? queryText : (existingInp ? existingInp.value : '')).trim();
+    if (existingInp && renderLocationResultsOnly(q)) {
+      return;
+    }
+
+    document.getElementById('awqat-loc-modal-box').innerHTML = `
+      <div class="cal-modal-head">
+        <span class="cal-modal-title">📍 اپنا گاؤں یا شہر منتخب کریں</span>
+        <button type="button" class="cal-modal-close" onclick="AwqatModule.closeLocationModal()">&times;</button>
+      </div>
+
+      <button type="button" id="awq-gps-action-btn" class="awq-gps-btn" ${gpsBusy ? 'disabled' : ''} onclick="AwqatModule.detectGpsLocation(true)">
+        <span>${gpsBusy ? '⏳ لوکیشن حاصل کی جا رہی ہے...' : '📍 موجودہ لوکیشن لیں (GPS)'}</span>
+      </button>
+
+      <div>
+        <label class="cal-field-lbl" for="awq-loc-search">گاؤں، قصبہ یا شہر تلاش کریں (اردو یا انگریزی)</label>
+        <div class="awq-search-row">
+          <input id="awq-loc-search" class="cal-inp" type="text" placeholder="مثلاً: Sosale، Mysuru، بنگلور، دیوبند..." value="${escHtml(q)}" oninput="AwqatModule.onLocationSearchInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); AwqatModule.searchVillageOnline();}" />
+          <button type="button" class="awq-search-btn" onclick="AwqatModule.searchVillageOnline()">تلاش</button>
+        </div>
+      </div>
+
+      <div id="awq-loc-dynamic-results" style="display:flex; flex-direction:column; gap:10px;">
+        ${buildLocationResultsHtml(q)}
+      </div>
+
+      <button type="button" class="cal-detail-toggle" onclick="document.getElementById('awq-manual-coords').classList.toggle('hidden')">
+        <span>🧭 دستی عرض و طولِ بلد (Coordinates) درج کریں</span>
+        <span>▼</span>
+      </button>
+      <div id="awq-manual-coords" class="cal-detail-box hidden">
+        <input id="awq-man-name" class="cal-inp" type="text" placeholder="گاؤں یا علاقے کا نام" value="${escHtml(cfg.cityName)}" />
+        <div style="display:flex; gap:6px;">
+          <input id="awq-man-lat" class="cal-inp" type="number" step="0.0001" placeholder="Latitude (مثلاً 12.21)" value="${cfg.lat}" style="direction:ltr;" />
+          <input id="awq-man-lon" class="cal-inp" type="number" step="0.0001" placeholder="Longitude (مثلاً 76.90)" value="${cfg.lon}" style="direction:ltr;" />
+        </div>
+        <button type="button" class="btn-primary" onclick="AwqatModule.saveManualCoords()">محفوظ کریں</button>
+      </div>
+    `;
+  }
+
+  /* ========= ترتیبات اور ± منٹ تصحیح موڈل ========= */
+  function renderSettingsModal() {
+    const cfg = loadCfg();
+    const methHtml = Object.values(METHODS).map(m => `
+      <div class="awq-method-opt ${cfg.method === m.id ? 'active' : ''}" onclick="AwqatModule.setMethod('${m.id}')">
+        <span>${m.name}</span>
+        <span>${cfg.method === m.id ? '✓' : ''}</span>
+      </div>
+    `).join('');
+
+    const adjItems = [
+      ['fajr', 'فجر'],
+      ['dhuhr', 'ظہر'],
+      ['asr', 'عصر'],
+      ['maghrib', 'مغرب'],
+      ['isha', 'عشاء']
+    ];
+
+    const adjHtml = adjItems.map(([k, lbl]) => {
+      const v = Number((cfg.adj && cfg.adj[k]) || 0);
+      const sign = v > 0 ? '+' : '';
+      return `
+        <div class="awq-adj-row">
+          <span>${lbl}</span>
+          <div class="awq-adj-ctrl">
+            <button type="button" class="awq-adj-btn" onclick="AwqatModule.adjustMinutes('${k}', -1)">−</button>
+            <span class="awq-adj-val">${sign}${v}m</span>
+            <button type="button" class="awq-adj-btn" onclick="AwqatModule.adjustMinutes('${k}', 1)">+</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    document.getElementById('awqat-settings-modal-box').innerHTML = `
+      <div class="cal-modal-head">
+        <span class="cal-modal-title">⚙ اوقاتِ صلاۃ کی ترتیبات</span>
+        <button type="button" class="cal-modal-close" onclick="AwqatModule.closeSettingsModal()">&times;</button>
+      </div>
+
+      <div class="awq-set-section">
+        <div class="awq-set-title">حسابی طریقہ (Calculation Method)</div>
+        ${methHtml}
+      </div>
+
+      <div class="awq-set-section">
+        <div class="awq-toggle-row">
+          <div>
+            <div>سفر میں لوکیشن خود اپڈیٹ ہو</div>
+            <div style="font-size:11px; font-weight:500; color:#63766B; margin-top:2px;">۵ کلومیٹر سے زیادہ سفر پر ایپ کھلتے ہی نئے گاؤں کے اوقات لگ جائیں</div>
+          </div>
+          <button type="button" class="awq-toggle-pill ${cfg.autoTravel ? 'on' : ''}" onclick="AwqatModule.toggleAutoTravel()">${cfg.autoTravel ? 'آن ہے' : 'بند ہے'}</button>
+        </div>
+      </div>
+
+      <div class="awq-set-section">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span class="awq-set-title">مقامی مسجد کے مطابق تصحیح (± منٹ)</span>
+          <button type="button" class="cal-moon-reset-link" onclick="AwqatModule.resetAdjustments()">سب صفر کریں</button>
+        </div>
+        ${adjHtml}
+      </div>
+
+      <button type="button" class="btn-primary" onclick="AwqatModule.closeSettingsModal()">محفوظ ہو گیا — بند کریں</button>
+    `;
+  }
+
+  /* ========= قبلہ نما کمپاس (مکمل آف لائن حساب + لائیو سینسر) ========= */
+  let qiblaSensorActive = false;
+  let qiblaHeading = null;
+  let qiblaListenerRef = null;
+
+  function calcQiblaInfo(lat, lon) {
+    const kLat = dtr(21.422487);
+    const kLon = dtr(39.826206);
+    const p1 = dtr(lat);
+    const l1 = dtr(lon);
+    const dl = kLon - l1;
+    const y = Math.sin(dl);
+    const x = Math.cos(p1) * Math.tan(kLat) - Math.sin(p1) * Math.cos(dl);
+    const bearing = (rtd(Math.atan2(y, x)) + 360) % 360;
+    const distKm = Math.round(haversineKm(lat, lon, 21.422487, 39.826206));
+    const dirs = ['شمال', 'شمال مشرق', 'مشرق', 'جنوب مشرق', 'جنوب', 'جنوب مغرب', 'مغرب', 'شمال مغرب'];
+    const dirLabel = dirs[Math.round(bearing / 45) % 8];
+    return { bearing, distKm, dirLabel };
+  }
+
+  function updateQiblaVisuals() {
+    const dial = document.getElementById('awq-compass-dial');
+    const ring = document.getElementById('awq-compass-ring');
+    const stEl = document.getElementById('awq-qibla-status');
+    const hdgEl = document.getElementById('awq-qibla-hdg-txt');
+    if (!dial || !ring || !stEl) return;
+
+    const cfg = loadCfg();
+    const info = calcQiblaInfo(Number(cfg.lat), Number(cfg.lon));
+    if (qiblaHeading === null || isNaN(qiblaHeading)) {
+      dial.style.transform = 'rotate(0deg)';
+      ring.classList.remove('aligned');
+      stEl.classList.remove('aligned');
+      stEl.textContent = 'فون کو سیدھا رکھ کر آہستہ گھمائیں (قبلہ: ' + toUr(Math.round(info.bearing)) + '° ' + info.dirLabel + ')';
+      return;
+    }
+
+    const rotDeg = ((info.bearing - qiblaHeading + 540) % 360) - 180;
+    dial.style.transform = 'rotate(' + rotDeg.toFixed(1) + 'deg)';
+    let diff = rotDeg;
+    const absDiff = Math.abs(diff);
+    if (hdgEl) hdgEl.textContent = toUr(Math.round(qiblaHeading)) + '°';
+
+    if (absDiff <= 6) {
+      ring.classList.add('aligned');
+      stEl.classList.add('aligned');
+      stEl.textContent = '✓ ماشاء اللہ! قبلہ کی درست سمت مل گئی';
+    } else {
+      ring.classList.remove('aligned');
+      stEl.classList.remove('aligned');
+      stEl.textContent = diff > 0
+        ? ('فون کو ' + toUr(Math.round(absDiff)) + '° دائیں جانب گھمائیں ↻')
+        : ('فون کو ' + toUr(Math.round(absDiff)) + '° بائیں جانب گھمائیں ↺');
+    }
+  }
+
+  function stopQiblaSensor() {
+    if (qiblaListenerRef) {
+      window.removeEventListener('deviceorientationabsolute', qiblaListenerRef, true);
+      window.removeEventListener('deviceorientation', qiblaListenerRef, true);
+      qiblaListenerRef = null;
+    }
+    qiblaSensorActive = false;
+  }
+
+  function startQiblaSensor() {
+    stopQiblaSensor();
+    const onOrient = function (ev) {
+      let hdg = null;
+      if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
+        hdg = ev.webkitCompassHeading;
+      } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
+        hdg = (360 - ev.alpha) % 360;
+      }
+      if (hdg !== null) {
+        qiblaHeading = hdg;
+        updateQiblaVisuals();
+      }
+    };
+    qiblaListenerRef = onOrient;
+    qiblaSensorActive = true;
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(res => {
+        if (res === 'granted') {
+          window.addEventListener('deviceorientation', onOrient, true);
+        }
+      }).catch(() => {});
+    } else {
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+      window.addEventListener('deviceorientation', onOrient, true);
+    }
+  }
+
+  function renderQiblaModal() {
+    const cfg = loadCfg();
+    const info = calcQiblaInfo(Number(cfg.lat), Number(cfg.lon));
+    const qDeg = info.bearing.toFixed(1);
+
+    document.getElementById('awqat-qibla-modal-box').innerHTML = `
+      <div class="cal-modal-head">
+        <span class="cal-modal-title">🧭 قبلہ نما (سمتِ قبلہ)</span>
+        <button type="button" class="cal-modal-close" onclick="AwqatModule.closeQiblaModal()">&times;</button>
+      </div>
+
+      <div class="awq-qibla-stage">
+        <div style="font-size:12px; color:#0F5132; font-weight:700;">▲ فون کا اوپری سرا اس طرف رکھیں</div>
+        <div id="awq-compass-ring" class="awq-compass-ring">
+          <div id="awq-compass-dial" class="awq-compass-dial">
+            <svg viewBox="0 0 220 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="110" cy="110" r="96" fill="none" stroke="#E6C97A" stroke-width="1" stroke-dasharray="3 5" opacity="0.55"/>
+              <text x="110" y="25" text-anchor="middle" fill="#F87171" font-size="14" font-weight="800">N شمال</text>
+              <text x="110" y="206" text-anchor="middle" fill="#D5E8DC" font-size="12" font-weight="700">S جنوب</text>
+              <text x="197" y="114" text-anchor="middle" fill="#D5E8DC" font-size="12" font-weight="700">E</text>
+              <text x="23" y="114" text-anchor="middle" fill="#D5E8DC" font-size="12" font-weight="700">W</text>
+              <g>
+                <line x1="110" y1="110" x2="110" y2="34" stroke="#F4D88A" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="110,24 101,44 119,44" fill="#F4D88A"/>
+                <rect x="102" y="45" width="16" height="16" rx="3" fill="#111827" stroke="#F4D88A" stroke-width="1.6"/>
+                <line x1="102" y1="50" x2="118" y2="50" stroke="#F4D88A" stroke-width="1.5"/>
+              </g>
+              <circle cx="110" cy="110" r="7" fill="#F4D88A" stroke="#0B3E26" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+        <div id="awq-qibla-status" class="awq-qibla-status">قبلہ کی سمت: ${toUr(Math.round(info.bearing))}° (${info.dirLabel})</div>
+      </div>
+
+      <div class="awq-qibla-meta">
+        <div class="awq-qibla-stat">
+          <small>زاویۂ قبلہ (${escHtml(cfg.cityName)})</small>
+          <strong>${toUr(Math.round(info.bearing))}° • ${info.dirLabel}</strong>
+        </div>
+        <div class="awq-qibla-stat">
+          <small>خانہ کعبہ سے فاصلہ</small>
+          <strong>${toUr(info.distKm)} کلومیٹر</strong>
+        </div>
+      </div>
+
+      <div class="awq-status-note" style="text-align:center;">
+        درست سمت کے لیے موبائل کو زمین کے متوازی سیدھا رکھیں اور مقناطیس یا لوہے سے دور رہیں۔ (موجودہ رخ: <strong id="awq-qibla-hdg-txt">—</strong>)
+      </div>
+
+      <button type="button" class="btn-primary" onclick="AwqatModule.closeQiblaModal()">بند کریں</button>
+    `;
+  }
+
+  function applyPlaceAndSave(place, toastText) {
+    const cfg = loadCfg();
+    cfg.cityName = place.name;
+    cfg.subName = place.sub || '';
+    cfg.lat = Number(place.lat);
+    cfg.lon = Number(place.lon);
+    cfg.tz = typeof place.tz === 'number' ? place.tz : getDeviceTzOffset();
+    cfg.userPicked = true;
+    saveCfg(cfg);
+    savePlaceToHistory(place);
+    renderHomeCard();
+    if (!awqatScr.classList.contains('hidden')) renderFullPage();
+    if (toastText) notifyMsg(toastText);
+  }
+
+  async function reverseGeocodeVillage(lat, lon) {
+    try {
+      const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&accept-language=ur,en';
+      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+      if (res && res.ok) {
+        const d = await res.json();
+        const a = d.address || {};
+        const name = a.village || a.town || a.suburb || a.city_district || a.city || a.county || a.state_district || '';
+        const sub = [a.county || a.state_district || '', a.state || ''].filter(Boolean).join('، ');
+        if (name) return { name, sub };
+      }
+    } catch (e) {}
+    const near = findNearestOfflinePlace(lat, lon);
+    if (near.distKm <= 35) {
+      return { name: near.place.name + ' (قریب)', sub: near.place.sub };
+    }
+    return { name: 'موجودہ مقام (' + lat.toFixed(2) + ', ' + lon.toFixed(2) + ')', sub: 'GPS لوکیشن' };
+  }
+
+  function hideOtherScreensForAwqat() {
+    document.querySelectorAll('.app-shell > section, [id$="-screen"]').forEach(el => {
+      if (!el.id || el.id === 'awqat-screen' || el.id === 'lock-screen') return;
+      el.classList.add('hidden');
+    });
+  }
+
+  let lastCountdownMinuteKey = '';
+  function tickLiveCountdowns() {
+    const homeEl = document.getElementById('home-screen');
+    const homeVisible = homeEl && !homeEl.classList.contains('hidden');
+    const pageVisible = !awqatScr.classList.contains('hidden');
+    if (!homeVisible && !pageVisible) return;
+
+    const cfg = loadCfg();
+    const stInfo = getNowStatus(cfg);
+    const minKey = stInfo.currentKey + '_' + stInfo.nextSlot.key + '_' + new Date().toDateString();
+
+    if (lastCountdownMinuteKey && minKey !== lastCountdownMinuteKey) {
+      lastCountdownMinuteKey = minKey;
+      if (homeVisible) renderHomeCard();
+      if (pageVisible) renderFullPage();
+      return;
+    }
+    lastCountdownMinuteKey = minKey;
+
+    const homeCd = document.getElementById('awq-home-cd-num');
+    if (homeCd) homeCd.textContent = stInfo.hms;
+
+    const pageCd = document.getElementById('awq-page-cd-badge');
+    if (pageCd) pageCd.textContent = stInfo.urduCd;
+  }
+
+  window.AwqatModule = {
+    open() {
+      awqatViewDate = new Date();
+      hideOtherScreensForAwqat();
+      awqatScr.classList.remove('hidden');
+      renderFullPage();
+      window.scrollTo(0, 0);
+    },
+    backHome() {
+      awqatScr.classList.add('hidden');
+      const home = document.getElementById('home-screen');
+      if (home) home.classList.remove('hidden');
+      renderHomeCard();
+    },
+    hide() {
+      awqatScr.classList.add('hidden');
+    },
+    syncHomeCard() {
+      renderHomeCard();
+    },
+    refreshIfOpen() {
+      if (!awqatScr.classList.contains('hidden')) renderFullPage();
+    },
+    changeDay(delta) {
+      awqatViewDate = new Date(awqatViewDate.getFullYear(), awqatViewDate.getMonth(), awqatViewDate.getDate() + delta, 12, 0, 0);
+      renderFullPage();
+    },
+    goToday() {
+      awqatViewDate = new Date();
+      renderFullPage();
+      notifyMsg('آج کے اوقاتِ صلاۃ دکھائے جا رہے ہیں۔');
+    },
+    setMadhab(m) {
+      const cfg = loadCfg();
+      cfg.madhab = (m === 'shafi') ? 'shafi' : 'hanafi';
+      saveCfg(cfg);
+      renderHomeCard();
+      renderFullPage();
+      notifyMsg(cfg.madhab === 'shafi' ? 'مسلکِ شافعی (مثلِ اول) منتخب ہو گیا۔' : 'مسلکِ حنفی (مثلِ ثانی) منتخب ہو گیا۔');
+    },
+    openLocationModal() {
+      onlineSearchResults = [];
+      onlineSearchStatus = '';
+      document.getElementById('awqat-loc-modal-box').innerHTML = '';
+      renderLocationModal('');
+      locModal.classList.remove('hidden');
+    },
+    closeLocationModal() {
+      locModal.classList.add('hidden');
+    },
+    onLocationSearchInput(val) {
+      onlineSearchStatus = '';
+      renderLocationResultsOnly(val);
+    },
+    selectOfflinePlace(idx) {
+      const p = OFFLINE_PLACES[idx];
+      if (!p) return;
+      applyPlaceAndSave(p, 'لوکیشن «' + p.name + '» پر محفوظ ہو گئی (اب آف لائن چلے گی)۔');
+      this.closeLocationModal();
+    },
+    selectSavedPlace(idx) {
+      const saved = loadSavedPlaces();
+      const p = saved[idx];
+      if (!p) return;
+      applyPlaceAndSave(p, 'لوکیشن «' + p.name + '» پر تبدیل ہو گئی۔');
+      this.closeLocationModal();
+    },
+    removeSavedPlace(idx) {
+      const saved = loadSavedPlaces();
+      saved.splice(idx, 1);
+      localStorage.setItem(KEY_AWQAT_SAVED, JSON.stringify(saved));
+      renderLocationModal();
+    },
+    async searchVillageOnline() {
+      const inp = document.getElementById('awq-loc-search');
+      const q = inp ? inp.value.trim() : '';
+      if (q.length < 2) {
+        notifyMsg('براہِ کرم گاؤں یا شہر کا کم از کم ۲ حروف کا نام لکھیں۔');
+        return;
+      }
+      if (!navigator.onLine) {
+        onlineSearchStatus = 'اس وقت انٹرنیٹ بند ہے۔ نیچے دی گئی آف لائن فہرست سے قریبی شہر منتخب کریں یا انٹرنیٹ آن کر کے تلاش کریں۔';
+        renderLocationModal(q);
+        return;
+      }
+      onlineSearchBusy = true;
+      onlineSearchStatus = 'گاؤں/شہر تلاش کیا جا رہا ہے...';
+      renderLocationModal(q);
+      try {
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=1&accept-language=ur,en&q=' + encodeURIComponent(q);
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const list = await res.json();
+        onlineSearchResults = (Array.isArray(list) ? list : []).map(item => {
+          const a = item.address || {};
+          const shortName = a.village || a.town || a.city || a.suburb || (item.display_name || '').split(',')[0].trim();
+          const sub = [a.county || a.state_district || '', a.state || '', a.country || ''].filter(Boolean).join('، ');
+          return {
+            name: shortName || q,
+            sub: sub || item.display_name || '',
+            lat: parseFloat(item.lat),
+            lon: parseFloat(item.lon),
+            tz: (a.country_code && a.country_code.toLowerCase() === 'in') ? 5.5 : getDeviceTzOffset()
+          };
+        }).filter(x => !isNaN(x.lat) && !isNaN(x.lon));
+
+        onlineSearchStatus = onlineSearchResults.length
+          ? 'نتائج مل گئے ہیں؛ اپنے گاؤں پر کلک کریں تاکہ وہ مستقل آف لائن محفوظ ہو جائے۔'
+          : 'اس نام سے کوئی جگہ نہیں ملی، براہِ کرم انگریزی اسپیلنگ کے ساتھ گاؤں + ضلع کا نام لکھ کر تلاش کریں (مثلاً: Sosale Mysuru)۔';
+      } catch (e) {
+        onlineSearchStatus = 'تلاش میں نیٹ ورک رکاوٹ آئی، براہِ کرم دوبارہ کوشش کریں یا آف لائن فہرست استعمال کریں۔';
+      } finally {
+        onlineSearchBusy = false;
+        renderLocationModal(q);
+      }
+    },
+    selectOnlineResult(idx) {
+      const r = onlineSearchResults[idx];
+      if (!r) return;
+      applyPlaceAndSave(r, '«' + r.name + '» مستقل محفوظ ہو گیا؛ اب یہ آف لائن کام کرے گا۔');
+      this.closeLocationModal();
+    },
+    saveManualCoords() {
+      const name = (document.getElementById('awq-man-name') ? document.getElementById('awq-man-name').value : '').trim() || 'میرا مقام';
+      const lat = parseFloat(document.getElementById('awq-man-lat') ? document.getElementById('awq-man-lat').value : '');
+      const lon = parseFloat(document.getElementById('awq-man-lon') ? document.getElementById('awq-man-lon').value : '');
+      if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        notifyMsg('درست عرض و طولِ بلد (Latitude / Longitude) درج کریں۔');
+        return;
+      }
+      applyPlaceAndSave({ name, sub: 'دستی مقام', lat, lon, tz: getDeviceTzOffset() }, 'مقام «' + name + '» محفوظ ہو گیا۔');
+      this.closeLocationModal();
+    },
+    detectGpsLocation(fromModal, silent) {
+      if (!navigator.geolocation) {
+        if (!silent) {
+          onlineSearchStatus = 'اس ڈیوائس پر GPS دستیاب نہیں ہے؛ نیچے اپنا گاؤں یا شہر لکھ کر منتخب کریں۔';
+          if (fromModal) renderLocationModal();
+          notifyMsg('GPS دستیاب نہیں؛ دستی تلاش سے گاؤں منتخب کریں۔');
+        }
+        return;
+      }
+      gpsBusy = true;
+      if (fromModal) renderLocationModal();
+      if (!awqatScr.classList.contains('hidden')) renderFullPage();
+
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          try {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            const cfg = loadCfg();
+            if (silent && haversineKm(cfg.lat, cfg.lon, lat, lon) < 5) {
+              return;
+            }
+            const info = await reverseGeocodeVillage(lat, lon);
+            applyPlaceAndSave(
+              { name: info.name, sub: info.sub, lat, lon, tz: getDeviceTzOffset() },
+              silent ? ('نئی لوکیشن «' + info.name + '» کے اوقات اپ ڈیٹ ہو گئے۔') : ('موجودہ لوکیشن «' + info.name + '» محفوظ ہو گئی۔')
+            );
+            if (fromModal) this.closeLocationModal();
+          } finally {
+            gpsBusy = false;
+            if (!awqatScr.classList.contains('hidden')) renderFullPage();
+          }
+        },
+        err => {
+          gpsBusy = false;
+          if (!silent) {
+            const msg = 'فون کی GPS اجازت بند ہے یا سگنل کمزور ہے۔ براہِ کرم نیچے اپنے گاؤں/شہر کا نام لکھ کر «تلاش» دبائیں۔';
+            onlineSearchStatus = msg;
+            if (fromModal) renderLocationModal();
+            else {
+              this.openLocationModal();
+              onlineSearchStatus = msg;
+              renderLocationModal();
+            }
+            notifyMsg('GPS بند ہے؛ اپنا گاؤں یا شہر تلاش کر کے منتخب کریں۔');
+          }
+          if (!awqatScr.classList.contains('hidden')) renderFullPage();
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      );
+    },
+    openSettingsModal() {
+      renderSettingsModal();
+      setModal.classList.remove('hidden');
+    },
+    closeSettingsModal() {
+      setModal.classList.add('hidden');
+    },
+    openQiblaModal() {
+      qiblaHeading = null;
+      renderQiblaModal();
+      qiblaModal.classList.remove('hidden');
+      startQiblaSensor();
+      setTimeout(updateQiblaVisuals, 100);
+    },
+    closeQiblaModal() {
+      stopQiblaSensor();
+      qiblaModal.classList.add('hidden');
+    },
+    setMethod(id) {
+      if (!METHODS[id]) return;
+      const cfg = loadCfg();
+      cfg.method = id;
+      saveCfg(cfg);
+      renderSettingsModal();
+      renderHomeCard();
+      if (!awqatScr.classList.contains('hidden')) renderFullPage();
+      notifyMsg('حسابی طریقہ تبدیل ہو گیا۔');
+    },
+    toggleAutoTravel() {
+      const cfg = loadCfg();
+      cfg.autoTravel = !cfg.autoTravel;
+      saveCfg(cfg);
+      renderSettingsModal();
+      notifyMsg(cfg.autoTravel ? 'سفر میں خودکار لوکیشن اپڈیٹ آن ہو گیا۔' : 'خودکار لوکیشن اپڈیٹ بند کر دیا گیا۔');
+    },
+    adjustMinutes(key, delta) {
+      const cfg = loadCfg();
+      cfg.adj = cfg.adj || { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+      cfg.adj[key] = Math.max(-15, Math.min(15, (Number(cfg.adj[key]) || 0) + delta));
+      saveCfg(cfg);
+      renderSettingsModal();
+      renderHomeCard();
+      if (!awqatScr.classList.contains('hidden')) renderFullPage();
+    },
+    resetAdjustments() {
+      const cfg = loadCfg();
+      cfg.adj = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+      saveCfg(cfg);
+      renderSettingsModal();
+      renderHomeCard();
+      if (!awqatScr.classList.contains('hidden')) renderFullPage();
+      notifyMsg('تمام اوقات کی ± منٹ تصحیح صفر کر دی گئی۔');
+    }
+  };
+
+  /* quran.js یا دیگر ماڈیولز کے لوڈ ہونے پر بھی اوقاتِ صلاۃ کارڈ کو تاریخ کے فوراً نیچے رکھنا */
+  function attachPlacementObserver() {
+    const bodyWrap = document.querySelector('#home-screen .home-body-wrap');
+    if (!bodyWrap || bodyWrap.dataset.awqObs) return;
+    bodyWrap.dataset.awqObs = '1';
+    const obs = new MutationObserver(() => {
+      const dateCard = document.querySelector('#home-screen .date-card');
+      const wrap = document.getElementById('awqat-home-wrap');
+      if (dateCard && wrap && dateCard.nextElementSibling !== wrap) {
+        dateCard.insertAdjacentElement('afterend', wrap);
+      }
+    });
+    obs.observe(bodyWrap, { childList: true });
+  }
+
+  /* لاگ آؤٹ یا دوسرے ماڈیول کھلنے پر اوقات صفحہ چھپانا */
+  const origLogout2 = window.logoutApp;
+  window.logoutApp = function () {
+    AwqatModule.hide();
+    AwqatModule.closeLocationModal();
+    AwqatModule.closeSettingsModal();
+    AwqatModule.closeQiblaModal();
+    if (typeof origLogout2 === 'function') origLogout2();
+  };
+  const origOpenMod2 = window.openModule;
+  window.openModule = function (name) {
+    AwqatModule.hide();
+    if (typeof origOpenMod2 === 'function') origOpenMod2(name);
+  };
+
+  function bootAwqat() {
+    renderHomeCard();
+    attachPlacementObserver();
+    const cfg = loadCfg();
+    if (cfg.autoTravel) {
+      setTimeout(() => AwqatModule.detectGpsLocation(false, true), 1500);
+    }
+  }
+
+  setTimeout(bootAwqat, 90);
+  setTimeout(ensureHomeCardPlacement, 600);
+  setTimeout(ensureHomeCardPlacement, 1600);
+  setInterval(tickLiveCountdowns, 1000);
 })();
