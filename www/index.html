@@ -2442,6 +2442,9 @@
       if (name && /(نوٹیفیکشن|اطلاع|اپڈیٹ|notif|update)/i.test(name)) {
         if (window.NotificationsModule) { window.NotificationsModule.open(); return; }
       }
+      if (name && /(?:\u0648\u0638\u0627\u0626\u0641|\u0627\u0630[\u06A9\u0643]\u0627\u0631|wazaif|zikr)/i.test(name)) {
+        if (window.ZikrGridModule) { window.ZikrGridModule.open(); return; }
+      }
       showToast('"' + name + '" کھل رہا ہے...');
     }
 
@@ -2467,7 +2470,7 @@
       'firebase_sync.js',
       'notifications.js',
       'prayers.js',
-      'zikr.js?v=4',
+      'zikr.js',
       'qaza.js',
       'topbar.js',
       'calendar.js',
@@ -2482,7 +2485,7 @@
       'profile_about_tab.js',
       'lang.js',
       'admin_qna_fix.js',
-      'quran.js?v=4'
+      'quran.js'
     ];
 
     let otaCache = null;
