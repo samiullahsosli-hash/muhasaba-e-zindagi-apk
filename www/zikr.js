@@ -29,16 +29,16 @@
     iconId: 'book',
     target: 1
   };
+
   const KEY_ZAAD_REMOVED = 'muhasaba_zaad_removed_v1';
   const DEFAULT_ZAAD_ITEM = {
     id: 'wz_zaad_momin',
-    title: '\u0632\u0627\u062f\u0650 \u0645\u0648\u0645\u0646',
+    title: 'زادِ مومن',
     mode: 'zaad',
     colorId: 'navy',
     iconId: 'book',
     target: 1
   };
-
 
   const DEFAULT_FAZEELAT = {
     title: 'فضیلتِ ذکر و وظائف',
@@ -2476,7 +2476,9 @@
           if (cat.mode === 'hizb' || cat.id === 'wz_hizb_azam') {
             try { localStorage.setItem(KEY_HIZB_REMOVED, '1'); } catch (e) {}
           }
-          if (cat.mode === 'zaad' || cat.id === 'wz_zaad_momin') { try { localStorage.setItem(KEY_ZAAD_REMOVED, '1'); } catch (e) {} }
+          if (cat.mode === 'zaad' || cat.id === 'wz_zaad_momin') {
+            try { localStorage.setItem(KEY_ZAAD_REMOVED, '1'); } catch (e) {}
+          }
           writeMasterItems(list.filter(x => x.id !== modalEditId));
         } else {
           writePersonalItems(readPersonalItems().filter(x => x.id !== modalEditId));
@@ -2940,10 +2942,11 @@
   }, { passive: true });
 
   document.addEventListener('click', function (e) {
-    const tile = e.target.closest('.tile-wazaif, [onclick*="وظائف"]');
+    const tile = e.target.closest('.tile-wazaif, [data-mod="wazaif"]');
     if (!tile) return;
     e.preventDefault();
     e.stopPropagation();
-    window.ZikrGridModule.open();
+    e.stopImmediatePropagation();
+    try { window.ZikrGridModule.open(); } catch (err) { console.error('Zikr open err:', err); }
   }, true);
 })();

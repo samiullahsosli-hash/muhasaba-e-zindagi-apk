@@ -46,10 +46,14 @@
       }
     }
 
-    /* «نوٹیفیکشن / اپڈیٹ» ڈبہ ہمیشہ سب سے نیچے (صارف: واجبی حقوق کے نیچے، ایڈمن: احوال کے نیچے) */
+    /* «فوکس موڈ اور ہوم ویجٹس» اور «نوٹیفیکشن» ہمیشہ منظم ترتیب میں */
+    const focusCard = document.getElementById('home-focus-card');
     if (notifCard && notifCard.parentElement === bodyWrap) {
       if (bodyWrap.lastElementChild !== notifCard) {
         bodyWrap.appendChild(notifCard);
+      }
+      if (focusCard && focusCard.parentElement === bodyWrap && focusCard.nextElementSibling !== notifCard) {
+        bodyWrap.insertBefore(focusCard, notifCard);
       }
     }
   }
@@ -1080,14 +1084,19 @@
       };
     }
 
+    let __rbtObsT = null;
     const bodyObs = new MutationObserver(() => {
-      const scr = document.getElementById('mashwara-screen') || document.querySelector('[id*="rabta-screen"]');
-      if (scr && !scr.classList.contains('hidden')) {
-        if (!document.getElementById('rbt-custom-root')) {
-          rbtState.openThreadId = null;
-          renderRabtaFullUI();
+      if (__rbtObsT) return;
+      __rbtObsT = setTimeout(() => {
+        __rbtObsT = null;
+        const scr = document.getElementById('mashwara-screen') || document.querySelector('[id*="rabta-screen"]');
+        if (scr && !scr.classList.contains('hidden')) {
+          if (!document.getElementById('rbt-custom-root')) {
+            rbtState.openThreadId = null;
+            renderRabtaFullUI();
+          }
         }
-      }
+      }, 160);
     });
     bodyObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   })();
@@ -3688,7 +3697,7 @@
         <div class="home-focus-ico">${cfg.enabled ? '🔒' : '🛡️'}</div>
         <div style="min-width:0; flex:1;">
           <div class="home-focus-title">فوکس موڈ اور ہوم ویجٹس</div>
-          <div class="home-focus-sub">${cfg.enabled ? ('فعال • باقی: ' + toUr(remMin) + ' منٹ') : ('نماز آٹو فوکس: ' + toUr(activePrayersCount) + '/۵ • ۴ ہوم ویجٹس')}</div>
+          <div class="home-focus-sub">${cfg.enabled ? ('فعال • باقی: ' + toUr(remMin) + ' منٹ') : ('نماز آٹو فوکس: ' + toUr(activePrayersCount) + '/۵ • ۵ ہوم ویجٹس')}</div>
         </div>
       </div>
       <span class="home-focus-pill">${cfg.enabled ? 'فعال ✓' : 'کھولیں'}</span>
@@ -3837,7 +3846,7 @@
         { id: 'medium',   title: '۲. درمیانہ ویجٹ (4×3)', desc: 'تاریخ + اوقات + نماز پر ٹیپ کر کے ادا/قضا اندراج' },
         { id: 'full',     title: '۳. جامع ویجٹ (4×4)', desc: 'مکمل محاسبہ، نماز اندراج اور فوکس موڈ بٹن' },
         { id: 'circular', title: '۴. گول / کشکول ویجٹ (3×3)', desc: '۶ رنگین اوقاتِ نماز + جاری نماز کی سنہری پٹی + فوکس بٹن' },
-        { id: 'tasbeeh',  title: '\u06f5. \u0627\u0648\u0642\u0627\u062a + \u062a\u0633\u0628\u06cc\u062d \u06a9\u0627\u0624\u0646\u0679\u0631 \u0648\u06cc\u062c\u0679 (4\u00d73)', desc: '\u0686\u0648\u0691\u0627\u0626\u06cc \u0645\u06cc\u06ba \u0627\u0648\u0642\u0627\u062a\u0650 \u0646\u0645\u0627\u0632 + \u06a9\u0644\u0645\u06c1\u060c \u062f\u0631\u0648\u062f \u0648 \u0627\u0633\u062a\u063a\u0641\u0627\u0631 \u06a9\u0627 \u06f2\u06f4 \u06af\u06be\u0646\u0679\u06d2 \u0648\u0627\u0644\u0627 \u0627\u0644\u06af \u06a9\u0627\u0624\u0646\u0679\u0631' }
+        { id: 'tasbeeh',  title: '۵. اوقات + تسبیح کاؤنٹر ویجٹ (4×2)', desc: 'چوڑائی میں اوقاتِ نماز + کلمہ، درود و استغفار کا ۲۴ گھنٹے والا الگ کاؤنٹر' }
       ];
       tabHtml = `
         <div class="fm-card">
@@ -4245,7 +4254,18 @@
     pushStateToAndroidWidgets();
     checkPendingWidgetAction();
     setInterval(pushStateToAndroidWidgets, 60000);
+    const homeEl2 = document.getElementById('home-screen');
+    if (homeEl2 && !homeEl2.dataset.p2HomeObs) {
+      homeEl2.dataset.p2HomeObs = '1';
+      new MutationObserver(() => {
+        if (!homeEl2.classList.contains('hidden')) {
+          renderHomeFocusCard();
+        }
+      }).observe(homeEl2, { attributes: true, attributeFilter: ['class'] });
+    }
+    setTimeout(renderHomeFocusCard, 1200);
     window.addEventListener('focus', () => {
+      renderHomeFocusCard();
       pushStateToAndroidWidgets();
       checkPendingWidgetAction();
       if (!focusScr.classList.contains('hidden')) renderFocusScreen();
@@ -5144,3 +5164,4 @@
   });
 })();
 /* === TASBEEH_WIDGET_SYNC_END === */
+
