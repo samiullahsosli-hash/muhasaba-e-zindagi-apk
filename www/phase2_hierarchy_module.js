@@ -1,6 +1,6 @@
 (function () {
-  if (window.__MUHASABA_PHASE2_V28_LOADED__) return;
-  window.__MUHASABA_PHASE2_V28_LOADED__ = true;
+  if (window.__MUHASABA_PHASE2_V29_LOADED__) return;
+  window.__MUHASABA_PHASE2_V29_LOADED__ = true;
 
   const K_ACTIVE_SESSION = 'muhasaba_p2_active_session_v1';
   const K_GEN_USER = 'muhasaba_p2_general_user_v1';
@@ -14,6 +14,50 @@
   const K_WELCOME_CUSTOM = 'muhasaba_p2_welcome_custom_v1';
   const K_SPECIAL_NOTICE_CUSTOM = 'muhasaba_p2_special_notice_custom_v1';
   const K_LANG = 'muhasaba_app_lang_v1';
+
+  const DEFAULT_DEV = {
+    name: 'ڈیولپر',
+    phone: '9606374870',
+    code: '984457',
+    circleId: '12135'
+  };
+
+  function getDevCreds() {
+    const saved = readJson(K_DEV_CREDS, null);
+    if (saved && saved.phone && saved.phone !== '0000000' && saved.phone !== '0000000000' && saved.code) {
+      return {
+        name: saved.name || DEFAULT_DEV.name,
+        phone: String(saved.phone).trim(),
+        code: String(saved.code).trim(),
+        circleId: String(saved.circleId || DEFAULT_DEV.circleId).trim()
+      };
+    }
+    writeJson(K_DEV_CREDS, DEFAULT_DEV);
+    return DEFAULT_DEV;
+  }
+
+  function purgeLegacyZeroCreds() {
+    try {
+      const legacyKeys = ['muhasaba_saved_auth_v1', 'muhasaba_admin_creds_v1', 'muhasaba_dev_creds_v1', K_ACCOUNTS, K_GEN_USER];
+      legacyKeys.forEach(function (k) {
+        const raw = localStorage.getItem(k);
+        if (raw && (raw.indexOf('0000000') !== -1)) {
+          if (k === K_ACCOUNTS) {
+            const arr = readJson(K_ACCOUNTS, []).filter(function (a) {
+              return String(a.phone || '').indexOf('0000000') === -1 && String(a.code || '').indexOf('0000000') === -1;
+            });
+            writeJson(K_ACCOUNTS, arr);
+          } else {
+            localStorage.removeItem(k);
+          }
+        }
+      });
+      const sess = getSession();
+      if (sess && (String(sess.phone || '').indexOf('0000000') !== -1 || String(sess.password || '').indexOf('0000000') !== -1)) {
+        localStorage.removeItem(K_ACTIVE_SESSION);
+      }
+    } catch (e) {}
+  }
 
   const LANGS = [
     { code: 'ur', label: 'اردو', dir: 'rtl' },
@@ -198,7 +242,7 @@
     st.id = 'p2-v28-styles';
     st.textContent = `
       .p2-overlay {
-        position: fixed; inset: 0; z-index: 270;
+        position: fixed; inset: 0; z-index: 99999;
         background: radial-gradient(circle at 50% 18%, #105536 0%, #072B1B 68%, #041D12 100%);
         color: #FFFFFF; overflow-y: auto; padding: 12px;
         display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -1110,7 +1154,7 @@
       const val = inp ? inp.value.trim() : '';
       const sess = getSession();
       const gen = readJson(K_GEN_USER, null);
-      const dev = readJson(K_DEV_CREDS, null);
+      const dev = getDevCreds();
       if (!val) { toast('پاس ورڈ درج کریں۔'); return; }
 
       const validPass = (sess && sess.password === val) ||
@@ -1221,7 +1265,7 @@
         return;
       }
 
-      const devCreds = readJson(K_DEV_CREDS, null);
+      const devCreds = getDevCreds();
       const accounts = readJson(K_ACCOUNTS, []);
       let matchedRole = 'special_user';
       let matchedName = 'متعلق صارف';
@@ -1229,9 +1273,11 @@
       let matchedCircle = circleId;
       let isAdminFlag = false;
 
-      if (devCreds && devCreds.phone === phone && devCreds.code === code) {
+      const circleMatchesDev = (!circleId || circleId === devCreds.circleId);
+      if (devCreds && devCreds.phone === phone && devCreds.code === code && circleMatchesDev) {
         matchedRole = 'developer';
         matchedName = devCreds.name || 'ڈیولپر';
+        matchedCircle = devCreds.circleId;
         isAdminFlag = true;
       } else {
         const found = accounts.find(a =>
@@ -1287,18 +1333,29 @@
         return;
       }
       if (isActualDeveloper()) {
-        const devCreds = readJson(K_DEV_CREDS, { name: 'ڈیولپر', phone: '', code: '' });
-        const newPhone = prompt('ڈیولپر فون نمبر:', devCreds.phone || '');
-        const newCode = prompt('ڈیولپر نیا مضبوط کوڈ / پاس ورڈ:', devCreds.code || '');
-        if (newPhone && newCode) {
-          writeJson(K_DEV_CREDS, { name: devCreds.name || 'ڈیولپر', phone: newPhone.trim(), code: newCode.trim() });
+        const devCreds = getDevCreds();
+        const newName = prompt('ڈیولپر نام:', devCreds.name || 'ڈیولپر');
+        const newCircle = prompt('ڈیولپر حلقہ نمبر:', devCreds.circleId || '12135');
+        const newPhone = prompt('ڈیولپر فون نمبر:', devCreds.phone || '9606374870');
+        const newCode = prompt('ڈیولپر پاس ورڈ:', devCreds.code || '984457');
+        if (newPhone && newCode && newPhone.trim() !== '0000000') {
+          const updatedDev = {
+            name: (newName || devCreds.name || 'ڈیولپر').trim(),
+            circleId: (newCircle || devCreds.circleId || '12135').trim(),
+            phone: newPhone.trim(),
+            code: newCode.trim()
+          };
+          writeJson(K_DEV_CREDS, updatedDev);
           const sess = getSession();
           if (sess && sess.role === 'developer') {
-            sess.phone = newPhone.trim();
-            sess.password = newCode.trim();
+            sess.name = updatedDev.name;
+            sess.circleId = updatedDev.circleId;
+            sess.phone = updatedDev.phone;
+            sess.password = updatedDev.code;
             setSession(sess);
           }
-          toast('ڈیولپر لاگ ان محفوظ ہو گیا۔');
+          applyRoleHomeAdaptations();
+          toast('ڈیولپر پروفائل اور لاگ ان محفوظ ہو گیا۔');
         }
       }
     },
@@ -1482,6 +1539,8 @@
   // - First launch (no session): opens Mihrab Welcome Screen
   // - Second+ launch (session exists): opens Compact Mihrab Lock & Switch Account Screen
   setTimeout(function () {
+    purgeLegacyZeroCreds();
+    getDevCreds();
     const existingSess = getSession();
     ensureInstallTracked(getEffectiveRole());
     applyRoleHomeAdaptations();

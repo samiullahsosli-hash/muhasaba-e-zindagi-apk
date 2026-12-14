@@ -1900,7 +1900,7 @@
 
     function getRegisteredAccounts() {
       const accounts = [
-        { name: 'منتظمِ اعلیٰ', phone: '0000000000', pass: '0000', isAdmin: true }
+        { name: 'منتظمِ اعلیٰ', phone: '9606374870', pass: '0000', isAdmin: true }
       ];
 
       for (let i = 0; i < localStorage.length; i++) {
@@ -2012,7 +2012,7 @@
         const phoneExists = accounts.some(a => a.phone === enteredPhone);
         errorBox.textContent = phoneExists
           ? 'اس فون نمبر کا پاس ورڈ غلط ہے۔'
-          : 'یہ فون نمبر ایڈمن کے پاس درج نہیں ہے (ایڈمن تجربہ: 0000000000 / 0000)۔';
+          : 'یہ فون نمبر ایڈمن کے پاس درج نہیں ہے (ایڈمن تجربہ: 9606374870 / 0000)۔';
       }
     }
 
@@ -2485,7 +2485,7 @@
     <script>
   (function clearStaleOtaOnce() {
     try {
-      var BUILD_STAMP = '2.8.0_phase2_final';
+      var BUILD_STAMP = '2.9.0_dev_9606374870';
       if (localStorage.getItem('muhasaba_apk_build_stamp') !== BUILD_STAMP) {
         localStorage.removeItem('muhasaba_ota_active_v1');
         localStorage.setItem('muhasaba_apk_build_stamp', BUILD_STAMP);
