@@ -2485,7 +2485,7 @@
     <script>
   (function clearStaleOtaOnce() {
     try {
-      var BUILD_STAMP = '2.6.0_clean_verified';
+      var BUILD_STAMP = '2.7.0_phase2_complete';
       if (localStorage.getItem('muhasaba_apk_build_stamp') !== BUILD_STAMP) {
         localStorage.removeItem('muhasaba_ota_active_v1');
         localStorage.setItem('muhasaba_apk_build_stamp', BUILD_STAMP);
@@ -2531,6 +2531,7 @@
       'profile_about_tab.js',
       'lang.js',
       'admin_qna_fix.js',
+      'phase2_hierarchy_module.js',
       'quran.js'
     ];
 

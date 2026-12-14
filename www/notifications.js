@@ -1,5 +1,5 @@
 (function () {
-  const APP_BASE_VERSION = '2.6.0';
+  const APP_BASE_VERSION = '2.7.0';
   const REMOTE_BASE_URL = 'https://muhasaba-e-zindagi.pages.dev';
 
   const KEY_NOTIFS = 'muhasaba_notifications_v1';
@@ -29,6 +29,7 @@
     'profile_about_tab.js',
     'lang.js',
     'admin_qna_fix.js',
+    'phase2_hierarchy_module.js',
     'quran.js',
     'ota_patch.css'
   ];
