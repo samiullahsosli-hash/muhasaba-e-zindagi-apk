@@ -5102,7 +5102,8 @@
     setTimeout(injectCardIntoWazaif, 120);
   };
 
-  const obs = new MutationObserver(() => injectCardIntoWazaif());
+  let __zmObsTimer = null;
+    const obs = new MutationObserver(() => { if (__zmObsTimer) return; __zmObsTimer = setTimeout(() => { __zmObsTimer = null; try { injectCardIntoWazaif(); } catch (e) {} }, 200); });
   obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   setTimeout(injectCardIntoWazaif, 400);
   setInterval(injectCardIntoWazaif, 1500);
