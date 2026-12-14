@@ -5,10 +5,14 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_muhasaba_widget"
     android:orientation="vertical"
-    android:padding="10dp"
+    android:gravity="center_vertical"
+    android:paddingLeft="10dp"
+    android:paddingRight="10dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
     android:layoutDirection="rtl">
 
-    <!-- Top Info Bar -->
+    <!-- Top Compact Header Bar -->
     <LinearLayout
         android:id="@+id/wt_top_bar"
         android:layout_width="match_parent"
@@ -24,7 +28,7 @@
             android:background="@drawable/bg_muhasaba_chip_dark"
             android:text="بنگلور"
             android:textColor="#F6E2A6"
-            android:textSize="10.5sp"
+            android:textSize="10sp"
             android:textStyle="bold"
             android:paddingLeft="8dp"
             android:paddingRight="8dp"
@@ -52,7 +56,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_muhasaba_pill_gold"
-            android:text="اگلی: ظہر"
+            android:text="اگلی: عصر"
             android:textColor="#0B301E"
             android:textSize="10sp"
             android:textStyle="bold"
@@ -63,47 +67,53 @@
             android:maxLines="1" />
     </LinearLayout>
 
-    <!-- Compact Horizontal 5 Prayer Times Strip -->
+    <!-- Delicate Gold Hairline Divider -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#3DE6C97A"
+        android:layout_marginBottom="6dp"
+        android:contentDescription="" />
+
+    <!-- Sleek Horizontal 5 Prayer Times Strip -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginTop="2dp"
         android:layout_marginBottom="7dp">
 
-        <LinearLayout android:id="@+id/wt_box_fajr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2dp">
-            <TextView android:id="@+id/wt_n_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="فجر" android:textColor="#E8F3EC" android:textSize="10.5sp" android:textStyle="bold" android:maxLines="1" />
+        <LinearLayout android:id="@+id/wt_box_fajr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_marginLeft="2dp" android:layout_marginRight="2dp">
+            <TextView android:id="@+id/wt_n_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="فجر" android:textColor="#E8F3EC" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" />
             <TextView android:id="@+id/wt_t_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:17" android:textColor="#FFFFFF" android:textSize="11.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" />
         </LinearLayout>
 
-        <LinearLayout android:id="@+id/wt_box_dhuhr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2dp">
-            <TextView android:id="@+id/wt_n_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ظہر" android:textColor="#E8F3EC" android:textSize="10.5sp" android:textStyle="bold" android:maxLines="1" />
+        <LinearLayout android:id="@+id/wt_box_dhuhr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_marginLeft="2dp" android:layout_marginRight="2dp">
+            <TextView android:id="@+id/wt_n_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ظہر" android:textColor="#E8F3EC" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" />
             <TextView android:id="@+id/wt_t_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="12:14" android:textColor="#FFFFFF" android:textSize="11.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" />
         </LinearLayout>
 
-        <LinearLayout android:id="@+id/wt_box_asr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2dp">
-            <TextView android:id="@+id/wt_n_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عصر" android:textColor="#E8F3EC" android:textSize="10.5sp" android:textStyle="bold" android:maxLines="1" />
+        <LinearLayout android:id="@+id/wt_box_asr" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_marginLeft="2dp" android:layout_marginRight="2dp">
+            <TextView android:id="@+id/wt_n_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عصر" android:textColor="#E8F3EC" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" />
             <TextView android:id="@+id/wt_t_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="04:19" android:textColor="#FFFFFF" android:textSize="11.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" />
         </LinearLayout>
 
-        <LinearLayout android:id="@+id/wt_box_maghrib" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2dp">
-            <TextView android:id="@+id/wt_n_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مغرب" android:textColor="#E8F3EC" android:textSize="10.5sp" android:textStyle="bold" android:maxLines="1" />
+        <LinearLayout android:id="@+id/wt_box_maghrib" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_marginLeft="2dp" android:layout_marginRight="2dp">
+            <TextView android:id="@+id/wt_n_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="مغرب" android:textColor="#E8F3EC" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" />
             <TextView android:id="@+id/wt_t_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:55" android:textColor="#FFFFFF" android:textSize="11.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" />
         </LinearLayout>
 
-        <LinearLayout android:id="@+id/wt_box_isha" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_margin="2dp">
-            <TextView android:id="@+id/wt_n_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عشاء" android:textColor="#E8F3EC" android:textSize="10.5sp" android:textStyle="bold" android:maxLines="1" />
+        <LinearLayout android:id="@+id/wt_box_isha" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_tasbeeh_slot_dim" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="2dp" android:paddingRight="2dp" android:layout_marginLeft="2dp" android:layout_marginRight="2dp">
+            <TextView android:id="@+id/wt_n_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عشاء" android:textColor="#E8F3EC" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" />
             <TextView android:id="@+id/wt_t_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="07:11" android:textColor="#FFFFFF" android:textSize="11.5sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:maxLines="1" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- STATE 1: Three Separate Tasbeeh Buttons -->
+    <!-- STATE 1: Three Sleek Compact Tasbeeh Cards (Fixed 52dp height — NEVER stretches ugly!) -->
     <LinearLayout
         android:id="@+id/wt_collapsed_row"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="52dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -115,10 +125,14 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="@drawable/bg_tasbeeh_card"
-            android:padding="5dp"
-            android:layout_margin="3dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="کلمہ" android:textColor="#0B3E26" android:textSize="13.5sp" android:textStyle="bold" android:maxLines="1" />
-            <TextView android:id="@+id/wt_cnt_kalima" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_count_pill" android:text="0" android:textColor="#FDF5DF" android:textSize="11sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:layout_marginTop="4dp" android:maxLines="1" />
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:layout_marginLeft="3dp"
+            android:layout_marginRight="3dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="کلمہ" android:textColor="#0B3E26" android:textSize="12.5sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/wt_cnt_kalima" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_count_pill" android:text="0" android:textColor="#FDF5DF" android:textSize="10.5sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:layout_marginTop="2dp" android:maxLines="1" />
         </LinearLayout>
 
         <LinearLayout
@@ -129,10 +143,14 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="@drawable/bg_tasbeeh_card_hl"
-            android:padding="5dp"
-            android:layout_margin="3dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="درود" android:textColor="#0B3E26" android:textSize="13.5sp" android:textStyle="bold" android:maxLines="1" />
-            <TextView android:id="@+id/wt_cnt_durood" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_count_pill" android:text="0" android:textColor="#FDF5DF" android:textSize="11sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:layout_marginTop="4dp" android:maxLines="1" />
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:layout_marginLeft="3dp"
+            android:layout_marginRight="3dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="درود" android:textColor="#0B3E26" android:textSize="12.5sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/wt_cnt_durood" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_count_pill" android:text="0" android:textColor="#FDF5DF" android:textSize="10.5sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:layout_marginTop="2dp" android:maxLines="1" />
         </LinearLayout>
 
         <LinearLayout
@@ -143,22 +161,28 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="@drawable/bg_tasbeeh_card"
-            android:padding="5dp"
-            android:layout_margin="3dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="استغفار" android:textColor="#0B3E26" android:textSize="13.5sp" android:textStyle="bold" android:maxLines="1" />
-            <TextView android:id="@+id/wt_cnt_istighfar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_count_pill" android:text="0" android:textColor="#FDF5DF" android:textSize="11sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:layout_marginTop="4dp" android:maxLines="1" />
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:layout_marginLeft="3dp"
+            android:layout_marginRight="3dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="استغفار" android:textColor="#0B3E26" android:textSize="12.5sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/wt_cnt_istighfar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_count_pill" android:text="0" android:textColor="#FDF5DF" android:textSize="10.5sp" android:textStyle="bold" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:layout_marginTop="2dp" android:maxLines="1" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- STATE 2: Expanded Interactive Counter Drawer -->
+    <!-- STATE 2: Sleek Counter Drawer -->
     <LinearLayout
         android:id="@+id/wt_expanded_drawer"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="@drawable/bg_tasbeeh_drawer"
-        android:padding="7dp"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:visibility="gone">
 
         <LinearLayout
@@ -175,12 +199,12 @@
                 android:background="@drawable/bg_tasbeeh_back"
                 android:text="→ واپس"
                 android:textColor="#FDF5DF"
-                android:textSize="10.5sp"
+                android:textSize="10sp"
                 android:textStyle="bold"
                 android:paddingLeft="9dp"
                 android:paddingRight="9dp"
-                android:paddingTop="3dp"
-                android:paddingBottom="3dp" />
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp" />
 
             <TextView
                 android:id="@+id/wt_active_title"
@@ -189,7 +213,7 @@
                 android:layout_height="wrap_content"
                 android:text="درود شریف"
                 android:textColor="#0B3E26"
-                android:textSize="13.5sp"
+                android:textSize="13sp"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:maxLines="1" />
@@ -211,20 +235,18 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="44dp"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="2dp">
+            android:gravity="center_vertical">
 
             <TextView
                 android:id="@+id/wt_btn_plus"
-                android:layout_width="68dp"
+                android:layout_width="64dp"
                 android:layout_height="match_parent"
                 android:background="@drawable/bg_tasbeeh_plus"
                 android:text="+"
                 android:textColor="#FFFFFF"
-                android:textSize="28sp"
+                android:textSize="26sp"
                 android:textStyle="bold"
                 android:gravity="center" />
 
@@ -246,7 +268,7 @@
                     android:layout_height="wrap_content"
                     android:text="0"
                     android:textColor="#0B3E26"
-                    android:textSize="22sp"
+                    android:textSize="20sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
@@ -256,7 +278,7 @@
                     android:id="@+id/wt_active_sub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="آج کی گنتی • ۲۴ گھنٹے محفوظ"
+                    android:text="۲۴ گھنٹے محفوظ"
                     android:textColor="#5C7266"
                     android:textSize="8.5sp"
                     android:textStyle="bold"
@@ -265,12 +287,12 @@
 
             <TextView
                 android:id="@+id/wt_btn_minus"
-                android:layout_width="54dp"
+                android:layout_width="50dp"
                 android:layout_height="match_parent"
                 android:background="@drawable/bg_tasbeeh_minus"
                 android:text="−"
                 android:textColor="#A61C1C"
-                android:textSize="26sp"
+                android:textSize="24sp"
                 android:textStyle="bold"
                 android:gravity="center" />
         </LinearLayout>
@@ -282,9 +304,9 @@
             android:gravity="center"
             android:layout_marginTop="5dp">
 
-            <TextView android:id="@+id/wt_mini_kalima" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_pill_off" android:text="کلمہ: 0" android:textColor="#3F5549" android:textSize="9.5sp" android:textStyle="bold" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:maxLines="1" />
-            <TextView android:id="@+id/wt_mini_durood" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_pill_on" android:text="درود: 0" android:textColor="#F6E2A6" android:textSize="9.5sp" android:textStyle="bold" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:maxLines="1" />
-            <TextView android:id="@+id/wt_mini_istighfar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_pill_off" android:text="استغفار: 0" android:textColor="#3F5549" android:textSize="9.5sp" android:textStyle="bold" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:maxLines="1" />
+            <TextView android:id="@+id/wt_mini_kalima" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_pill_off" android:text="کلمہ: 0" android:textColor="#3F5549" android:textSize="9.5sp" android:textStyle="bold" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="1.5dp" android:paddingBottom="1.5dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:maxLines="1" />
+            <TextView android:id="@+id/wt_mini_durood" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_pill_on" android:text="درود: 0" android:textColor="#F6E2A6" android:textSize="9.5sp" android:textStyle="bold" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="1.5dp" android:paddingBottom="1.5dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:maxLines="1" />
+            <TextView android:id="@+id/wt_mini_istighfar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_tasbeeh_pill_off" android:text="استغفار: 0" android:textColor="#3F5549" android:textSize="9.5sp" android:textStyle="bold" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="1.5dp" android:paddingBottom="1.5dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:maxLines="1" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

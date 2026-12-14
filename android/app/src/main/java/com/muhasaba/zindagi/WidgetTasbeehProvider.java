@@ -62,12 +62,11 @@ public class WidgetTasbeehProvider extends AppWidgetProvider {
 
         String place = p.optString("place", "بنگلور");
         String hijri = p.optString("hijriDate", "");
-        String greg = p.optString("gregDate", "");
         String nextUr = p.optString("nextUr", "ظہر");
         String nextKey = p.optString("nextKey", "dhuhr");
         String currentKey = p.optString("currentKey", "");
 
-        String dateLine = !hijri.isEmpty() ? (hijri + (greg.isEmpty() ? "" : (" • " + greg))) : "محاسبۂ زندگی";
+        String dateLine = (hijri != null && !hijri.trim().isEmpty()) ? hijri.trim() : "محاسبۂ زندگی";
 
         JSONObject times = p.optJSONObject("times");
         String[] keys = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
@@ -95,10 +94,8 @@ public class WidgetTasbeehProvider extends AppWidgetProvider {
             rv.setTextViewText(R.id.wt_date, dateLine);
             rv.setTextViewText(R.id.wt_next, "اگلی: " + nextUr);
 
-            // Top bar opens app
             rv.setOnClickPendingIntent(R.id.wt_top_bar, WidgetHelper.createSecuredActionIntent(context, 5000 + appWidgetId, "open_home", ""));
 
-            // Horizontal 5 prayer times
             for (int idx = 0; idx < keys.length; idx++) {
                 String k = keys[idx];
                 String tVal = times != null ? times.optString(k, defTimes[idx]) : defTimes[idx];
@@ -116,7 +113,6 @@ public class WidgetTasbeehProvider extends AppWidgetProvider {
                 }
             }
 
-            // State 1 counts & buttons
             rv.setTextViewText(R.id.wt_cnt_kalima, String.valueOf(kCount));
             rv.setTextViewText(R.id.wt_cnt_durood, String.valueOf(dCount));
             rv.setTextViewText(R.id.wt_cnt_istighfar, String.valueOf(iCount));

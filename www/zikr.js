@@ -430,12 +430,12 @@
           const hasHizb = list.some(x => x.mode === 'hizb' || x.id === 'wz_hizb_azam');
           if (!hasHizb && localStorage.getItem(KEY_HIZB_REMOVED) !== '1') {
             list.push(normalizeCategory(DEFAULT_HIZB_ITEM, list.length));
-            try { localStorage.setItem(KEY_MASTER_WAZAIF, JSON.stringify(list)); }
+            try { localStorage.setItem(KEY_MASTER_WAZAIF, JSON.stringify(list)); } catch (e2) {}
+          }
           const hasZaad = list.some(x => x.mode === 'zaad' || x.id === 'wz_zaad_momin');
           if (!hasZaad && localStorage.getItem(KEY_ZAAD_REMOVED) !== '1') {
             list.push(normalizeCategory(DEFAULT_ZAAD_ITEM, list.length));
             try { localStorage.setItem(KEY_MASTER_WAZAIF, JSON.stringify(list)); } catch (e3) {}
-          } catch (e2) {}
           }
           return list;
         }
@@ -2474,9 +2474,9 @@
           const list = readMasterItems();
           if (list.length <= 1) { notify('کم از کم ایک مرکزی خانہ موجود رہنا ضروری ہے'); return; }
           if (cat.mode === 'hizb' || cat.id === 'wz_hizb_azam') {
-            try { localStorage.setItem(KEY_HIZB_REMOVED, '1'); }
-          if (cat.mode === 'zaad' || cat.id === 'wz_zaad_momin') { try { localStorage.setItem(KEY_ZAAD_REMOVED, '1'); } catch (e) {} } catch (e) {}
+            try { localStorage.setItem(KEY_HIZB_REMOVED, '1'); } catch (e) {}
           }
+          if (cat.mode === 'zaad' || cat.id === 'wz_zaad_momin') { try { localStorage.setItem(KEY_ZAAD_REMOVED, '1'); } catch (e) {} }
           writeMasterItems(list.filter(x => x.id !== modalEditId));
         } else {
           writePersonalItems(readPersonalItems().filter(x => x.id !== modalEditId));
