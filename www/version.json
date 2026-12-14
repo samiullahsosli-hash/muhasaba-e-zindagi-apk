@@ -1,1 +1,1 @@
-{"version":"2.7.0","title":"Phase 2: Welcome, 5-Tier Roles, Helpline, About & Certificates","notes":"Added welcome screen, general/special flows, developer/special/general admin hierarchy, two-way helpline, role-based about, and 3-language certificates"}
+{"version":"2.8.0","title":"Phase 2 Final: Mihrab Welcome, Second-Launch Lock, 3-Field ID & 5-Tier Roles","notes":"Complete Phase 2 with Mihrab welcome, second-launch biometric/password lock + switch account, 3-field ID login with collision guard, developer-only preview, helpline, about & 3-language certificates"}
