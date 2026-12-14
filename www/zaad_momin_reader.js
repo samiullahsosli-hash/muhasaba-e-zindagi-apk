@@ -1,13 +1,9 @@
 /* =====================================================================
-   زادِ مومن — مکمل صفحہ بہ صفحہ کتاب ریڈر (وظائف سیکشن کے اندر)
-   - ۴۲۴ صاف و واضح صفحات (سرورق + ۴۲۳ کتابی صفحات)
-   - خوبصورت سلائیڈ انداز میں صفحہ پلٹنا (Swipe + پچھلا/اگلا بٹن)
-   - نیچے صفحات کی مکمل بار لکیر (Slider Scrubber)
-   - قرآن صفحہ کی طرز پر زوم (− / + اور ڈبل ٹیپ / پنچ زوم)
-   - صفحہ نمبر سے براہِ راست رسائی + فہرستِ مضامین + بک مارک + آخری صفحہ یادداشت
+   زادِ مومن — مکمل صفحہ بہ صفحہ کتاب ریڈر (قرآن کی طرز پر آہستہ ورق پلٹنا + پنچ زوم)
    ===================================================================== */
 (function () {
-  if (window.__MUHASABA_ZAAD_MOMIN_LOADED__) return;
+  if (window.__MUHASABA_ZAAD_MOMIN_V2_LOADED__) return;
+  window.__MUHASABA_ZAAD_MOMIN_V2_LOADED__ = true;
   window.__MUHASABA_ZAAD_MOMIN_LOADED__ = true;
 
   const TOTAL_BOOK_PAGES = 423; // 0 = سرورق (p001.webp), 1..423 = کتابی صفحات (p002..p424.webp)
@@ -49,52 +45,28 @@
     { page: 411, title: 'شجرہ پیرانِ چشت اہلِ بہشت' }
   ];
 
-  /* ========= انداز (CSS) ========= */
+  /* پرانا الگ بینر کارڈ ہٹا دیں (اب زادِ مومن وظائف کے عام ڈبوں میں شامل ہے) */
+  const oldBanner = document.getElementById('wazaif-zaad-momin-card');
+  if (oldBanner) oldBanner.remove();
+
   const oldSt = document.getElementById('zaad-momin-styles');
   if (oldSt) oldSt.remove();
   const st = document.createElement('style');
   st.id = 'zaad-momin-styles';
   st.textContent = `
-    /* وظائف والے خانے میں «زادِ مومن» کا نمایاں کارڈ */
-    .zm-entry-card {
-      background: linear-gradient(135deg, #0D4B2E 0%, #13613C 65%, #0A3C24 100%);
-      border: 1.4px solid #D9C077;
-      border-bottom: 3.5px solid #C59B38;
-      border-radius: 17px;
-      padding: 13px 14px;
-      color: #FFFFFF;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 11px;
-      margin: 8px 0 10px;
-      box-shadow: 0 6px 18px rgba(10, 52, 32, 0.18);
-      grid-column: 1 / -1;
-      width: 100%;
-      box-sizing: border-box;
-      text-align: right;
+    #wazaif-zaad-momin-card { display: none !important; }
+
+    @keyframes zmTurnForward {
+      0%   { transform: rotateY(0deg); opacity: 1; }
+      70%  { opacity: 0.96; }
+      100% { transform: rotateY(88deg); opacity: 0.22; }
     }
-    .zm-entry-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
-    .zm-entry-ico {
-      width: 44px; height: 44px; border-radius: 13px;
-      background: rgba(244, 222, 158, 0.18);
-      border: 1.2px solid rgba(244, 222, 158, 0.65);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px; flex-shrink: 0;
-    }
-    .zm-entry-title {
-      font-size: 16px; font-weight: 800; color: #FDF5DF; line-height: 1.3;
-    }
-    .zm-entry-sub {
-      font-size: 11.5px; color: rgba(255, 250, 235, 0.88); margin-top: 2px; line-height: 1.45;
-    }
-    .zm-entry-pill {
-      background: #E6CB7C; color: #102B1D; font-size: 11.5px; font-weight: 800;
-      padding: 5px 11px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    @keyframes zmTurnBackward {
+      0%   { transform: rotateY(88deg); opacity: 0.28; }
+      30%  { opacity: 0.96; }
+      100% { transform: rotateY(0deg); opacity: 1; }
     }
 
-    /* مکمل کتاب ریڈر اسکرین */
     #zaad-momin-screen {
       position: fixed;
       inset: 0;
@@ -107,10 +79,10 @@
       overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     #zaad-momin-screen.hidden { display: none !important; }
 
-    /* اوپری سبز و سنہری بار */
     .zm-top-bar {
       background: linear-gradient(180deg, #0D4B2E 0%, #093922 100%);
       border-bottom: 1.5px solid rgba(230, 203, 124, 0.65);
@@ -135,68 +107,97 @@
       background: rgba(255, 252, 240, 0.14);
       color: #FDF5DF;
     }
-    .zm-top-center {
-      text-align: center; min-width: 0; flex: 1;
-    }
+    .zm-top-center { text-align: center; min-width: 0; flex: 1; }
     .zm-top-title {
       font-family: 'GandharaSuls', 'Noto Nastaliq Urdu', 'IBM Plex Sans Arabic', sans-serif;
       font-size: 20px; font-weight: 700; color: #F5DF96; line-height: 1.25;
     }
-    .zm-top-sub {
-      font-size: 10px; color: rgba(253, 245, 223, 0.82); margin-top: 1px;
-    }
+    .zm-top-sub { font-size: 10px; color: rgba(253, 245, 223, 0.82); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* وسطی صفحہ ویو پورٹ (سلائیڈ اور زوم کے ساتھ) */
+    /* قرآن و حزب الاعظم کی طرز پر مصحف فریم، سلو موشن ورق پلٹنا اور ہموار پنچ زوم */
     .zm-stage {
       flex: 1;
       position: relative;
-      overflow: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow: hidden;
       background: #0D3E26;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
-      padding: 8px 6px;
-      touch-action: pan-y pinch-zoom;
-    }
-    .zm-stage.zoomed {
-      align-items: flex-start;
-      justify-content: flex-start;
-      touch-action: pan-x pan-y pinch-zoom;
+      padding: 8px 8px;
+      perspective: 1400px;
+      touch-action: none;
     }
     .zm-page-frame {
       position: relative;
-      background: #FFFFFF;
-      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 100%;
+      background: #FCFBF7;
+      border-radius: 14px;
+      border: 2.2px solid #D8B968;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
-      border: 1.5px solid rgba(230, 203, 124, 0.55);
+      padding: 6px;
       overflow: hidden;
-      margin: auto;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-      will-change: transform, opacity;
-      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
     }
-    .zm-page-frame.dragging { transition: none !important; }
     .zm-page-img {
       display: block;
       width: 100%;
-      height: auto;
+      max-height: calc(100vh - 188px);
+      object-fit: contain;
       background: #FFFFFF;
+      border-radius: 6px;
+      transform-origin: center center;
+      will-change: transform;
       pointer-events: none;
       -webkit-user-drag: none;
     }
-    /* کاغذ کے موڈز (سفید / سیپیا / رات موڈ) */
-    #zaad-momin-screen[data-paper="sepia"] .zm-page-img {
+    .zm-flip-leaf {
+      position: absolute;
+      inset: 6px;
+      z-index: 8;
+      border-radius: 6px;
+      overflow: hidden;
+      pointer-events: none;
+      transform-origin: right center;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+      box-shadow: -8px 0 22px rgba(0, 0, 0, 0.28);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zm-flip-leaf img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .zm-flip-shadow {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.14) 30%, rgba(0,0,0,0.04) 75%, rgba(0,0,0,0.28) 100%);
+      pointer-events: none;
+    }
+    .zm-flip-leaf.forward {
+      animation: zmTurnForward 0.65s cubic-bezier(0.28, 0.72, 0.12, 1) forwards;
+    }
+    .zm-flip-leaf.backward {
+      animation: zmTurnBackward 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #zaad-momin-screen[data-paper="sepia"] .zm-page-img,
+    #zaad-momin-screen[data-paper="sepia"] .zm-flip-leaf img {
       filter: sepia(0.28) contrast(1.06) brightness(0.97);
     }
-    #zaad-momin-screen[data-paper="night"] .zm-stage {
-      background: #08120D;
-    }
-    #zaad-momin-screen[data-paper="night"] .zm-page-frame {
-      background: #141816;
-      border-color: #2D4A3A;
-    }
-    #zaad-momin-screen[data-paper="night"] .zm-page-img {
+    #zaad-momin-screen[data-paper="night"] .zm-stage { background: #08120D; }
+    #zaad-momin-screen[data-paper="night"] .zm-page-frame { background: #141816; border-color: #2D4A3A; }
+    #zaad-momin-screen[data-paper="night"] .zm-page-img,
+    #zaad-momin-screen[data-paper="night"] .zm-flip-leaf img {
       filter: invert(0.92) contrast(1.08);
     }
 
@@ -206,7 +207,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.86);
       color: #0F5132;
       font-size: 13.5px;
       font-weight: 800;
@@ -214,7 +215,6 @@
     }
     .zm-loader.hidden { display: none !important; }
 
-    /* نچلا کنٹرول ڈاک (پچھلا / صفحہ نمبر / زوم / اگلا + بار لکیر سلائیڈر) */
     .zm-bottom-dock {
       background: linear-gradient(180deg, #0B4128 0%, #072C1A 100%);
       border-top: 1.5px solid rgba(230, 203, 124, 0.65);
@@ -274,43 +274,21 @@
     }
     .zm-zoom-lbl {
       font-size: 11px; font-weight: 800; color: #F5DF96; min-width: 34px; text-align: center;
-      direction: ltr;
+      direction: ltr; cursor: pointer;
     }
-
-    /* صفحات کی بار لکیر (Slider Bar) */
-    .zm-slider-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 2px 2px 0;
-    }
-    .zm-slider-edge {
-      font-size: 10.5px; font-weight: 800; color: rgba(245, 223, 150, 0.88);
-      min-width: 24px; text-align: center;
-    }
+    .zm-slider-wrap { display: flex; align-items: center; gap: 8px; padding: 2px 2px 0; }
+    .zm-slider-edge { font-size: 10.5px; font-weight: 800; color: rgba(245, 223, 150, 0.88); min-width: 24px; text-align: center; }
     .zm-range {
-      flex: 1;
-      -webkit-appearance: none;
-      appearance: none;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      outline: none;
-      direction: rtl;
+      flex: 1; -webkit-appearance: none; appearance: none;
+      height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.22);
+      outline: none; direction: rtl;
     }
     .zm-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #E6CB7C;
-      border: 2.5px solid #0B3A23;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #E6CB7C; border: 2.5px solid #0B3A23;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); cursor: pointer;
     }
-
-    /* صفحہ نمبر و فہرست موڈل */
     .zm-modal-backdrop {
       position: fixed; inset: 0; z-index: 280;
       background: rgba(5, 22, 13, 0.65); backdrop-filter: blur(3px);
@@ -341,7 +319,6 @@
   `;
   document.head.appendChild(st);
 
-  /* ========= ریڈر اسکرین DOM ========= */
   ['zaad-momin-screen', 'zaad-momin-modal'].forEach(id => {
     const old = document.getElementById(id);
     if (old) old.remove();
@@ -361,21 +338,18 @@
   document.body.appendChild(zmModal);
 
   let currentPage = Math.max(0, Math.min(TOTAL_BOOK_PAGES, parseInt(localStorage.getItem(KEY_LAST_PAGE) || '0', 10) || 0));
-  let zoomPct = 100;
+  let zmZoom = 1;
+  let zmPanX = 0;
+  let zmPanY = 0;
+  let zmIsFlipping = false;
   const preloadCache = {};
 
   function getFileName(bookPage) {
     const fileIdx = Math.max(1, Math.min(TOTAL_BOOK_PAGES + 1, bookPage + 1));
     return 'p' + String(fileIdx).padStart(3, '0') + '.webp';
   }
-
-  function getLocalUrl(bookPage) {
-    return 'zaad_momin_pages/' + getFileName(bookPage);
-  }
-
-  function getFallbackUrl(bookPage) {
-    return FALLBACK_CDN + getFileName(bookPage);
-  }
+  function getLocalUrl(bookPage) { return 'zaad_momin_pages/' + getFileName(bookPage); }
+  function getFallbackUrl(bookPage) { return FALLBACK_CDN + getFileName(bookPage); }
 
   function preloadAround(pg) {
     [pg + 1, pg + 2, pg - 1].forEach(n => {
@@ -396,9 +370,32 @@
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
+  function saveBookmarks(arr) { localStorage.setItem(KEY_BOOKMARKS, JSON.stringify(arr)); }
 
-  function saveBookmarks(arr) {
-    localStorage.setItem(KEY_BOOKMARKS, JSON.stringify(arr));
+  function applyZoomTransform() {
+    const img = document.getElementById('zm-page-img');
+    const zLbl = document.getElementById('zm-zoom-lbl');
+    if (img) {
+      img.style.transform = `translate3d(${zmPanX}px, ${zmPanY}px, 0) scale(${zmZoom})`;
+    }
+    if (zLbl) zLbl.textContent = Math.round(zmZoom * 100) + '%';
+  }
+
+  function resetZoom() {
+    zmZoom = 1;
+    zmPanX = 0;
+    zmPanY = 0;
+    applyZoomTransform();
+  }
+
+  function clampPan() {
+    const img = document.getElementById('zm-page-img');
+    if (!img || zmZoom <= 1.01) { zmPanX = 0; zmPanY = 0; return; }
+    const rect = img.getBoundingClientRect();
+    const maxX = Math.max(70, rect.width * 0.45);
+    const maxY = Math.max(70, rect.height * 0.45);
+    zmPanX = Math.max(-maxX, Math.min(maxX, zmPanX));
+    zmPanY = Math.max(-maxY, Math.min(maxY, zmPanY));
   }
 
   function buildReaderShell() {
@@ -416,10 +413,10 @@
         </div>
       </div>
 
-      <div id="zm-stage" class="zm-stage">
-        <div id="zm-page-frame" class="zm-page-frame">
-          <div id="zm-loader" class="zm-loader">صفحہ لوڈ ہو رہا ہے...</div>
-          <img id="zm-page-img" class="zm-page-img" alt="زادِ مومن" />
+      <div id="zm-stage" class="zm-stage" oncontextmenu="return false">
+        <div id="zm-page-frame" class="zm-page-frame" oncontextmenu="return false">
+          <div id="zm-loader" class="zm-loader hidden">صفحہ لوڈ ہو رہا ہے...</div>
+          <img id="zm-page-img" class="zm-page-img" alt="زادِ مومن" draggable="false" />
         </div>
       </div>
 
@@ -428,9 +425,9 @@
           <button type="button" id="zm-prev-btn" class="zm-nav-btn" onclick="ZaadMominModule.prevPage()">پچھلا &#8594;</button>
           <button type="button" id="zm-page-pill" class="zm-page-pill" onclick="ZaadMominModule.openJumpModal()">صفحہ ۱ / ۴۲۳</button>
           <div class="zm-zoom-group">
-            <button type="button" class="zm-zoom-btn" onclick="ZaadMominModule.adjustZoom(-20)" title="چھوٹا کریں">−</button>
-            <span id="zm-zoom-lbl" class="zm-zoom-lbl">100%</span>
-            <button type="button" class="zm-zoom-btn" onclick="ZaadMominModule.adjustZoom(20)" title="بڑا کریں">+</button>
+            <button type="button" class="zm-zoom-btn" onclick="ZaadMominModule.adjustZoom(-25)" title="چھوٹا کریں">−</button>
+            <span id="zm-zoom-lbl" class="zm-zoom-lbl" onclick="ZaadMominModule.resetZoomView()">100%</span>
+            <button type="button" class="zm-zoom-btn" onclick="ZaadMominModule.adjustZoom(25)" title="بڑا کریں">+</button>
           </div>
           <button type="button" id="zm-next-btn" class="zm-nav-btn" onclick="ZaadMominModule.nextPage()">&#8592; اگلا</button>
         </div>
@@ -449,12 +446,12 @@
       slider.addEventListener('input', function () {
         const val = parseInt(this.value, 10) || 0;
         const pill = document.getElementById('zm-page-pill');
-        var __zmTxt = (val === 0) ? 'سرورق' : ('صفحہ ' + toUr(val) + ' / ' + toUr(TOTAL_BOOK_PAGES)); if (pill && pill.textContent !== __zmTxt) pill.textContent = __zmTxt;
+        if (pill) pill.textContent = (val === 0) ? 'سرورق' : ('صفحہ ' + toUr(val) + ' / ' + toUr(TOTAL_BOOK_PAGES));
         updateSliderTrackBg(val);
       });
       slider.addEventListener('change', function () {
         const val = parseInt(this.value, 10) || 0;
-        goToPage(val, 0);
+        turnPageSmooth(val, false);
       });
     }
   }
@@ -466,19 +463,6 @@
     slider.style.background = `linear-gradient(to left, #E6CB7C 0%, #E6CB7C ${pct}%, rgba(255,255,255,0.22) ${pct}%, rgba(255,255,255,0.22) 100%)`;
   }
 
-  function applyZoomUI() {
-    const stage = document.getElementById('zm-stage');
-    const frame = document.getElementById('zm-page-frame');
-    const zLbl = document.getElementById('zm-zoom-lbl');
-    if (!stage || !frame) return;
-    const baseW = Math.min(window.innerWidth - 14, 520);
-    const targetW = Math.round((baseW * zoomPct) / 100);
-    frame.style.width = targetW + 'px';
-    frame.style.maxWidth = zoomPct > 100 ? 'none' : '100%';
-    stage.classList.toggle('zoomed', zoomPct > 100);
-    if (zLbl) zLbl.textContent = zoomPct + '%';
-  }
-
   function updateHeaderAndDock() {
     const pill = document.getElementById('zm-page-pill');
     const sub = document.getElementById('zm-top-sub');
@@ -488,7 +472,7 @@
     const bmBtn = document.getElementById('zm-bm-btn');
     const modeBtn = document.getElementById('zm-mode-btn');
 
-    var __zmTxt = currentPage === 0 ? 'سرورق • صفحہ نمبر' : ('صفحہ ' + toUr(currentPage) + ' / ' + toUr(TOTAL_BOOK_PAGES)); if (pill && pill.textContent !== __zmTxt) pill.textContent = __zmTxt;
+    if (pill) pill.textContent = currentPage === 0 ? 'سرورق • صفحہ نمبر' : ('صفحہ ' + toUr(currentPage) + ' / ' + toUr(TOTAL_BOOK_PAGES));
     if (sub) {
       let chTitle = 'صفحہ بہ صفحہ • مطالعہ';
       for (let i = TOC_CHAPTERS.length - 1; i >= 0; i--) {
@@ -502,189 +486,216 @@
     }
     if (prevBtn) prevBtn.disabled = currentPage <= 0;
     if (nextBtn) nextBtn.disabled = currentPage >= TOTAL_BOOK_PAGES;
-    if (bmBtn) {
-      const bms = loadBookmarks();
-      bmBtn.textContent = bms.includes(currentPage) ? '★' : '☆';
-    }
+    if (bmBtn) bmBtn.textContent = loadBookmarks().includes(currentPage) ? '★' : '☆';
     if (modeBtn) {
       const pm = zmScr.dataset.paper || 'white';
       modeBtn.textContent = pm === 'night' ? '🌙' : (pm === 'sepia' ? '📜' : '☀️');
     }
   }
 
-  /* slideDir: +1 = اگلا صفحہ (اردو کتاب: بائیں سے داخل)، -1 = پچھلا صفحہ (دائیں سے داخل)، 0 = سیدھا */
-  function goToPage(targetPage, slideDir) {
+  function loadImageWithFallback(pageNum, callback) {
+    const pre = new Image();
+    let done = false;
+    const finish = (srcUrl) => {
+      if (done) return;
+      done = true;
+      callback(srcUrl);
+    };
+    pre.onload = () => finish(pre.src);
+    pre.onerror = () => {
+      if (!pre.dataset.fb) {
+        pre.dataset.fb = '1';
+        pre.src = getFallbackUrl(pageNum);
+      } else {
+        finish(getLocalUrl(pageNum));
+      }
+    };
+    pre.src = getLocalUrl(pageNum);
+    setTimeout(() => finish(pre.src || getLocalUrl(pageNum)), 240);
+  }
+
+  /* قرآن کی طرز پر آہستہ (سلو موشن) 3D ورق پلٹنا */
+  function turnPageSmooth(targetPage, animateFlip) {
     const nextP = Math.max(0, Math.min(TOTAL_BOOK_PAGES, Number(targetPage) || 0));
     const frame = document.getElementById('zm-page-frame');
-    const img = document.getElementById('zm-page-img');
+    const baseImg = document.getElementById('zm-page-img');
     const loader = document.getElementById('zm-loader');
-    const stage = document.getElementById('zm-stage');
-    if (!frame || !img) return;
+    if (!frame || !baseImg) return;
 
-    currentPage = nextP;
-    localStorage.setItem(KEY_LAST_PAGE, String(currentPage));
-    updateHeaderAndDock();
-    applyZoomUI();
+    if (zmIsFlipping) return;
+    const oldPage = currentPage;
+    const oldSrc = baseImg.getAttribute('src') || '';
+    const shouldFlip = animateFlip && oldSrc && nextP !== oldPage;
 
-    const loadNewImage = () => {
+    resetZoom();
+
+    if (!shouldFlip) {
+      currentPage = nextP;
+      localStorage.setItem(KEY_LAST_PAGE, String(currentPage));
+      updateHeaderAndDock();
       if (loader) loader.classList.remove('hidden');
-      img.dataset.triedFb = '0';
-      img.onload = () => {
-        if (loader) loader.classList.add('hidden');
-        if (stage) stage.scrollTop = 0;
-      };
-      img.onerror = () => {
-        if (img.dataset.triedFb === '0') {
-          img.dataset.triedFb = '1';
-          img.src = getFallbackUrl(currentPage);
+      baseImg.dataset.triedFb = '0';
+      baseImg.onload = () => { if (loader) loader.classList.add('hidden'); };
+      baseImg.onerror = () => {
+        if (baseImg.dataset.triedFb === '0') {
+          baseImg.dataset.triedFb = '1';
+          baseImg.src = getFallbackUrl(currentPage);
         } else if (loader) {
-          loader.textContent = 'صفحہ دستیاب نہیں (انٹرنیٹ یا آف لائن فائلیں چیک کریں)';
+          loader.textContent = 'صفحہ دستیاب نہیں';
         }
       };
-      img.src = getLocalUrl(currentPage);
+      baseImg.src = getLocalUrl(currentPage);
       preloadAround(currentPage);
-    };
-
-    if (slideDir && slideDir !== 0) {
-      // خوبصورت سلائیڈ اینیمیشن
-      const exitX = slideDir > 0 ? '42%' : '-42%';
-      const enterX = slideDir > 0 ? '-42%' : '42%';
-      frame.style.transform = `translateX(${exitX})`;
-      frame.style.opacity = '0.15';
-      setTimeout(() => {
-        frame.classList.add('dragging');
-        frame.style.transform = `translateX(${enterX})`;
-        loadNewImage();
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            frame.classList.remove('dragging');
-            frame.style.transform = 'translateX(0)';
-            frame.style.opacity = '1';
-          });
-        });
-      }, 130);
-    } else {
-      frame.style.transform = 'translateX(0)';
-      frame.style.opacity = '1';
-      loadNewImage();
+      return;
     }
+
+    zmIsFlipping = true;
+    const direction = nextP > oldPage ? 'forward' : 'backward';
+
+    loadImageWithFallback(nextP, (resolvedNewSrc) => {
+      currentPage = nextP;
+      localStorage.setItem(KEY_LAST_PAGE, String(currentPage));
+      updateHeaderAndDock();
+
+      const prevLeaf = frame.querySelector('.zm-flip-leaf');
+      if (prevLeaf) prevLeaf.remove();
+
+      const leaf = document.createElement('div');
+      leaf.className = 'zm-flip-leaf ' + direction;
+
+      if (direction === 'forward') {
+        baseImg.src = resolvedNewSrc;
+        leaf.innerHTML = `<img src="${oldSrc}" alt="" /><div class="zm-flip-shadow"></div>`;
+        frame.appendChild(leaf);
+      } else {
+        leaf.innerHTML = `<img src="${resolvedNewSrc}" alt="" /><div class="zm-flip-shadow"></div>`;
+        frame.appendChild(leaf);
+      }
+
+      setTimeout(() => {
+        if (direction === 'backward') {
+          baseImg.src = resolvedNewSrc;
+        }
+        leaf.remove();
+        zmIsFlipping = false;
+        preloadAround(currentPage);
+      }, 660);
+    });
   }
 
-  /* انگلی سے سلائیڈ کر کے صفحہ پلٹنا + ڈبل ٹیپ زوم + دو انگلیوں سے پنچ زوم */
+  /* ہاتھ سے ورق پلٹنا (Swipe) + دو انگلیوں سے زوم (Pinch) + ڈبل ٹیپ زوم + کھسکانا (Pan) */
   function bindStageGestures() {
     const stage = document.getElementById('zm-stage');
-    const frame = document.getElementById('zm-page-frame');
-    if (!stage || !frame) return;
+    if (!stage || stage.dataset.zmBound === '1') return;
+    stage.dataset.zmBound = '1';
 
-    let startX = 0, startY = 0, dx = 0, dy = 0, isSwiping = false;
-    let pinchStartDist = 0, pinchStartZoom = 100;
-    let lastTapTs = 0;
+    let pinchStartDist = 0, pinchStartZoom = 1;
+    let dragStartX = 0, dragStartY = 0, panStartX = 0, panStartY = 0;
+    let swipeStartX = 0, swipeStartY = 0;
+    let isDragging = false, lastTapTs = 0;
 
-    stage.addEventListener('touchstart', e => {
+    const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+    stage.addEventListener('touchstart', (e) => {
       if (e.touches.length === 2) {
-        isSwiping = false;
-        const a = e.touches[0], b = e.touches[1];
-        pinchStartDist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1;
-        pinchStartZoom = zoomPct;
-        return;
-      }
-      if (e.touches.length === 1) {
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        dx = 0; dy = 0;
-        isSwiping = (zoomPct <= 105);
-        if (isSwiping) frame.classList.add('dragging');
-      }
-    }, { passive: true });
-
-    stage.addEventListener('touchmove', e => {
-      if (e.touches.length === 2 && pinchStartDist > 0) {
-        const a = e.touches[0], b = e.touches[1];
-        const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-        const nextZ = Math.round((pinchStartZoom * (dist / pinchStartDist)) / 10) * 10;
-        zoomPct = Math.max(80, Math.min(240, nextZ));
-        applyZoomUI();
-        return;
-      }
-      if (!isSwiping || e.touches.length !== 1) return;
-      dx = e.touches[0].clientX - startX;
-      dy = e.touches[0].clientY - startY;
-      if (Math.abs(dy) > Math.abs(dx) * 1.25 && Math.abs(dx) < 20) {
-        isSwiping = false;
-        frame.classList.remove('dragging');
-        frame.style.transform = 'translateX(0)';
-        return;
-      }
-      if (Math.abs(dx) > 10) {
-        frame.style.transform = `translateX(${dx * 0.45}px)`;
-      }
-    }, { passive: true });
-
-    stage.addEventListener('touchend', e => {
-      if (pinchStartDist > 0 && e.touches.length < 2) {
-        pinchStartDist = 0;
-        return;
-      }
-      frame.classList.remove('dragging');
-      if (isSwiping && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
-        // اردو کتاب (دائیں سے بائیں): بائیں سے دائیں کھسکانے پر اگلا صفحہ، دائیں سے بائیں پر پچھلا صفحہ
-        if (dx > 0) {
-          if (currentPage < TOTAL_BOOK_PAGES) goToPage(currentPage + 1, 1);
-          else { frame.style.transform = 'translateX(0)'; notify('یہ کتاب کا آخری صفحہ ہے۔'); }
-        } else {
-          if (currentPage > 0) goToPage(currentPage - 1, -1);
-          else { frame.style.transform = 'translateX(0)'; notify('یہ کتاب کا پہلا صفحہ ہے۔'); }
+        pinchStartDist = touchDist(e.touches[0], e.touches[1]) || 1;
+        pinchStartZoom = zmZoom;
+        isDragging = false;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapTs < 280) {
+          if (zmZoom > 1.1) resetZoom();
+          else { zmZoom = 2.0; zmPanX = 0; zmPanY = 0; applyZoomTransform(); }
+          lastTapTs = 0;
+          return;
         }
-      } else {
-        frame.style.transform = 'translateX(0)';
-        // ڈبل ٹیپ سے زوم 100% <-> 160%
-        if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
-          const now = Date.now();
-          if (now - lastTapTs < 290) {
-            zoomPct = (zoomPct <= 110) ? 160 : 100;
-            applyZoomUI();
-            lastTapTs = 0;
-          } else {
-            lastTapTs = now;
+        lastTapTs = now;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+        dragStartX = e.touches[0].clientX;
+        dragStartY = e.touches[0].clientY;
+        panStartX = zmPanX;
+        panStartY = zmPanY;
+        isDragging = true;
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const curDist = touchDist(e.touches[0], e.touches[1]);
+        zmZoom = Math.max(1, Math.min(3.5, pinchStartZoom * (curDist / pinchStartDist)));
+        clampPan();
+        applyZoomTransform();
+      } else if (e.touches.length === 1 && isDragging && zmZoom > 1.02) {
+        e.preventDefault();
+        zmPanX = panStartX + (e.touches[0].clientX - dragStartX);
+        zmPanY = panStartY + (e.touches[0].clientY - dragStartY);
+        clampPan();
+        applyZoomTransform();
+      }
+    }, { passive: false });
+
+    stage.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) {
+        if (isDragging && zmZoom <= 1.02 && e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - swipeStartX;
+          const dy = e.changedTouches[0].clientY - swipeStartY;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            if (dx > 0) ZaadMominModule.nextPage();
+            else ZaadMominModule.prevPage();
           }
         }
+        pinchStartDist = 0;
+        isDragging = false;
       }
-      isSwiping = false;
-      dx = 0; dy = 0;
     }, { passive: true });
+
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      ZaadMominModule.adjustZoom(e.deltaY < 0 ? 20 : -20);
+    }, { passive: false });
+
+    stage.addEventListener('dblclick', () => {
+      if (zmZoom > 1.1) resetZoom();
+      else { zmZoom = 2.0; zmPanX = 0; zmPanY = 0; applyZoomTransform(); }
+    });
   }
 
-  /* ========= عوامی ماڈیول API ========= */
   window.ZaadMominModule = {
     open(startPage) {
       if (!zmScr.innerHTML.trim()) buildReaderShell();
       zmScr.classList.remove('hidden');
       const target = (typeof startPage === 'number') ? startPage : currentPage;
-      goToPage(target, 0);
+      turnPageSmooth(target, false);
     },
     close() {
       zmModal.classList.add('hidden');
       zmScr.classList.add('hidden');
+      resetZoom();
     },
     nextPage() {
-      if (currentPage < TOTAL_BOOK_PAGES) goToPage(currentPage + 1, 1);
+      if (currentPage < TOTAL_BOOK_PAGES) turnPageSmooth(currentPage + 1, true);
       else notify('یہ کتاب کا آخری صفحہ ہے۔');
     },
     prevPage() {
-      if (currentPage > 0) goToPage(currentPage - 1, -1);
+      if (currentPage > 0) turnPageSmooth(currentPage - 1, true);
       else notify('یہ کتاب کا پہلا صفحہ ہے۔');
     },
-    adjustZoom(delta) {
-      zoomPct = Math.max(80, Math.min(240, zoomPct + delta));
-      applyZoomUI();
+    adjustZoom(deltaPct) {
+      zmZoom = Math.max(1, Math.min(3.5, Number((zmZoom + deltaPct / 100).toFixed(2))));
+      if (zmZoom <= 1.01) { resetZoom(); return; }
+      clampPan();
+      applyZoomTransform();
     },
+    resetZoomView() { resetZoom(); },
     cyclePaperMode() {
       const cur = zmScr.dataset.paper || 'white';
       const next = cur === 'white' ? 'sepia' : (cur === 'sepia' ? 'night' : 'white');
       zmScr.dataset.paper = next;
       localStorage.setItem(KEY_PAPER_MODE, next);
       updateHeaderAndDock();
-      notify(next === 'night' ? 'رات کا موڈ (Night Mode)' : (next === 'sepia' ? 'ہلکا کریم کاغذ (Sepia)' : 'صاف سفید کاغذ'));
+      notify(next === 'night' ? 'رات کا موڈ' : (next === 'sepia' ? 'ہلکا کریم کاغذ' : 'صاف سفید کاغذ'));
     },
     toggleBookmark() {
       const bms = loadBookmarks();
@@ -710,11 +721,11 @@
           <button type="button" class="zm-top-btn" style="padding:4px 10px;" onclick="document.getElementById('zaad-momin-modal').classList.add('hidden')">بند</button>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <input id="zm-jump-inp" type="text" inputmode="numeric" placeholder="صفحہ نمبر لکھیں (مثلاً 200 یا ۲۰۰)" value="${currentPage || ''}" style="flex:1; padding:10px 12px; border-radius:12px; border:1.4px solid #C2D6CA; font-family:inherit; font-size:15px; font-weight:800; text-align:center;" onkeydown="if(event.key==='Enter'){ZaadMominModule.submitJump();}" />
+          <input id="zm-jump-inp" type="text" inputmode="numeric" placeholder="صفحہ نمبر لکھیں (مثلاً 200)" value="${currentPage || ''}" style="flex:1; padding:10px 12px; border-radius:12px; border:1.4px solid #C2D6CA; font-family:inherit; font-size:15px; font-weight:800; text-align:center;" onkeydown="if(event.key==='Enter'){ZaadMominModule.submitJump();}" />
           <button type="button" class="btn-primary" style="padding:10px 16px;" onclick="ZaadMominModule.submitJump()">کھولیں</button>
         </div>
         ${bms.length ? `
-          <div style="font-size:12.5px; font-weight:800; color:#0F5132; margin-top:4px;">★ محفوظ شدہ نشانات (Bookmarks)</div>
+          <div style="font-size:12.5px; font-weight:800; color:#0F5132; margin-top:4px;">★ محفوظ شدہ نشانات</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             ${bms.map(p => `<button type="button" class="zm-top-btn" onclick="ZaadMominModule.jumpTo(${p})">${p === 0 ? 'سرورق' : ('صفحہ ' + toUr(p))}</button>`).join('')}
           </div>` : ''}
@@ -758,74 +769,10 @@
     },
     jumpTo(pg) {
       zmModal.classList.add('hidden');
-      goToPage(pg, 0);
+      turnPageSmooth(pg, false);
     }
   };
 
-  /* ========= وظائف والے خانے میں «زادِ مومن» کارڈ خودکار شامل کرنا ========= */
-  function createZaadCardElement() {
-    const card = document.createElement('div');
-    card.id = 'wazaif-zaad-momin-card';
-    card.className = 'zm-entry-card';
-    const savedPg = parseInt(localStorage.getItem(KEY_LAST_PAGE) || '0', 10) || 0;
-    const progTxt = savedPg > 0 ? ('آخری صفحہ: ' + toUr(savedPg)) : '۴۲۳ صفحات';
-    card.innerHTML = `
-      <div class="zm-entry-left">
-        <div class="zm-entry-ico">📖</div>
-        <div style="min-width:0; flex:1;">
-          <div class="zm-entry-title">زادِ مومن (مکمل کتاب)</div>
-          <div class="zm-entry-sub">مناجاتِ مقبول، منزل، چہل درود، مسنون سنتیں و دعائیں</div>
-        </div>
-      </div>
-      <span class="zm-entry-pill">${progTxt}</span>
-    `;
-    card.onclick = function (e) {
-      e.stopPropagation();
-      ZaadMominModule.open();
-    };
-    return card;
-  }
-
-  function findWazaifScreen() {
-    const byId = document.getElementById('zikr-screen') || document.getElementById('wazaif-screen')
-      || document.getElementById('azkar-screen')
-      || document.querySelector('section[id*="wazaif"], section[id*="azkar"], section[id*="zikr"]');
-    if (byId) return byId;
-
-    // اگر آئی ڈی مختلف ہو تو اسکرین کے عنوان («وظائف» / «اذکار») سے پہچانیں
-    const sections = Array.from(document.querySelectorAll('.app-shell > section, [id$="-screen"]'));
-    for (const sec of sections) {
-      if (!sec.id || sec.id === 'home-screen' || sec.id === 'aao-namaz-screen' || sec.id === 'zaad-momin-screen') continue;
-      const hdr = sec.querySelector('header, h1, h2, .hero-title, .screen-title, [class*="title"]');
-      const txt = hdr ? (hdr.textContent || '') : '';
-      if (/وظائف|اوراد|مسنون\s*اذکار|صبح\s*و\s*شام/i.test(txt)) return sec;
-    }
-    return null;
-  }
-
-  function injectCardIntoWazaif() {
-    const wScr = findWazaifScreen();
-    if (!wScr || wScr.classList.contains('hidden')) return;
-
-    const existing = wScr.querySelector('#wazaif-zaad-momin-card');
-    if (existing) {
-      const savedPg = parseInt(localStorage.getItem(KEY_LAST_PAGE) || '0', 10) || 0;
-      const pill = existing.querySelector('.zm-entry-pill');
-      var __zmTxt = savedPg > 0 ? ('آخری صفحہ: ' + toUr(savedPg)) : '۴۲۳ صفحات'; if (pill && pill.textContent !== __zmTxt) pill.textContent = __zmTxt;
-      return;
-    }
-
-    // گرڈ یا کارڈ لسٹ کے اندر سب سے اوپر یا آخر میں خوبصورتی سے رکھیں
-    const targetBox = wScr.querySelector('[class*="grid"], [class*="cards"], [class*="list"], [class*="body"], .content') || wScr;
-    const card = createZaadCardElement();
-    if (targetBox.firstElementChild) {
-      targetBox.insertBefore(card, targetBox.firstElementChild);
-    } else {
-      targetBox.appendChild(card);
-    }
-  }
-
-  /* اینڈرائیڈ بیک بٹن اور openModule سے ربط */
   const prevBackZm = window.onNativeBackPressed;
   window.onNativeBackPressed = function () {
     if (!zmModal.classList.contains('hidden')) { zmModal.classList.add('hidden'); return 'handled'; }
@@ -841,12 +788,5 @@
       return;
     }
     if (typeof prevOpenModZm === 'function') prevOpenModZm(name);
-    setTimeout(injectCardIntoWazaif, 120);
   };
-
-  let __zmObsTimer = null;
-    const obs = new MutationObserver(() => { if (__zmObsTimer) return; __zmObsTimer = setTimeout(() => { __zmObsTimer = null; try { injectCardIntoWazaif(); } catch (e) {} }, 200); });
-  obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  setTimeout(injectCardIntoWazaif, 400);
-  setInterval(() => { try { injectCardIntoWazaif(); } catch (e) {} }, 3500);
 })();

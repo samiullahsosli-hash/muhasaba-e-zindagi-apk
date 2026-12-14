@@ -28,7 +28,9 @@
     'record_tab.js',
     'profile_about_tab.js',
     'lang.js',
-    'admin_qna_fix.js'
+    'admin_qna_fix.js',
+    'quran.js',
+    'ota_patch.css'
   ];
 
   let selectedComposeType = 'feature';

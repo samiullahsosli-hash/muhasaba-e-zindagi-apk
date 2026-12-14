@@ -82,6 +82,12 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_circular" />
         </receiver>
+                <receiver android:name="com.muhasaba.zindagi.WidgetTasbeehProvider" android:enabled="true" android:exported="true" android:label="Muhasaba: Prayer + Tasbeeh (4x3)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_tasbeeh" />
+        </receiver>
         <!-- PHASE2_V2_END -->
     </application>
 

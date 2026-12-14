@@ -473,7 +473,7 @@
 
   function getUserKey() {
     const b = document.getElementById('role-badge');
-    if (b && b.textContent.trim() === 'ایڈمن') return 'muhasaba_huqooq_v1_admin_0000';
+    if ((function(){ var s=document.getElementById('admin-section'); if(s) return !s.classList.contains('hidden'); try{ var a=JSON.parse(localStorage.getItem('muhasaba_saved_auth_v1')||'null'); return !!(a && (a.isAdmin===true || String(a.phone||'').replace(/[^0-9]/g,'')==='0000000000')); }catch(e){ return false; } })()) return 'muhasaba_huqooq_v1_admin_0000';
     const nameEl = document.getElementById('welcome-user-name');
     const nm = nameEl && nameEl.textContent.trim() ? nameEl.textContent.trim().replace(/\s+/g, '_') : 'user';
     return 'muhasaba_huqooq_v1_user_' + nm;

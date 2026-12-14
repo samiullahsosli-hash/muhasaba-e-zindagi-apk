@@ -29,6 +29,16 @@
     iconId: 'book',
     target: 1
   };
+  const KEY_ZAAD_REMOVED = 'muhasaba_zaad_removed_v1';
+  const DEFAULT_ZAAD_ITEM = {
+    id: 'wz_zaad_momin',
+    title: '\u0632\u0627\u062f\u0650 \u0645\u0648\u0645\u0646',
+    mode: 'zaad',
+    colorId: 'navy',
+    iconId: 'book',
+    target: 1
+  };
+
 
   const DEFAULT_FAZEELAT = {
     title: 'فضیلتِ ذکر و وظائف',
@@ -272,7 +282,8 @@
         }
       ]
     },
-    DEFAULT_HIZB_ITEM
+    DEFAULT_HIZB_ITEM,
+    DEFAULT_ZAAD_ITEM
   ];
 
   let searchQuery = '';
@@ -374,7 +385,7 @@
   }
 
   function normalizeCategory(item, idx) {
-    const mode = item.mode === 'scroll' ? 'scroll' : (item.mode === 'hizb' ? 'hizb' : 'cards');
+    const mode = item.mode === 'scroll' ? 'scroll' : (item.mode === 'hizb' ? 'hizb' : (item.mode === 'zaad' ? 'zaad' : 'cards'));
     const base = {
       id: item.id || ('wz_' + idx),
       title: item.title || 'وظیفہ',
@@ -382,7 +393,7 @@
       colorId: COLOR_THEMES.some(c => c.id === item.colorId) ? item.colorId : COLOR_THEMES[idx % COLOR_THEMES.length].id,
       iconId: ICON_OPTIONS.some(ic => ic.id === item.iconId) ? item.iconId : ICON_OPTIONS[idx % ICON_OPTIONS.length].id
     };
-    if (mode === 'hizb') {
+    if (mode === 'hizb' || mode === 'zaad') {
       base.target = Math.max(1, Number(item.target) || 1);
     } else if (mode === 'scroll') {
       base.target = Math.max(1, Number(item.target) || 1);
@@ -419,7 +430,12 @@
           const hasHizb = list.some(x => x.mode === 'hizb' || x.id === 'wz_hizb_azam');
           if (!hasHizb && localStorage.getItem(KEY_HIZB_REMOVED) !== '1') {
             list.push(normalizeCategory(DEFAULT_HIZB_ITEM, list.length));
-            try { localStorage.setItem(KEY_MASTER_WAZAIF, JSON.stringify(list)); } catch (e2) {}
+            try { localStorage.setItem(KEY_MASTER_WAZAIF, JSON.stringify(list)); }
+          const hasZaad = list.some(x => x.mode === 'zaad' || x.id === 'wz_zaad_momin');
+          if (!hasZaad && localStorage.getItem(KEY_ZAAD_REMOVED) !== '1') {
+            list.push(normalizeCategory(DEFAULT_ZAAD_ITEM, list.length));
+            try { localStorage.setItem(KEY_MASTER_WAZAIF, JSON.stringify(list)); } catch (e3) {}
+          } catch (e2) {}
           }
           return list;
         }
@@ -506,7 +522,7 @@
   }
 
   function getCategoryProgress(cat) {
-    if (cat.mode === 'scroll' || cat.mode === 'hizb') {
+    if (cat.mode === 'scroll' || cat.mode === 'hizb' || cat.mode === 'zaad') {
       const c = getCount(cat.id);
       const t = Math.max(1, Number(cat.target) || 1);
       return { done: Math.min(c, t), total: t };
@@ -1769,6 +1785,12 @@
     openCategory(catId) {
       const cat = getAllItems().find(x => x.id === catId);
       if (!cat) return;
+      if (cat.mode === 'zaad' || cat.id === 'wz_zaad_momin') {
+        if (window.ZaadMominModule && typeof window.ZaadMominModule.open === 'function') {
+          window.ZaadMominModule.open();
+          return;
+        }
+      }
       activeCategoryId = cat.id;
       activeBarId = (cat.mode === 'cards' && cat.bars && cat.bars[0]) ? cat.bars[0].id : null;
       fontDrawerOpen = false;
@@ -2452,7 +2474,8 @@
           const list = readMasterItems();
           if (list.length <= 1) { notify('کم از کم ایک مرکزی خانہ موجود رہنا ضروری ہے'); return; }
           if (cat.mode === 'hizb' || cat.id === 'wz_hizb_azam') {
-            try { localStorage.setItem(KEY_HIZB_REMOVED, '1'); } catch (e) {}
+            try { localStorage.setItem(KEY_HIZB_REMOVED, '1'); }
+          if (cat.mode === 'zaad' || cat.id === 'wz_zaad_momin') { try { localStorage.setItem(KEY_ZAAD_REMOVED, '1'); } catch (e) {} } catch (e) {}
           }
           writeMasterItems(list.filter(x => x.id !== modalEditId));
         } else {

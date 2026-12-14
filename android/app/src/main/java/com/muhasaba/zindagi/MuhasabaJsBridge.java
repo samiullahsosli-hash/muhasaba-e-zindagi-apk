@@ -31,6 +31,16 @@ public class MuhasabaJsBridge {
     }
 
     @JavascriptInterface
+    public String getTasbeehSyncJson() {
+        return MuhasabaWidgetStore.getTasbeehSyncJson(ctx);
+    }
+
+    @JavascriptInterface
+    public void syncTasbeehFromWeb(int kalima, int durood, int istighfar) {
+        MuhasabaWidgetStore.syncTasbeehFromWeb(ctx, kalima, durood, istighfar);
+    }
+
+    @JavascriptInterface
     public String consumePendingAction() {
         return MuhasabaWidgetStore.consumePendingAction(ctx);
     }
@@ -84,6 +94,7 @@ public class MuhasabaJsBridge {
             if ("medium".equals(widgetType)) cls = WidgetMediumProvider.class;
             else if ("full".equals(widgetType)) cls = WidgetFullProvider.class;
             else if ("circular".equals(widgetType)) cls = WidgetCircularProvider.class;
+            else if ("tasbeeh".equals(widgetType)) cls = WidgetTasbeehProvider.class;
             return mgr.requestPinAppWidget(new ComponentName(ctx, cls), null, null);
         } catch (Exception e) {
             return false;

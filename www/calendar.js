@@ -216,7 +216,7 @@
 
   function getAppLang() {
     const l = localStorage.getItem('muhasaba_app_lang_v1') || 'ur';
-    return (l === 'en' || l === 'ar' || l === 'ur' || l === 'ta' || l === 'kn') ? l : 'ur';
+    return (['ur','ar','en','ta','kn','te','ml','hi'].includes(l)) ? l : 'ur';
   }
 
   function esc(s) {
@@ -339,7 +339,7 @@
 
   function getCurrentUserId() {
     const b = document.getElementById('role-badge');
-    if (b && b.textContent.trim() === 'ایڈمن') return 'admin_0000';
+    if ((function(){ var s=document.getElementById('admin-section'); if(s) return !s.classList.contains('hidden'); try{ var a=JSON.parse(localStorage.getItem('muhasaba_saved_auth_v1')||'null'); return !!(a && (a.isAdmin===true || String(a.phone||'').replace(/[^0-9]/g,'')==='0000000000')); }catch(e){ return false; } })()) return 'admin_0000';
     const nameEl = document.getElementById('welcome-user-name');
     return 'user_' + (nameEl ? nameEl.textContent.trim() : 'user').replace(/\s+/g, '_');
   }

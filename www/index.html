@@ -1075,18 +1075,18 @@
       /* === SMOOTH_UX_POLISH_START === */
     * { -webkit-tap-highlight-color: transparent !important; }
     .grid-card, .zk-wcard, .home-ans-card, .home-focus-card, .home-notif-card, .hq-home-card-btn, .qr-home-banner, .awq-home-card, .back-btn, .nav-btn, button {
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, box-shadow 0.2s ease, background-color 0.16s ease !important;
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease !important;
     }
     .grid-card:active, .zk-wcard:active, .home-ans-card:active, .home-focus-card:active, .home-notif-card:active, .hq-home-card-btn:active, .qr-home-banner:active {
-      transform: scale(0.975) !important;
-      opacity: 0.94 !important;
+      transform: none !important;
+      opacity: 0.96 !important;
     }
-    @keyframes appPureFade {
-      from { opacity: 0; }
+    @keyframes appCalmEase {
+      from { opacity: 0.78; }
       to   { opacity: 1; }
     }
     .app-shell > section:not(.hidden) {
-      animation: appPureFade 0.22s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+      animation: appCalmEase 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
       transform: none !important;
     }
     /* === SMOOTH_UX_POLISH_END === */
@@ -2485,13 +2485,27 @@
     <script>
   (function clearStaleOtaOnce() {
     try {
-      var BUILD_STAMP = '2.4.1_wazaif_lang_smooth';
+      var BUILD_STAMP = '2.5.0_phase1_complete';
       if (localStorage.getItem('muhasaba_apk_build_stamp') !== BUILD_STAMP) {
         localStorage.removeItem('muhasaba_ota_active_v1');
         localStorage.setItem('muhasaba_apk_build_stamp', BUILD_STAMP);
         if (window.caches && typeof caches.delete === 'function') {
           caches.delete('muhasaba-ota-bundle-v1').catch(function(){});
         }
+      }
+      if (window.caches && localStorage.getItem('muhasaba_ota_active_v1') === 'true') {
+        caches.open('muhasaba-ota-bundle-v1').then(function(c){
+          return c.match('/ota/ota_patch.css');
+        }).then(function(hit){
+          if (hit) return hit.text();
+        }).then(function(cssText){
+          if (cssText) {
+            var st = document.createElement('style');
+            st.id = 'muhasaba-ota-css';
+            st.textContent = cssText;
+            document.head.appendChild(st);
+          }
+        }).catch(function(){});
       }
     } catch (e) {}
   })();

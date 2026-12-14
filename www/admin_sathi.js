@@ -175,10 +175,7 @@
   let formCanChoose = false;
   let formSuspended = false;
 
-  function isAdmin() {
-    const b = document.getElementById('role-badge');
-    return b && b.textContent.trim() === 'ایڈمن';
-  }
+  function isAdmin() { return (function(){ var s=document.getElementById('admin-section'); if(s) return !s.classList.contains('hidden'); try{ var a=JSON.parse(localStorage.getItem('muhasaba_saved_auth_v1')||'null'); return !!(a && (a.isAdmin===true || String(a.phone||'').replace(/[^0-9]/g,'')==='0000000000')); }catch(e){ return false; } })(); }
 
   function escapeHtml(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

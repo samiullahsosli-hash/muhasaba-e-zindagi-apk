@@ -132,7 +132,7 @@
   let activePeriod = 'today', openDetailKey = null, selectedAudience = 'all';
   let lastGroups = { all: [], regular: [], qaza: [] };
 
-  const isAdmin = () => { const b = document.getElementById('role-badge'); return b && b.textContent.trim() === 'ایڈمن'; };
+  const isAdmin = () => (function(){ var s=document.getElementById('admin-section'); if(s) return !s.classList.contains('hidden'); try{ var a=JSON.parse(localStorage.getItem('muhasaba_saved_auth_v1')||'null'); return !!(a && (a.isAdmin===true || String(a.phone||'').replace(/[^0-9]/g,'')==='0000000000')); }catch(e){ return false; } })();
   const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const notify = msg => { if (typeof showToast === 'function') showToast(msg); };
   const nowTime = () => { const d = new Date(); let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0'); return (h % 12 || 12) + ':' + m + (h >= 12 ? ' PM' : ' AM'); };

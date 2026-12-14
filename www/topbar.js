@@ -202,6 +202,126 @@
       menuDarkOn: 'ಡಾರ್ಕ್ ಮೋಡ್ ಆನ್ ಮಾಡಿ',
       menuLightOn: 'ಲೈಟ್ ಮೋಡ್ ಆನ್ ಮಾಡಿ',
       langToast: 'ಕನ್ನಡ ಭಾಷೆ ಆಯ್ಕೆಯಾಗಿದೆ'
+    },
+    te: {
+      dir: 'ltr',
+      appTitle: 'ముహాసబా-ఎ-జిందగీ',
+      salam: 'అస్సలాము అలైకుం వరహ్మతుల్లాహి వబరకాతుహు',
+      adminRole: 'అడ్మిన్',
+      userRole: 'వినియోగదారు',
+      adminWelcome: 'స్వాగతం, అడ్మిన్',
+      welcomePrefix: 'స్వాగతం, ',
+      adviceTitle: 'నేటి నసీహత్',
+      editBtn: 'మార్చు',
+      dateTag: 'నేటి తేదీ',
+      openCalBtn: 'క్యాలెండర్ తెరవండి',
+      dailyHeading: 'రోజువారీ అమల్స్ & ముహాసబా',
+      adminHeading: 'అడ్మిన్ నియంత్రణ',
+      tileNamaz: 'నమాజ్',
+      tileWazaif: 'వజాయిఫ్',
+      tileQaza: 'ఖజా లెక్క',
+      tileNaseehat: 'నసీహత్',
+      tileMashwara: 'సలహా & సందేశాలు',
+      tileNotes: 'నోట్స్',
+      tileHuqooq: 'తప్పనిసరి హక్కులు',
+      tileHuqooqSub: 'దీన్ మరియు మానవ హక్కులను కాపాడండి',
+      notifTitle: 'నోటిఫికేషన్లు',
+      adminAhwal: 'సభ్యుల స్థితి',
+      adminIjtimai: 'సమిష్టి నివేదిక',
+      adminSathi: 'కొత్త సభ్యుడు',
+      adminQna: 'ప్రశ్నలు & జవాబులు',
+      navHome: 'హోమ్',
+      navRecord: 'రికార్డ్',
+      navProfile: 'ప్రొఫైల్',
+      navAbout: 'గురించి',
+      menuSwitchToAdmin: 'అడ్మిన్ మోడ్‌కి మారండి',
+      menuSwitchToUser: 'వినియోగదారు మోడ్‌కి మారండి',
+      menuOtherAccount: 'వేరే ఖాతాతో లాగిన్',
+      menuLockApp: 'యాప్ లాక్ చేయండి',
+      menuLangLabel: 'భాష మార్చండి',
+      menuDarkOn: 'డార్క్ మోడ్ ఆన్ చేయండి',
+      menuLightOn: 'లైట్ మోడ్ ఆన్ చేయండి',
+      langToast: 'తెలుగు భాష ఎంచుకోబడింది'
+    },
+    ml: {
+      dir: 'ltr',
+      appTitle: 'മുഹാസബ-എ-സിന്ദഗി',
+      salam: 'അസ്സലാമു അലൈക്കും വറഹ്മത്തുല്ലാഹി വബറകാത്തുഹു',
+      adminRole: 'അഡ്മിൻ',
+      userRole: 'ഉപയോക്താവ്',
+      adminWelcome: 'സ്വാഗതം, അഡ്മിൻ',
+      welcomePrefix: 'സ്വാഗതം, ',
+      adviceTitle: 'ഇന്നത്തെ നസീഹത്ത്',
+      editBtn: 'തിരുത്തുക',
+      dateTag: 'ഇന്നത്തെ തീയതി',
+      openCalBtn: 'കലണ്ടർ തുറക്കുക',
+      dailyHeading: 'ദൈനംദിന അമലുകൾ & മുഹാസബ',
+      adminHeading: 'അഡ്മിൻ നിയന്ത്രണം',
+      tileNamaz: 'നമസ്കാരം',
+      tileWazaif: 'വസായിഫ്',
+      tileQaza: 'ഖളാഅ് കണക്ക്',
+      tileNaseehat: 'നസീഹത്ത്',
+      tileMashwara: 'ഉപദേശം & സന്ദേശങ്ങൾ',
+      tileNotes: 'കുറിപ്പുകൾ',
+      tileHuqooq: 'നിർബന്ധ ബാധ്യതകൾ',
+      tileHuqooqSub: 'ദീനിന്റെയും മനുഷ്യരുടെയും അവകാശങ്ങൾ പാലിക്കുക',
+      notifTitle: 'അറിയിപ്പുകൾ',
+      adminAhwal: 'അംഗങ്ങളുടെ നില',
+      adminIjtimai: 'കൂട്ടായ റിപ്പോർട്ട്',
+      adminSathi: 'പുതിയ അംഗം',
+      adminQna: 'ചോദ്യോത്തരം',
+      navHome: 'ഹോം',
+      navRecord: 'രേഖ',
+      navProfile: 'പ്രൊഫൈൽ',
+      navAbout: 'കുറിച്ച്',
+      menuSwitchToAdmin: 'അഡ്മിൻ മോഡിലേക്ക് മാറുക',
+      menuSwitchToUser: 'ഉപയോക്തൃ മോഡിലേക്ക് മാറുക',
+      menuOtherAccount: 'മറ്റൊരു അക്കൗണ്ടിൽ ലോഗിൻ',
+      menuLockApp: 'ആപ്പ് ലോക്ക് ചെയ്യുക',
+      menuLangLabel: 'ഭാഷ മാറ്റുക',
+      menuDarkOn: 'ഡാർക്ക് മോഡ് ഓണാക്കുക',
+      menuLightOn: 'ലൈറ്റ് മോഡ് ഓണാക്കുക',
+      langToast: 'മലയാളം ഭാഷ തിരഞ്ഞെടുത്തു'
+    },
+    hi: {
+      dir: 'ltr',
+      appTitle: 'मुहासबा-ए-ज़िंदगी',
+      salam: 'अस्सलामु अलैकुम व रहमतुल्लाहि व बरकातुहु',
+      adminRole: 'एडमिन',
+      userRole: 'यूज़र',
+      adminWelcome: 'ख़ुश आमदीद, एडमिन',
+      welcomePrefix: 'ख़ुश आमदीद, ',
+      adviceTitle: 'आज की नसीहत',
+      editBtn: 'संपादित करें',
+      dateTag: 'आज की तारीख़',
+      openCalBtn: 'कैलेंडर खोलें',
+      dailyHeading: 'रोज़मर्रा आमाल व मुहासबा',
+      adminHeading: 'एडमिन कंट्रोल',
+      tileNamaz: 'नमाज़',
+      tileWazaif: 'वज़ाइफ़',
+      tileQaza: 'क़ज़ा हिसाब',
+      tileNaseehat: 'नसीहतें',
+      tileMashwara: 'मशवरा व पैग़ाम',
+      tileNotes: 'याददाश्त',
+      tileHuqooq: 'वाजिबी हुक़ूक़',
+      tileHuqooqSub: 'दीन व दुनिया के हुक़ूक़ का ख़याल रखें',
+      notifTitle: 'नोटिफ़िकेशन',
+      adminAhwal: 'अहवाल',
+      adminIjtimai: 'इज्तिमाई रिपोर्ट',
+      adminSathi: 'नया साथी',
+      adminQna: 'सवाल व जवाब',
+      navHome: 'होम',
+      navRecord: 'रिकॉर्ड',
+      navProfile: 'प्रोफ़ाइल',
+      navAbout: 'अबाउट',
+      menuSwitchToAdmin: 'एडमिन मोड में जाएं',
+      menuSwitchToUser: 'यूज़र मोड में जाएं',
+      menuOtherAccount: 'दूसरे अकाउंट से लॉगिन',
+      menuLockApp: 'ऐप लॉक करें',
+      menuLangLabel: 'भाषा बदलें',
+      menuDarkOn: 'डार्क मोड चालू करें',
+      menuLightOn: 'लाइट मोड चालू करें',
+      langToast: 'हिन्दी भाषा चुनी गई'
     }
   };
 
@@ -249,7 +369,7 @@
       position: absolute;
       top: 42px;
       left: 0;
-      width: 256px;
+      width: 266px;
       background: #FFFFFF;
       border: 1px solid #DCE7DF;
       border-radius: 16px;
@@ -302,13 +422,11 @@
       margin-bottom: 6px;
     }
     .tb-lang-pills {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 5px;
     }
     .tb-lang-btn {
-      flex: 1 1 30%;
-      min-width: 68px;
       padding: 6px 5px;
       border-radius: 9px;
       border: 1px solid #D5E2DA;
@@ -488,7 +606,7 @@
     }
 
     document.querySelectorAll('.date-card button:not(.date-nav-btn)').forEach(b => {
-      if (/کیلنڈر|التقويم|Calendar|நாட்காட்டி|ಕ್ಯಾಲೆಂಡರ್/i.test(b.textContent || '')) {
+      if (/کیلنڈر|التقويم|Calendar|நாட்காட்டி|ಕ್ಯಾಲೆಂಡರ್|క్యాలెండర్|കലണ്ടർ|कैलेंडर/i.test(b.textContent || '')) {
         b.textContent = '📅 ' + t.openCalBtn;
       }
     });
@@ -498,10 +616,10 @@
       if (!sp) return;
       const navKey = btn.getAttribute('data-nav') || '';
       const txt = sp.textContent.trim();
-      if (navKey === 'home' || btn.classList.contains('active') || /ہوم|الرئيسية|Home|முகப்பு|ಮುಖಪುಟ/i.test(txt)) sp.textContent = t.navHome;
-      else if (navKey === 'record' || /ریکارڈ|السجل|Record|பதிவு|ದಾಖಲೆ/i.test(txt)) sp.textContent = t.navRecord;
-      else if (navKey === 'profile' || /پروفائل|الملف|Profile|சுயவிவரம்|ಪ್ರೊಫೈಲ್/i.test(txt)) sp.textContent = t.navProfile;
-      else if (navKey === 'about' || /اباؤٹ|حول|About|பற்றி|ಬಗ್ಗೆ/i.test(txt)) sp.textContent = t.navAbout;
+      if (navKey === 'home' || btn.classList.contains('active') || /ہوم|الرئيسية|Home|முகப்பு|ಮುಖಪುಟ|హోమ్|ഹോം|होम/i.test(txt)) sp.textContent = t.navHome;
+      else if (navKey === 'record' || /ریکارڈ|السجل|Record|பதிவு|ದಾಖಲೆ|రికార్డ్|രേഖ|रिकॉर्ड/i.test(txt)) sp.textContent = t.navRecord;
+      else if (navKey === 'profile' || /پروفائل|الملف|Profile|சுயவிவரம்|ಪ್ರೊಫೈಲ್|ప్రొఫైల్|പ്രൊഫൈൽ|प्रोफ़ाइल/i.test(txt)) sp.textContent = t.navProfile;
+      else if (navKey === 'about' || /اباؤٹ|حول|About|பற்றி|ಬಗ್ಗೆ|గురించి|കുറിച്ച്|अबाउट/i.test(txt)) sp.textContent = t.navAbout;
     });
 
     if (typeof window.renderDualDates === 'function') window.renderDualDates();
@@ -608,8 +726,11 @@
           <button type="button" class="tb-lang-btn ${lang === 'ur' ? 'active' : ''}" data-lang="ur">اردو</button>
           <button type="button" class="tb-lang-btn ${lang === 'ar' ? 'active' : ''}" data-lang="ar">العربية</button>
           <button type="button" class="tb-lang-btn ${lang === 'en' ? 'active' : ''}" data-lang="en">English</button>
+          <button type="button" class="tb-lang-btn ${lang === 'hi' ? 'active' : ''}" data-lang="hi" style="font-family:'Noto Sans Devanagari',sans-serif;">हिन्दी</button>
           <button type="button" class="tb-lang-btn ${lang === 'ta' ? 'active' : ''}" data-lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">தமிழ்</button>
           <button type="button" class="tb-lang-btn ${lang === 'kn' ? 'active' : ''}" data-lang="kn" style="font-family:'Noto Sans Kannada',sans-serif;">ಕನ್ನಡ</button>
+          <button type="button" class="tb-lang-btn ${lang === 'te' ? 'active' : ''}" data-lang="te" style="font-family:'Noto Sans Telugu',sans-serif;">తెలుగు</button>
+          <button type="button" class="tb-lang-btn ${lang === 'ml' ? 'active' : ''}" data-lang="ml" style="font-family:'Noto Sans Malayalam',sans-serif;">മലയാളം</button>
         </div>
       </div>
     `;
