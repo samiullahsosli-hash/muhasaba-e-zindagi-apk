@@ -743,10 +743,8 @@
     if (typeof origLogoutApp === 'function') origLogoutApp();
   };
 
-  const observer = new MutationObserver(() => {
-    normalizeBottomNavAbout();
-  });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  var __paObsT = null; const observer = new MutationObserver(() => { if (__paObsT) return; __paObsT = setTimeout(() => { __paObsT = null; normalizeBottomNavAbout(); }, 280); });
+  observer.observe(document.body, { childList: true, subtree: true });
 
   setTimeout(normalizeBottomNavAbout, 100);
   setTimeout(normalizeBottomNavAbout, 400);

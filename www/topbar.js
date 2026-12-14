@@ -1,4 +1,4 @@
- (function () {
+(function () {
   const KEY_THEME = 'muhasaba_theme_mode_v1';
   const KEY_LANG = 'muhasaba_app_lang_v1';
 
@@ -10,7 +10,7 @@
       adminRole: 'ایڈمن',
       userRole: 'صارف',
       adminWelcome: 'خوش آمدید، منتظمِ اعلیٰ',
-      userWelcome: 'خوش آمدید، محمد یوسف',
+      welcomePrefix: 'خوش آمدید، ',
       adviceTitle: 'آج کی نصیحت',
       editBtn: 'ترمیم',
       dateTag: 'آج کی تاریخ',
@@ -25,6 +25,7 @@
       tileNotes: 'یادداشت',
       tileHuqooq: 'واجبی حقوق',
       tileHuqooqSub: 'دین و دنیا کے حقوق کا خیال رکھیں',
+      notifTitle: 'نوٹیفیکشن',
       adminAhwal: 'احوال',
       adminIjtimai: 'اجتماعی روداد',
       adminSathi: 'نیا ساتھی',
@@ -39,7 +40,8 @@
       menuLockApp: 'ایپ لاک کریں',
       menuLangLabel: 'زبان تبدیل کریں',
       menuDarkOn: 'ڈارک موڈ فعال کریں',
-      menuLightOn: 'لائٹ موڈ فعال کریں'
+      menuLightOn: 'لائٹ موڈ فعال کریں',
+      langToast: 'زبان اردو منتخب ہو گئی'
     },
     ar: {
       dir: 'rtl',
@@ -48,7 +50,7 @@
       adminRole: 'المشرف',
       userRole: 'مستخدم',
       adminWelcome: 'أهلاً بك، المشرف العام',
-      userWelcome: 'أهلاً بك، محمد يوسف',
+      welcomePrefix: 'أهلاً بك، ',
       adviceTitle: 'نصيحة اليوم',
       editBtn: 'تعديل',
       dateTag: 'تاريخ اليوم',
@@ -63,6 +65,7 @@
       tileNotes: 'مذكراتي',
       tileHuqooq: 'الحقوق الواجبة',
       tileHuqooqSub: 'رعاية حقوق الله وحقوق العباد',
+      notifTitle: 'الإشعارات والتحديثات',
       adminAhwal: 'أحوال المنتسبين',
       adminIjtimai: 'التقرير الجماعي',
       adminSathi: 'إضافة منتسب',
@@ -77,7 +80,8 @@
       menuLockApp: 'قفل التطبيق',
       menuLangLabel: 'تغيير اللغة',
       menuDarkOn: 'الوضع الليلي',
-      menuLightOn: 'الوضع النهاري'
+      menuLightOn: 'الوضع النهاري',
+      langToast: 'تم تغيير اللغة إلى العربية'
     },
     en: {
       dir: 'ltr',
@@ -86,7 +90,7 @@
       adminRole: 'Admin',
       userRole: 'User',
       adminWelcome: 'Welcome, Admin',
-      userWelcome: 'Welcome, Mohammed Yousuf',
+      welcomePrefix: 'Welcome, ',
       adviceTitle: "Today's Naseehat",
       editBtn: 'Edit',
       dateTag: "Today's Date",
@@ -94,13 +98,14 @@
       dailyHeading: 'Daily Deeds & Muhasaba',
       adminHeading: 'Admin Controls',
       tileNamaz: 'Salah',
-      tileWazaif: 'Wazaif & Azkar',
+      tileWazaif: 'Wazaif',
       tileQaza: 'Qaza Tracker',
       tileNaseehat: 'Naseehat',
       tileMashwara: 'Guidance & Q&A',
-      tileNotes: 'Personal Notes',
+      tileNotes: 'Notes',
       tileHuqooq: 'Obligatory Rights',
       tileHuqooqSub: 'Fulfill rights of Deen & fellow beings',
+      notifTitle: 'Notifications',
       adminAhwal: "Members' Status",
       adminIjtimai: 'Collective Report',
       adminSathi: 'Add Member',
@@ -115,7 +120,88 @@
       menuLockApp: 'Lock App',
       menuLangLabel: 'Change Language',
       menuDarkOn: 'Switch to Dark Mode',
-      menuLightOn: 'Switch to Light Mode'
+      menuLightOn: 'Switch to Light Mode',
+      langToast: 'Language changed to English'
+    },
+    ta: {
+      dir: 'ltr',
+      appTitle: 'முஹாசப-எ-ஜிந்தகி',
+      salam: 'அஸ்ஸலாமு அலைக்கும் வரஹ்மத்துல்லாஹி வபரக்காத்துஹு',
+      adminRole: 'நிர்வாகி',
+      userRole: 'பயனர்',
+      adminWelcome: 'வரவேற்கிறோம், நிர்வாகி',
+      welcomePrefix: 'வரவேற்கிறோம், ',
+      adviceTitle: 'இன்றைய நசீஹத்',
+      editBtn: 'திருத்து',
+      dateTag: 'இன்றைய தேதி',
+      openCalBtn: 'நாட்காட்டி',
+      dailyHeading: 'தினசரி அமல்கள் & முஹாசபா',
+      adminHeading: 'நிர்வாகக் கட்டுப்பாடு',
+      tileNamaz: 'தொழுகை',
+      tileWazaif: 'வசாயிஃப்',
+      tileQaza: 'கழா கணக்கு',
+      tileNaseehat: 'நசீஹத்',
+      tileMashwara: 'ஆலோசனை & செய்திகள்',
+      tileNotes: 'குறிப்புகள்',
+      tileHuqooq: 'கடமையான உரிமைகள்',
+      tileHuqooqSub: 'மார்க்க மற்றும் மனித உரிமைகளைப் பேணுங்கள்',
+      notifTitle: 'அறிவிப்புகள்',
+      adminAhwal: 'உறுப்பினர் நிலை',
+      adminIjtimai: 'கூட்டு அறிக்கை',
+      adminSathi: 'புதிய உறுப்பினர்',
+      adminQna: 'கேள்வி & பதில்',
+      navHome: 'முகப்பு',
+      navRecord: 'பதிவு',
+      navProfile: 'சுயவிவரம்',
+      navAbout: 'பற்றி',
+      menuSwitchToAdmin: 'நிர்வாகி நிலைக்கு மாறு',
+      menuSwitchToUser: 'பயனர் நிலைக்கு மாறு',
+      menuOtherAccount: 'வேறு கணக்கில் உள்நுழை',
+      menuLockApp: 'செயலியைப் பூட்டு',
+      menuLangLabel: 'மொழியை மாற்று',
+      menuDarkOn: 'இருண்ட பயன்முறை',
+      menuLightOn: 'ஒளி பயன்முறை',
+      langToast: 'தமிழ் மொழி தேர்ந்தெடுக்கப்பட்டது'
+    },
+    kn: {
+      dir: 'ltr',
+      appTitle: 'ಮುಹಾಸಬ-ಎ-ಜಿಂದಗಿ',
+      salam: 'ಅಸ್ಸಲಾಮು ಅಲೈಕುಂ ವರಹ್ಮತುಲ್ಲಾಹಿ ವಬರಕಾತುಹು',
+      adminRole: 'ಅಡ್ಮಿನ್',
+      userRole: 'ಬಳಕೆದಾರ',
+      adminWelcome: 'ಸ್ವಾಗತ, ಅಡ್ಮಿನ್',
+      welcomePrefix: 'ಸ್ವಾಗತ, ',
+      adviceTitle: 'ಇಂದಿನ ನಸೀಹತ್',
+      editBtn: 'ತಿದ್ದುಪಡಿ',
+      dateTag: 'ಇಂದಿನ ದಿನಾಂಕ',
+      openCalBtn: 'ಕ್ಯಾಲೆಂಡರ್ ತೆರೆಯಿರಿ',
+      dailyHeading: 'ದೈನಂದಿನ ಅಮಲ್ ಮತ್ತು ಮುಹಾಸಬ',
+      adminHeading: 'ಅಡ್ಮಿನ್ ನಿಯಂತ್ರಣ',
+      tileNamaz: 'ನಮಾಜ್',
+      tileWazaif: 'ವಝಾಯಿಫ್',
+      tileQaza: 'ಖಝಾ ಲೆಕ್ಕ',
+      tileNaseehat: 'ನಸೀಹತ್',
+      tileMashwara: 'ಸಲಹೆ ಮತ್ತು ಸಂದೇಶ',
+      tileNotes: 'ಟಿಪ್ಪಣಿಗಳು',
+      tileHuqooq: 'ಕಡ್ಡಾಯ ಹಕ್ಕುಗಳು',
+      tileHuqooqSub: 'ದೀನ್ ಮತ್ತು ಮಾನವ ಹಕ್ಕುಗಳನ್ನು ಕಾಪಾಡಿ',
+      notifTitle: 'ಅಧಿಸೂಚನೆಗಳು',
+      adminAhwal: 'ಸದಸ್ಯರ ಸ್ಥಿತಿ',
+      adminIjtimai: 'ಸಾಮೂಹಿಕ ವರದಿ',
+      adminSathi: 'ಹೊಸ ಸದಸ್ಯರು',
+      adminQna: 'ಪ್ರಶ್ನೋತ್ತರ',
+      navHome: 'ಮುಖಪುಟ',
+      navRecord: 'ದಾಖಲೆ',
+      navProfile: 'ಪ್ರೊಫೈಲ್',
+      navAbout: 'ಬಗ್ಗೆ',
+      menuSwitchToAdmin: 'ಅಡ್ಮಿನ್ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ',
+      menuSwitchToUser: 'ಬಳಕೆದಾರ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ',
+      menuOtherAccount: 'ಬೇರೆ ಖಾತೆಯಿಂದ ಲಾಗಿನ್',
+      menuLockApp: 'ಆ್ಯಪ್ ಲಾಕ್ ಮಾಡಿ',
+      menuLangLabel: 'ಭಾಷೆ ಬದಲಿಸಿ',
+      menuDarkOn: 'ಡಾರ್ಕ್ ಮೋಡ್ ಆನ್ ಮಾಡಿ',
+      menuLightOn: 'ಲೈಟ್ ಮೋಡ್ ಆನ್ ಮಾಡಿ',
+      langToast: 'ಕನ್ನಡ ಭಾಷೆ ಆಯ್ಕೆಯಾಗಿದೆ'
     }
   };
 
@@ -163,7 +249,7 @@
       position: absolute;
       top: 42px;
       left: 0;
-      width: 238px;
+      width: 256px;
       background: #FFFFFF;
       border: 1px solid #DCE7DF;
       border-radius: 16px;
@@ -208,7 +294,7 @@
       background: #E8EFEA;
       margin: 3px 4px;
     }
-    .tb-lang-box { padding: 6px 8px 4px; }
+    .tb-lang-box { padding: 6px 6px 4px; }
     .tb-lang-title {
       font-size: 11.5px;
       font-weight: 700;
@@ -216,12 +302,14 @@
       margin-bottom: 6px;
     }
     .tb-lang-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
+      flex-wrap: wrap;
       gap: 5px;
     }
     .tb-lang-btn {
-      padding: 5px 4px;
+      flex: 1 1 30%;
+      min-width: 68px;
+      padding: 6px 5px;
       border-radius: 9px;
       border: 1px solid #D5E2DA;
       background: #F6FAF7;
@@ -230,6 +318,7 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
     }
     .tb-lang-btn.active {
       background: #0F5132;
@@ -353,14 +442,9 @@
 
     const admin = isAdminActive();
     const acc = getSavedUserAccount();
-    const actualUserName = (acc && acc.name) ? acc.name : 'صارف';
-    const userGreet = code === 'en'
-      ? ('Welcome, ' + actualUserName)
-      : code === 'ar'
-        ? ('أهلاً بك، ' + actualUserName)
-        : ('خوش آمدید، ' + actualUserName);
+    const actualUserName = (acc && acc.name) ? acc.name : t.userRole;
     if (roleEl) roleEl.textContent = admin ? t.adminRole : t.userRole;
-    if (welcomeEl) welcomeEl.textContent = admin ? t.adminWelcome : userGreet;
+    if (welcomeEl) welcomeEl.textContent = admin ? t.adminWelcome : (t.welcomePrefix + actualUserName);
 
     const tNamaz = document.querySelector('.tile-namaz .grid-card-title');
     const tWazaif = document.querySelector('.tile-wazaif .grid-card-title');
@@ -376,7 +460,11 @@
     if (tNaseehat) tNaseehat.textContent = t.tileNaseehat;
     if (tMashwara) tMashwara.textContent = t.tileMashwara;
     if (tNotes) tNotes.textContent = t.tileNotes;
-    if (tNotif) tNotif.textContent = code === 'en' ? 'Notifications & Updates' : code === 'ar' ? 'الإشعارات والتحديثات' : 'نوٹیفیکشن';
+    if (tNotif) tNotif.textContent = t.notifTitle;
+
+    const hqTitle = document.querySelector('#hq-home-tile .hq-home-card-title');
+    if (hqTitle) hqTitle.textContent = t.tileHuqooq;
+
     if (window.NotificationsModule && typeof window.NotificationsModule.refreshBadges === 'function') {
       window.NotificationsModule.refreshBadges();
     }
@@ -400,7 +488,7 @@
     }
 
     document.querySelectorAll('.date-card button:not(.date-nav-btn)').forEach(b => {
-      if (/کیلنڈر|التقويم|Calendar/i.test(b.textContent || '')) {
+      if (/کیلنڈر|التقويم|Calendar|நாட்காட்டி|ಕ್ಯಾಲೆಂಡರ್/i.test(b.textContent || '')) {
         b.textContent = '📅 ' + t.openCalBtn;
       }
     });
@@ -410,10 +498,10 @@
       if (!sp) return;
       const navKey = btn.getAttribute('data-nav') || '';
       const txt = sp.textContent.trim();
-      if (navKey === 'home' || btn.classList.contains('active') || /ہوم|الرئيسية|Home/i.test(txt)) sp.textContent = t.navHome;
-      else if (navKey === 'record' || /ریکارڈ|السجل|Record/i.test(txt)) sp.textContent = t.navRecord;
-      else if (navKey === 'profile' || /پروفائل|الملف|Profile/i.test(txt)) sp.textContent = t.navProfile;
-      else if (navKey === 'about' || /اباؤٹ|حول|About/i.test(txt)) sp.textContent = t.navAbout;
+      if (navKey === 'home' || btn.classList.contains('active') || /ہوم|الرئيسية|Home|முகப்பு|ಮುಖಪುಟ/i.test(txt)) sp.textContent = t.navHome;
+      else if (navKey === 'record' || /ریکارڈ|السجل|Record|பதிவு|ದಾಖಲೆ/i.test(txt)) sp.textContent = t.navRecord;
+      else if (navKey === 'profile' || /پروفائل|الملف|Profile|சுயவிவரம்|ಪ್ರೊಫೈಲ್/i.test(txt)) sp.textContent = t.navProfile;
+      else if (navKey === 'about' || /اباؤٹ|حول|About|பற்றி|ಬಗ್ಗೆ/i.test(txt)) sp.textContent = t.navAbout;
     });
 
     if (typeof window.renderDualDates === 'function') window.renderDualDates();
@@ -424,7 +512,7 @@
 
     renderMenuContents();
     if (showMsg) {
-      notify(code === 'en' ? 'Language changed to English' : code === 'ar' ? 'تم تغيير اللغة إلى العربية' : 'زبان اردو منتخب ہو گئی');
+      notify(t.langToast);
     }
   }
   window.applyAppLanguage = applyLanguage;
@@ -438,12 +526,7 @@
     const lang = getSavedLang();
     const t = LANG_TEXT[lang];
     const acc = getSavedUserAccount();
-    const actualUserName = (acc && acc.name) ? acc.name : 'صارف';
-    const userGreet = lang === 'en'
-      ? ('Welcome, ' + actualUserName)
-      : lang === 'ar'
-        ? ('أهلاً بك، ' + actualUserName)
-        : ('خوش آمدید، ' + actualUserName);
+    const actualUserName = (acc && acc.name) ? acc.name : t.userRole;
 
     const adminSec = document.getElementById('admin-section');
     const editBtn = document.getElementById('edit-naseehat-btn');
@@ -453,10 +536,10 @@
     if (adminSec) adminSec.classList.toggle('hidden', !nextAdmin);
     if (editBtn) editBtn.classList.toggle('hidden', !nextAdmin);
     if (roleEl) roleEl.textContent = nextAdmin ? t.adminRole : t.userRole;
-    if (welcomeEl) welcomeEl.textContent = nextAdmin ? t.adminWelcome : userGreet;
+    if (welcomeEl) welcomeEl.textContent = nextAdmin ? t.adminWelcome : (t.welcomePrefix + actualUserName);
 
     closeMenu();
-    notify(nextAdmin ? 'ایڈمن حیثیت فعال ہو گئی' : 'صارف حیثیت فعال ہو گئی');
+    notify(nextAdmin ? t.menuSwitchToAdmin : t.menuSwitchToUser);
   }
 
   function toggleMenu(e) {
@@ -525,6 +608,8 @@
           <button type="button" class="tb-lang-btn ${lang === 'ur' ? 'active' : ''}" data-lang="ur">اردو</button>
           <button type="button" class="tb-lang-btn ${lang === 'ar' ? 'active' : ''}" data-lang="ar">العربية</button>
           <button type="button" class="tb-lang-btn ${lang === 'en' ? 'active' : ''}" data-lang="en">English</button>
+          <button type="button" class="tb-lang-btn ${lang === 'ta' ? 'active' : ''}" data-lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">தமிழ்</button>
+          <button type="button" class="tb-lang-btn ${lang === 'kn' ? 'active' : ''}" data-lang="kn" style="font-family:'Noto Sans Kannada',sans-serif;">ಕನ್ನಡ</button>
         </div>
       </div>
     `;
@@ -554,7 +639,6 @@
       themeBtn.onclick = function () {
         applyTheme(isDarkMode() ? 'light' : 'dark');
         closeMenu();
-        notify(isDarkMode() ? 'ڈارک موڈ فعال ہو گیا' : 'لائٹ موڈ فعال ہو گیا');
       };
     }
 
@@ -606,7 +690,7 @@
   mountTopbarMenu();
   const savedLang = getSavedLang();
   setTimeout(() => applyLanguage(savedLang, false), 150);
-  setTimeout(() => applyLanguage(savedLang, false), 700);
+  setTimeout(() => applyLanguage(savedLang, false), 750);
 
   if (typeof window.handleLogin === 'function') {
     const origLogin = window.handleLogin;

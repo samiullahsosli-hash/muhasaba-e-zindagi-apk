@@ -1072,6 +1072,24 @@
     .app-shell > section:not(.hidden) {
       animation: appSmoothSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
+      /* === SMOOTH_UX_POLISH_START === */
+    * { -webkit-tap-highlight-color: transparent !important; }
+    .grid-card, .zk-wcard, .home-ans-card, .home-focus-card, .home-notif-card, .hq-home-card-btn, .qr-home-banner, .awq-home-card, .back-btn, .nav-btn, button {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, box-shadow 0.2s ease, background-color 0.16s ease !important;
+    }
+    .grid-card:active, .zk-wcard:active, .home-ans-card:active, .home-focus-card:active, .home-notif-card:active, .hq-home-card-btn:active, .qr-home-banner:active {
+      transform: scale(0.975) !important;
+      opacity: 0.94 !important;
+    }
+    @keyframes appPureFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .app-shell > section:not(.hidden) {
+      animation: appPureFade 0.22s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+      transform: none !important;
+    }
+    /* === SMOOTH_UX_POLISH_END === */
   </style>
 </head>
 <body>
@@ -2464,7 +2482,21 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script>
+    <script>
+  (function clearStaleOtaOnce() {
+    try {
+      var BUILD_STAMP = '2.4.1_wazaif_lang_smooth';
+      if (localStorage.getItem('muhasaba_apk_build_stamp') !== BUILD_STAMP) {
+        localStorage.removeItem('muhasaba_ota_active_v1');
+        localStorage.setItem('muhasaba_apk_build_stamp', BUILD_STAMP);
+        if (window.caches && typeof caches.delete === 'function') {
+          caches.delete('muhasaba-ota-bundle-v1').catch(function(){});
+        }
+      }
+    } catch (e) {}
+  })();
+  </script>
+<script>
   (async function loadAppModulesWithOtaSupport() {
     const scripts = [
       'firebase_sync.js',

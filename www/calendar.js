@@ -216,7 +216,7 @@
 
   function getAppLang() {
     const l = localStorage.getItem('muhasaba_app_lang_v1') || 'ur';
-    return (l === 'en' || l === 'ar' || l === 'ur') ? l : 'ur';
+    return (l === 'en' || l === 'ar' || l === 'ur' || l === 'ta' || l === 'kn') ? l : 'ur';
   }
 
   function esc(s) {
@@ -294,8 +294,8 @@
 
   function formatGregFull(dt) {
     const lang = getAppLang();
-    if (lang === 'en') {
-      return EN_WEEKDAYS[dt.getDay()] + ', ' + dt.getDate() + ' ' + EN_GREG_MONTHS[dt.getMonth()] + ' ' + dt.getFullYear();
+    if (lang === 'ta' || lang === 'kn') { try { return new Intl.DateTimeFormat(lang === 'ta' ? 'ta-IN' : 'kn-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }).format(dt); } catch (e) {} }
+    if (lang === 'en') { return EN_WEEKDAYS[dt.getDay()] + ', ' + dt.getDate() + ' ' + EN_GREG_MONTHS[dt.getMonth()] + ' ' + dt.getFullYear();
     }
     if (lang === 'ar') {
       return AR_WEEKDAYS[dt.getDay()] + '، ' + toUrduDigits(dt.getDate()) + ' ' + AR_GREG_MONTHS[dt.getMonth()] + ' ' + toUrduDigits(dt.getFullYear()) + 'م';

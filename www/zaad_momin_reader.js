@@ -449,7 +449,7 @@
       slider.addEventListener('input', function () {
         const val = parseInt(this.value, 10) || 0;
         const pill = document.getElementById('zm-page-pill');
-        if (pill) pill.textContent = (val === 0) ? 'سرورق' : ('صفحہ ' + toUr(val) + ' / ' + toUr(TOTAL_BOOK_PAGES));
+        var __zmTxt = (val === 0) ? 'سرورق' : ('صفحہ ' + toUr(val) + ' / ' + toUr(TOTAL_BOOK_PAGES)); if (pill && pill.textContent !== __zmTxt) pill.textContent = __zmTxt;
         updateSliderTrackBg(val);
       });
       slider.addEventListener('change', function () {
@@ -488,7 +488,7 @@
     const bmBtn = document.getElementById('zm-bm-btn');
     const modeBtn = document.getElementById('zm-mode-btn');
 
-    if (pill) pill.textContent = currentPage === 0 ? 'سرورق • صفحہ نمبر' : ('صفحہ ' + toUr(currentPage) + ' / ' + toUr(TOTAL_BOOK_PAGES));
+    var __zmTxt = currentPage === 0 ? 'سرورق • صفحہ نمبر' : ('صفحہ ' + toUr(currentPage) + ' / ' + toUr(TOTAL_BOOK_PAGES)); if (pill && pill.textContent !== __zmTxt) pill.textContent = __zmTxt;
     if (sub) {
       let chTitle = 'صفحہ بہ صفحہ • مطالعہ';
       for (let i = TOC_CHAPTERS.length - 1; i >= 0; i--) {
@@ -787,7 +787,7 @@
   }
 
   function findWazaifScreen() {
-    const byId = document.getElementById('wazaif-screen')
+    const byId = document.getElementById('zikr-screen') || document.getElementById('wazaif-screen')
       || document.getElementById('azkar-screen')
       || document.querySelector('section[id*="wazaif"], section[id*="azkar"], section[id*="zikr"]');
     if (byId) return byId;
@@ -811,7 +811,7 @@
     if (existing) {
       const savedPg = parseInt(localStorage.getItem(KEY_LAST_PAGE) || '0', 10) || 0;
       const pill = existing.querySelector('.zm-entry-pill');
-      if (pill) pill.textContent = savedPg > 0 ? ('آخری صفحہ: ' + toUr(savedPg)) : '۴۲۳ صفحات';
+      var __zmTxt = savedPg > 0 ? ('آخری صفحہ: ' + toUr(savedPg)) : '۴۲۳ صفحات'; if (pill && pill.textContent !== __zmTxt) pill.textContent = __zmTxt;
       return;
     }
 
@@ -848,5 +848,5 @@
     const obs = new MutationObserver(() => { if (__zmObsTimer) return; __zmObsTimer = setTimeout(() => { __zmObsTimer = null; try { injectCardIntoWazaif(); } catch (e) {} }, 200); });
   obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   setTimeout(injectCardIntoWazaif, 400);
-  setInterval(injectCardIntoWazaif, 1500);
+  setInterval(() => { try { injectCardIntoWazaif(); } catch (e) {} }, 3500);
 })();
