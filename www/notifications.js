@@ -1,5 +1,5 @@
 (function () {
-  const APP_BASE_VERSION = '2.9.0';
+  const APP_BASE_VERSION = '3.0.0';
   const REMOTE_BASE_URL = 'https://muhasaba-e-zindagi.pages.dev';
 
   const KEY_NOTIFS = 'muhasaba_notifications_v1';

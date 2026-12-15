@@ -1,6 +1,6 @@
 (function () {
-  if (window.__MUHASABA_PHASE2_V29_LOADED__) return;
-  window.__MUHASABA_PHASE2_V29_LOADED__ = true;
+  if (window.__MUHASABA_PHASE2_V30_LOADED__) return;
+  window.__MUHASABA_PHASE2_V30_LOADED__ = true;
 
   const K_ACTIVE_SESSION = 'muhasaba_p2_active_session_v1';
   const K_GEN_USER = 'muhasaba_p2_general_user_v1';
@@ -686,13 +686,42 @@
     `;
   }
 
+  // Suppress legacy index.html lock-screen / login-screen so ONLY ONE lock/welcome screen ever opens
+  function suppressLegacyAuthScreens() {
+    ['lock-screen', 'login-screen', 'auth-modal'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      }
+    });
+  }
+
+  window.logoutApp = function () {
+    suppressLegacyAuthScreens();
+    if (getSession()) {
+      openAuthOverlay('second_lock');
+    } else {
+      openAuthOverlay('welcome');
+    }
+  };
+
+  window.switchToAnotherAccount = function () {
+    suppressLegacyAuthScreens();
+    openAuthOverlay('welcome');
+  };
+
   function openAuthOverlay(mode) {
+    suppressLegacyAuthScreens();
     authScreenMode = mode || 'welcome';
     renderAuthOverlay();
     authOverlay.classList.remove('hidden');
   }
   function closeAuthOverlay() {
     authOverlay.classList.add('hidden');
+    suppressLegacyAuthScreens();
+    const home = document.getElementById('home-screen');
+    if (home) home.classList.remove('hidden');
   }
 
   // Personal Wazaif per user
@@ -715,15 +744,14 @@
   // ONLY actual Developer sees temporary Role Preview options!
   // Everyone else sees "دوسرے اکاؤنٹ سے لاگ ان", "ایپ لاک کریں", Dark Mode, Languages.
   function syncTopbarMenuPermissions() {
-    const drop = document.getElementById('top-menu-dropdown');
+    const drop = document.getElementById('tb-more-dropdown') || document.getElementById('top-menu-dropdown');
     if (!drop) return;
     const isDev = isActualDeveloper();
     const sess = getSession();
 
-    // Hide/adjust the old generic "صارف حیثیت میں جائیں" button for non-developers
-    const oldSwitchBtn = document.getElementById('menu-switch-user-btn');
+    const oldSwitchBtn = document.getElementById('tb-role-switch-btn') || document.getElementById('menu-switch-user-btn');
     if (oldSwitchBtn) {
-      oldSwitchBtn.style.display = isDev ? '' : 'none';
+      oldSwitchBtn.style.display = 'none';
     }
 
     let devPrevBox = document.getElementById('p2-topbar-dev-preview');
@@ -736,13 +764,13 @@
       }
       const cur = (sess && sess.previewRole) || 'developer';
       devPrevBox.innerHTML = `
-        <div style="font-size:11px; font-weight:800; color:#0F5132; margin-bottom:5px;">عارضی منظر دیکھیں (صرف ڈیولپر)</div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px;">
-          <button type="button" class="p2-lbtn ${cur === 'developer' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('developer')">ڈیولپر</button>
-          <button type="button" class="p2-lbtn ${cur === 'special_admin' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('special_admin')">خاص ایڈمن</button>
-          <button type="button" class="p2-lbtn ${cur === 'general_admin' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('general_admin')">عام ایڈمن</button>
-          <button type="button" class="p2-lbtn ${cur === 'special_user' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('special_user')">خاص صارف</button>
-          <button type="button" class="p2-lbtn ${cur === 'general_user' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('general_user')">عام صارف</button>
+        <div style="font-size:11px; font-weight:800; color:#0F5132; margin-bottom:5px;">پانچ موڈز (عارضی منظر • صرف ڈیولپر)</div>
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:4px;">
+          <button type="button" class="p2-lbtn ${cur === 'developer' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('developer')">۱. ڈیولپر موڈ</button>
+          <button type="button" class="p2-lbtn ${cur === 'special_admin' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('special_admin')">۲. خاص ایڈمن</button>
+          <button type="button" class="p2-lbtn ${cur === 'general_admin' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('general_admin')">۳. عام ایڈمن</button>
+          <button type="button" class="p2-lbtn ${cur === 'special_user' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('special_user')">۴. خاص صارف</button>
+          <button type="button" class="p2-lbtn ${cur === 'general_user' ? 'active' : ''}" style="grid-column:span 2;" onclick="MuhasabaP2.setPreviewRole('general_user')">۵. عام صارف</button>
         </div>
       `;
     } else if (devPrevBox) {
@@ -752,20 +780,23 @@
 
   // Intercept "دوسرے اکاؤنٹ سے لاگ ان" & "ایپ لاک کریں" in topbar menu
   document.addEventListener('click', function (e) {
-    if (e.target.closest('#menu-admin-login-btn')) {
+    if (e.target.closest('#tb-more-btn')) {
+      setTimeout(syncTopbarMenuPermissions, 15);
+    }
+    if (e.target.closest('#tb-other-acc-btn') || e.target.closest('#menu-admin-login-btn')) {
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
-      const drop = document.getElementById('top-menu-dropdown');
+      const drop = document.getElementById('tb-more-dropdown') || document.getElementById('top-menu-dropdown');
       if (drop) drop.classList.add('hidden');
       openAuthOverlay('welcome');
       return;
     }
-    if (e.target.closest('#menu-lock-app-btn')) {
+    if (e.target.closest('#tb-lock-app-btn') || e.target.closest('#menu-lock-app-btn')) {
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
-      const drop = document.getElementById('top-menu-dropdown');
+      const drop = document.getElementById('tb-more-dropdown') || document.getElementById('top-menu-dropdown');
       if (drop) drop.classList.add('hidden');
       if (getSession()) openAuthOverlay('second_lock');
       else openAuthOverlay('welcome');
@@ -814,6 +845,39 @@
     if (adminSec) {
       const showAdminBox = (role === 'developer' || role === 'special_admin' || role === 'general_admin');
       adminSec.classList.toggle('hidden', !showAdminBox);
+    }
+
+    // Developer-only 5-Mode Quick Bar on Home Screen
+    const homeBody = document.querySelector('#home-screen .screen-body') || document.getElementById('home-screen');
+    let devHomeBar = document.getElementById('p2-home-dev-modebar');
+    if (isActualDeveloper() && homeBody) {
+      if (!devHomeBar) {
+        devHomeBar = document.createElement('div');
+        devHomeBar.id = 'p2-home-dev-modebar';
+        devHomeBar.style.cssText = 'margin:8px 12px 2px; background:linear-gradient(135deg,#0D4B2E,#08331F); border:1.5px solid #D9BE74; border-radius:15px; padding:9px 10px; color:#FDF5DF;';
+        const dailyHead = document.getElementById('daily-section-heading');
+        if (dailyHead && dailyHead.parentNode) {
+          dailyHead.parentNode.insertBefore(devHomeBar, dailyHead);
+        } else {
+          homeBody.insertBefore(devHomeBar, homeBody.firstChild);
+        }
+      }
+      const cur = (sess && sess.previewRole) || 'developer';
+      devHomeBar.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:11.5px; font-weight:800; color:#F6E2A6;">ڈیولپر کنٹرول • ۵ موڈز تبدیل کریں</span>
+          <span style="font-size:10px; background:rgba(230,203,124,0.2); padding:2px 7px; border-radius:999px; color:#F6E2A6;">حلقہ ${esc((sess && sess.circleId) || '12135')}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px;">
+          <button type="button" class="p2-lbtn ${cur === 'developer' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('developer')">ڈیولپر</button>
+          <button type="button" class="p2-lbtn ${cur === 'special_admin' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('special_admin')">خاص ایڈمن</button>
+          <button type="button" class="p2-lbtn ${cur === 'general_admin' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('general_admin')">عام ایڈمن</button>
+          <button type="button" class="p2-lbtn ${cur === 'special_user' ? 'active' : ''}" onclick="MuhasabaP2.setPreviewRole('special_user')">خاص صارف</button>
+          <button type="button" class="p2-lbtn ${cur === 'general_user' ? 'active' : ''}" style="grid-column:span 2;" onclick="MuhasabaP2.setPreviewRole('general_user')">عام صارف</button>
+        </div>
+      `;
+    } else if (devHomeBar) {
+      devHomeBar.remove();
     }
     if (editNasBtn) {
       const canEditNas = (role === 'developer' || role === 'special_admin' || role === 'general_admin');
@@ -1538,9 +1602,13 @@
   // Boot Phase 2 cleanly:
   // - First launch (no session): opens Mihrab Welcome Screen
   // - Second+ launch (session exists): opens Compact Mihrab Lock & Switch Account Screen
+  suppressLegacyAuthScreens();
+  setInterval(suppressLegacyAuthScreens, 600);
+
   setTimeout(function () {
     purgeLegacyZeroCreds();
     getDevCreds();
+    suppressLegacyAuthScreens();
     const existingSess = getSession();
     ensureInstallTracked(getEffectiveRole());
     applyRoleHomeAdaptations();
@@ -1550,5 +1618,5 @@
     } else {
       openAuthOverlay('second_lock');
     }
-  }, 350);
+  }, 260);
 })();

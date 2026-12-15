@@ -743,7 +743,7 @@
       otherBtn.onclick = function () {
         closeMenu();
         if (typeof window.switchToAnotherAccount === 'function') window.switchToAnotherAccount();
-        if (typeof window.logoutApp === 'function') window.logoutApp();
+        if (window.MuhasabaP2 && typeof window.MuhasabaP2.openAuthOverlay === 'function') { window.MuhasabaP2.openAuthOverlay('welcome'); } else if (typeof window.logoutApp === 'function') { window.logoutApp(); }
       };
     }
 
@@ -751,7 +751,7 @@
     if (lockBtn) {
       lockBtn.onclick = function () {
         closeMenu();
-        if (typeof window.logoutApp === 'function') window.logoutApp();
+        if (window.MuhasabaP2 && typeof window.MuhasabaP2.openAuthOverlay === 'function') { window.MuhasabaP2.openAuthOverlay('second_lock'); } else if (typeof window.logoutApp === 'function') { window.logoutApp(); }
       };
     }
 
