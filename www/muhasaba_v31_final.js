@@ -420,7 +420,7 @@
       `;
     }
   }
-  setInterval(enhanceAuthOverlayWhiteTheme, 250);
+  
 
   // 4. Three-Dots Menu: Single "موڈ" Accordion that expands the 5 modes
   function syncThreeDotsModeAccordion() {
@@ -832,7 +832,7 @@
       actionRow.appendChild(dlBtn);
     }
   }
-  setInterval(upgradeCertificateModal, 300);
+  
 
   function renderAllV33() {
     renderHomeWorshipAndGrid();
@@ -1057,5 +1057,5 @@
   };
 
   setTimeout(renderAllV33, 300);
-  setInterval(renderAllV33, 1200);
+  
 })();

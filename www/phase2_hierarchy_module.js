@@ -478,10 +478,10 @@
 
   let authOverlay = document.getElementById('p2-welcome-overlay');
   if (!authOverlay) {
-    authOverlay = document.createElement('div');
+    authOverlay = document.getElementById('p2-welcome-overlay') || null;
     authOverlay.id = 'p2-welcome-overlay';
     authOverlay.className = 'p2-overlay hidden';
-    document.body.appendChild(authOverlay);
+    
   }
 
   let authScreenMode = 'welcome'; // 'welcome' | 'register_general' | 'login_special' | 'second_lock'
@@ -1603,7 +1603,7 @@
   // - First launch (no session): opens Mihrab Welcome Screen
   // - Second+ launch (session exists): opens Compact Mihrab Lock & Switch Account Screen
   suppressLegacyAuthScreens();
-  setInterval(suppressLegacyAuthScreens, 600);
+  
 
   setTimeout(function () {
     purgeLegacyZeroCreds();
